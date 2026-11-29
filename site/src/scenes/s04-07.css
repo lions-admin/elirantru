@@ -1,0 +1,82 @@
+/* Scenes 04–07 (imported by s04-07-kit.ts). */
+
+/* Hand-placed stage text: a faint shadow keeps cream type readable on busy photos
+   (scenes outside the montage never use difference blending). */
+.tx.k47.ink-cream {
+  color: var(--cream);
+  text-shadow: 0 0 0.5em rgba(18, 17, 16, 0.32), 0 0.02em 0.12em rgba(18, 17, 16, 0.3);
+}
+.tx.k47.ink-char {
+  color: var(--char);
+  text-shadow: 0 0 0.6em rgba(246, 242, 234, 0.35);
+}
+.tx.k47 {
+  line-height: 1.02;
+}
+.tx.k47 .tx-sub {
+  color: inherit;
+  font-size: max(16px, 0.24em);
+  max-width: none;
+  white-space: nowrap;
+}
+
+/* Charcoal-drawn graphics: tintable alpha masks. */
+.k47-gfx {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  background-color: currentColor;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  transform-origin: 0 0;
+  visibility: hidden;
+  will-change: transform, opacity;
+}
+
+/* 04: the underline of the swapping words */
+.k47-ul {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 0.34em;
+  color: inherit;
+  visibility: inherit;
+  clip-path: inset(0 0 0 100%);
+}
+
+/* 06·4: the first in-flow call to action — a paper button, distinct from the charcoal chrome CTA */
+.k47-cta {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 60px;
+  padding: 0 40px;
+  border-radius: 999px;
+  background: rgba(246, 242, 234, 0.96);
+  box-shadow: 0 12px 40px rgba(18, 17, 16, 0.32);
+  font: 500 19px/1 var(--ui);
+  color: var(--char);
+  text-decoration: none;
+  white-space: nowrap;
+  pointer-events: auto;
+  opacity: 0;
+  visibility: hidden;
+  transition: background-color 0.3s ease;
+}
+.k47-cta:hover {
+  background: rgba(238, 232, 220, 1);
+}
+.k47-cta:focus-visible {
+  outline-color: var(--paper);
+  outline-offset: 4px;
+}
+
+/* The subtitle of 03 («שף פרטי.»): s03-name.ts keeps it on for 40vh past its scene;
+   hidden once scene 04 has started so it never sits on 04·1 (s04-meal.ts sets the class). */
+html.k47-past-03 .tx.s03-sub {
+  visibility: hidden !important;
+}
