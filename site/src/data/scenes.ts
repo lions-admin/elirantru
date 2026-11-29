@@ -35,8 +35,8 @@ const scene01: SceneDef = {
       id: '01.1',
       len: 40,
       cut: 'hard',
-      d: { layout: 'porthole', img: 'G01-3x2', lens: { r: [0, 0.14] }, vignette: 0.4 },
-      m: { layout: 'porthole', img: 'G01-2x3', lens: { r: [0, 0.24], zoom: 2 }, vignette: 0.4 },
+      d: { layout: 'porthole', img: 'G01-3x2', lens: { r: [0, 0.14], zoom: 0.8 }, vignette: 0.4 },
+      m: { layout: 'porthole', img: 'G01-2x3', lens: { r: [0, 0.24], zoom: 1.1 }, vignette: 0.4 },
     },
     {
       id: '01.2',

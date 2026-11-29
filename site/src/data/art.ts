@@ -34,13 +34,10 @@ export interface Art {
 
 export const ART: Record<string, Art> = {
   /* ---- generated (GEN-QA-1 fixes) ---- */
-  // Ember is at (749, 556) of 1536×1024, not at the frame centre: 16:9 crop from y0=118
-  // and the lens is centred on the ember itself. Black point 20/255.
-  'G01-3x2': { crop: [0, 118, 1536, 864], focal: [749 / 1536, 556 / 1024], black: 20 },
-  // Temporary fallback (v1) until the regenerated file with the same name lands:
-  // 9:16 crop from x0=92, ember centre at y≈794 of 1024×1536.
-  // white 215: its ember is smaller and dimmer than the 3x2 one; the mobile lens also zooms 2× (scenes.ts)
-  'G01-2x3': { crop: [92, 0, 864, 1536], focal: [524 / 1024, 794 / 1536], black: 20, white: 215 },
+  // Regenerated ember pair (G01c): body centre at (769, 552) of 1536×1024; 16:9 crop from y0=120.
+  'G01-3x2': { crop: [0, 120, 1536, 864], focal: [769 / 1536, 552 / 1024], black: 12 },
+  // Portrait of the same ember: body centre at (512, 740) of 1024×1536; 9:16 crop from x0=80.
+  'G01-2x3': { crop: [80, 0, 864, 1536], focal: [512 / 1024, 740 / 1536], black: 12 },
   // Smoke for screen blend: subtract the lifted background, feather the cut-off dense edge.
   'G02-3x2': { black: 23, sat: 0.8, feather: [0.14, 0.16, 0.08, 0.08] },
   'G02-2x3': { black: 31, sat: 0.8, feather: [0.08, 0.08, 0.16, 0.16] },
