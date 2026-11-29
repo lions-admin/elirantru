@@ -156,7 +156,12 @@ export class Director {
   }
 
   init() {
-    this.bp = breakpoint(this.vw, this.vh);
+    const bp = breakpoint(this.vw, this.vh);
+    // texts were built in mount() before the breakpoint was known: rebuild them for mobile
+    if (bp !== this.bp) {
+      this.bp = bp;
+      this.buildTexts();
+    }
     this.renderer.resize(this.vw, this.vh);
     this.readP();
     this.go(this.frameAt(this.p), true);
