@@ -1,0 +1,405 @@
+/* Scene 11 · "איך זה עובד": ordinary readable interface on charcoal ash. */
+.s11 {
+  --u: 9px; /* 1vh of the stage, set by the scene module */
+  --c-ink: #eee8dc; /* cream: ≥ 8:1 on the corrected ash texture (scripts/s11-ash.py) */
+  --c-quiet: #c9c2b2;
+  --c-label: #b9ae88;
+  --lens: 132px;
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  overflow: clip;
+  visibility: hidden;
+  opacity: 0;
+  color: var(--c-ink);
+  background: #121110 url(/img/s11-ash-d.webp) center / cover no-repeat;
+  font-family: var(--ui);
+  text-align: start;
+}
+html.bp-m .s11 {
+  background-image: url(/img/s11-ash-m.webp);
+}
+.s11 :is(h2, h3, h4, p, ol, ul, dl, dd, figure, blockquote) {
+  margin: 0;
+  padding: 0;
+}
+.s11 :is(ol, ul) {
+  list-style: none;
+}
+.s11 a:focus-visible,
+.s11 summary:focus-visible {
+  outline: 2px solid var(--paper);
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+
+/* ---------- photo ---------- */
+.s11-photo {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 40%;
+  overflow: hidden;
+  /* the inner edge dissolves into the ash */
+  -webkit-mask-image: linear-gradient(to right, #000 80%, transparent);
+  mask-image: linear-gradient(to right, #000 80%, transparent);
+}
+.s11-photo picture,
+.s11-disc picture {
+  display: block;
+}
+.s11 img {
+  position: absolute;
+  max-width: none;
+  display: block;
+  user-select: none;
+}
+
+/* ---------- scrolling column ---------- */
+.s11-view {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 60%;
+  overflow: clip;
+  /* the logotype sits in the corner: text fades out under it */
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 calc(var(--u) * 11), #000 calc(100% - 20px), transparent);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 calc(var(--u) * 11), #000 calc(100% - 20px), transparent);
+}
+.s11-track {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 44rem;
+  padding: calc(var(--u) * 24) clamp(28px, 6vw, 96px) calc(var(--u) * 12) clamp(28px, 4vw, 64px);
+  will-change: transform;
+}
+.s11-b {
+  will-change: opacity, transform;
+}
+
+.s11-h {
+  display: grid;
+  margin-block-end: calc(var(--u) * 12);
+  font-family: var(--serif);
+  font-weight: 300;
+  font-size: clamp(60px, 7.6vw, 124px);
+  line-height: 0.98;
+  letter-spacing: 0;
+  color: var(--paper);
+}
+.s11-hw {
+  display: block;
+}
+/* the last word breathes to the weight the montage uses */
+.s11-hw:last-child {
+  font-weight: 420;
+}
+
+/* ---------- steps ---------- */
+.s11-steps {
+  display: grid;
+  gap: calc(var(--u) * 7);
+}
+.s11-step {
+  display: grid;
+  grid-template-columns: var(--lens) 1fr;
+  align-items: center;
+  gap: clamp(20px, 2.2vw, 34px);
+}
+.s11-step + .s11-step {
+  position: relative;
+}
+.s11-step + .s11-step::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: calc(var(--u) * -3.5);
+  height: 8px;
+  background: var(--c-label);
+  opacity: 0.38;
+  -webkit-mask: url(/gfx/stroke-line.webp) center / 100% 100% no-repeat;
+  mask: url(/gfx/stroke-line.webp) center / 100% 100% no-repeat;
+}
+.s11-lens {
+  position: relative;
+  width: var(--lens);
+  height: var(--lens);
+  flex: none;
+}
+.s11-disc {
+  position: absolute;
+  inset: 7%;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #1d1b19;
+}
+/* frame-circle: the charcoal mask, tinted from the palette */
+.s11-ring {
+  position: absolute;
+  inset: 0;
+  background: var(--c-label);
+  -webkit-mask: url(/gfx/frame-circle.webp) center / 100% 100% no-repeat;
+  mask: url(/gfx/frame-circle.webp) center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+.s11-lens-sm {
+  --lens: 88px;
+}
+.s11-step-body {
+  display: grid;
+  gap: 6px;
+  align-content: center;
+}
+.s11-num {
+  font: 400 22px/1 var(--display);
+  color: var(--c-label);
+}
+.s11-step-h {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(26px, 2.5vw, 38px);
+  line-height: 1.1;
+  color: var(--paper);
+}
+.s11-p {
+  max-width: 34ch;
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--c-ink);
+}
+
+/* ---------- what he does ---------- */
+.s11-does {
+  margin-block-start: calc(var(--u) * 11);
+}
+.s11-label {
+  margin-block-end: 18px;
+  font: 500 15px/1.3 var(--ui);
+  letter-spacing: 0.04em;
+  color: var(--c-label);
+}
+.s11-does-list {
+  display: grid;
+  gap: calc(var(--u) * 3.2);
+}
+.s11-do {
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  align-items: center;
+  gap: 22px;
+}
+.s11-icon {
+  display: block;
+  width: 56px;
+  height: 56px;
+  background: var(--c-ink);
+  -webkit-mask: var(--m) center / contain no-repeat;
+  mask: var(--m) center / contain no-repeat;
+}
+.s11-do-t {
+  display: grid;
+  gap: 2px;
+}
+.s11-do-h {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(22px, 1.9vw, 28px);
+  line-height: 1.2;
+  color: var(--paper);
+}
+
+/* ---------- facts strip (client data) ---------- */
+.s11-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 24px 18px;
+  margin-block-start: calc(var(--u) * 10);
+  padding-block: 26px;
+  border-block: 1px solid rgba(238, 232, 220, 0.2);
+}
+.s11-fact {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 4px;
+}
+.s11-fact-v {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(26px, 2.4vw, 36px);
+  line-height: 1.1;
+  color: var(--paper);
+}
+.s11-fact-l {
+  font-size: 15px;
+  color: var(--c-quiet);
+}
+
+/* ---------- testimonials (client data) ---------- */
+.s11-quotes,
+.s11-faq {
+  margin-block-start: calc(var(--u) * 10);
+}
+.s11-quote-list {
+  display: grid;
+  gap: 32px;
+}
+.s11-quote {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+}
+.s11-quote-t {
+  font-family: var(--serif);
+  font-size: 22px;
+  line-height: 1.5;
+}
+.s11-quote-by {
+  margin-block-start: 10px;
+  font-size: 15px;
+  color: var(--c-quiet);
+}
+.s11-q {
+  padding-block: 14px;
+  border-block-start: 1px solid rgba(238, 232, 220, 0.2);
+}
+.s11-q-s {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font: 400 17px/1.4 var(--ui);
+}
+.s11-q .s11-p {
+  margin-block-start: 8px;
+}
+
+/* ---------- call to action ---------- */
+.s11-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px 28px;
+  margin-block-start: calc(var(--u) * 11);
+}
+.s11-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 58px;
+  padding: 0 34px 0 30px;
+  border-radius: 999px;
+  background: var(--cream);
+  color: var(--char);
+  font: 500 18px/1 var(--ui);
+  text-decoration: none;
+  transition: background-color 0.3s ease, transform 0.5s var(--ease-out);
+}
+.s11-btn::before {
+  content: '';
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--ember);
+}
+.s11-btn:hover {
+  background: #fff;
+}
+.s11-wa {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  font: 400 17px/1.3 var(--ui);
+  color: var(--c-ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+}
+.s11-wa:hover {
+  text-decoration-thickness: 2px;
+}
+
+/* ---------- mobile ---------- */
+html.bp-m .s11 {
+  --lens: 104px;
+}
+html.bp-m .s11-view {
+  inset: 0;
+  width: 100%;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 72px, #000 calc(100% - 58px), transparent);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 72px, #000 calc(100% - 58px), transparent);
+}
+html.bp-m .s11-track {
+  max-width: none;
+  padding: 0 20px calc(110px + var(--sab));
+}
+html.bp-m .s11-photo {
+  position: relative;
+  inset: auto;
+  width: auto;
+  height: min(46svh, 118vw);
+  margin-inline: -20px;
+  -webkit-mask-image: linear-gradient(to bottom, #000 82%, transparent);
+  mask-image: linear-gradient(to bottom, #000 82%, transparent);
+}
+/* a charcoal veil under the logotype: its cream ink stays legible over the bright bark */
+html.bp-m .s11-photo::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 84px;
+  background: linear-gradient(to bottom, rgba(18, 17, 16, 0.82), rgba(18, 17, 16, 0));
+  pointer-events: none;
+}
+html.bp-m .s11-h {
+  margin-block: 22px 52px;
+  font-size: min(18vw, 84px);
+}
+html.bp-m .s11-steps {
+  gap: 44px;
+}
+html.bp-m .s11-step + .s11-step::before {
+  top: -22px;
+}
+html.bp-m .s11-step-h {
+  font-size: 26px;
+}
+html.bp-m .s11-p {
+  font-size: 16px;
+}
+html.bp-m .s11-does {
+  margin-block-start: 64px;
+}
+html.bp-m .s11-does-list {
+  gap: 26px;
+}
+html.bp-m .s11-do {
+  grid-template-columns: 44px 1fr;
+  gap: 18px;
+}
+html.bp-m .s11-icon {
+  width: 44px;
+  height: 44px;
+}
+html.bp-m .s11-facts,
+html.bp-m .s11-quotes,
+html.bp-m .s11-faq,
+html.bp-m .s11-cta {
+  margin-block-start: 64px;
+}
+html.bp-m .s11-cta {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  text-align: center;
+}
+html.bp-m .s11-btn {
+  justify-content: center;
+  min-height: 60px;
+}
+html.bp-m .s11-wa {
+  justify-content: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .s11-btn {
+    transition: none;
+  }
+}
