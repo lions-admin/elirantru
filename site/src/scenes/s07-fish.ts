@@ -1,0 +1,39 @@
+import type { SceneModule } from '../engine/module';
+import { TextRunner } from './s04-07-kit';
+
+/**
+ * 07 · דגים — an interlude. The lens opens on the real eye of the fish (527903 / 0957),
+ * placed where the eye sits in the full photo, so the 'open' cut of 07·2 widens to the
+ * photo without a jump: «דגים.». Then «ופירות ים.» on a new photo. The scene ends on a
+ * plain full frame (no overlay, no DOM left behind) so 08 can enter with a hard cut.
+ */
+export default (): SceneModule => {
+  const text = new TextRunner('07', {
+    1: {
+      d: { x: 0.94, y: 0.9, valign: 'b', fs: (vw, vh) => Math.min(vw * 0.17, vh * 0.3), scrim: { side: 'b', extent: 0.5, op: 0.55 } },
+      // lower left, beside the tail, on the dark bokeh
+      m: { x: 0.06, y: 0.84, align: 'l', valign: 'b', fs: (vw) => vw * 0.19, scrim: { side: 'b', extent: 0.35, op: 0.4 } },
+    },
+    2: {
+      // left of the chef, two lines, on the dark trees and a soft scrim
+      d: { x: 0.265, y: 0.56, valign: 'c', fs: (vw, vh) => Math.min(vw * 0.095, vh * 0.17), br: 1, scrim: { side: 'l', extent: 0.42, op: 0.5 } },
+      m: { x: 0.94, y: 0.86, valign: 'b', fs: (vw) => vw * 0.18, br: 1, scrim: { side: 'b', extent: 0.45, op: 0.5 } },
+    },
+  });
+  return {
+    ownsText: true,
+    margin: 10,
+    mount(a) {
+      text.mount(a);
+    },
+    resize() {
+      text.resize();
+    },
+    frame(e) {
+      text.frame(e);
+    },
+    compose(ctx, layers) {
+      text.compose(ctx, layers);
+    },
+  };
+};
