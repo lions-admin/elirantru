@@ -1,5 +1,6 @@
 import manifest from '../data/assets.json';
 import { art } from '../data/art';
+import '../styles/defer.css';
 
 /** Manifest entry written by site/scripts/convert-images.py (do not edit by hand). */
 interface Entry {
@@ -37,12 +38,20 @@ export function info(id: string): AssetInfo {
   return i;
 }
 
-type Listener = (id: string, img: HTMLImageElement) => void;
+/**
+ * Photos that are first seen small (inside a lens) and later full-screen: the first request
+ * is capped at this width; the full rendition is requested when their scene becomes current.
+ */
+const LO_FIRST: Record<string, number> = { '527836': 800 };
+
+type Listener = (id: string, img: HTMLImageElement, upgraded: boolean) => void;
 
 interface Slot {
   img: HTMLImageElement;
   state: 'loading' | 'ok' | 'error';
   promise: Promise<HTMLImageElement | null>;
+  /** Still the capped rendition; the full one has not been requested. */
+  lo?: boolean;
 }
 
 /**
@@ -87,9 +96,12 @@ class Loader {
     return Math.round(cover * (a.w / cw));
   }
 
-  load(id: string): Promise<HTMLImageElement | null> {
+  load(id: string, full = false): Promise<HTMLImageElement | null> {
     const have = this.slots.get(id);
-    if (have) return have.promise;
+    if (have) {
+      if (full && have.lo) this.upgrade(id, have);
+      return have.promise;
+    }
     const e = M[id];
     const pic = document.createElement('picture');
     const img = document.createElement('img');
@@ -105,9 +117,14 @@ class Loader {
       resolve(null);
       return promise;
     }
+    const cap = !full && LO_FIRST[id] ? LO_FIRST[id] : Infinity;
+    if (cap !== Infinity) slot.lo = true;
     const set = (ext: string) =>
-      e.widths.map((w) => `${BASE}${id}-${w}.${ext} ${Math.min(w, e.w)}w`).join(', ');
-    const sizes = `${this.sizes(id)}px`;
+      e.widths
+        .filter((w) => w <= cap)
+        .map((w) => `${BASE}${id}-${w}.${ext} ${Math.min(w, e.w)}w`)
+        .join(', ');
+    const sizes = cap !== Infinity ? `${cap}px` : `${this.sizes(id)}px`;
     const src = document.createElement('source');
     src.type = 'image/avif';
     src.srcset = set('avif');
@@ -115,12 +132,12 @@ class Loader {
     pic.appendChild(src);
     img.sizes = sizes;
     img.srcset = set('webp');
-    img.src = `${BASE}${id}-${e.widths[e.widths.length - 1]}.webp`;
+    img.src = `${BASE}${id}-${e.widths.filter((w) => w <= cap).pop() ?? e.widths[e.widths.length - 1]}.webp`;
     pic.appendChild(img);
     const done = () => {
       slot.state = 'ok';
       resolve(img);
-      for (const fn of this.listeners) fn(id, img);
+      for (const fn of this.listeners) fn(id, img, false);
     };
     img.addEventListener(
       'load',
@@ -141,8 +158,56 @@ class Loader {
     return promise;
   }
 
-  preload(ids: Iterable<string>) {
-    for (const id of ids) this.load(id);
+  /** Request the full rendition of a capped photo; swaps in without a gap when decoded. */
+  private upgrade(id: string, slot: Slot) {
+    const e = M[id];
+    slot.lo = false;
+    if (!e) return;
+    const pic = document.createElement('picture');
+    const img = document.createElement('img');
+    img.alt = '';
+    img.decoding = 'async';
+    const set = (ext: string) => e.widths.map((w) => `${BASE}${id}-${w}.${ext} ${Math.min(w, e.w)}w`).join(', ');
+    const sizes = `${this.sizes(id)}px`;
+    const src = document.createElement('source');
+    src.type = 'image/avif';
+    src.srcset = set('avif');
+    src.sizes = sizes;
+    pic.appendChild(src);
+    img.sizes = sizes;
+    img.srcset = set('webp');
+    img.src = `${BASE}${id}-${e.widths[e.widths.length - 1]}.webp`;
+    pic.appendChild(img);
+    const swap = () => {
+      slot.promise.then(() => {
+        slot.img = img;
+        for (const fn of this.listeners) fn(id, img, true);
+      });
+    };
+    img.addEventListener('load', () => (img.decode ? img.decode() : Promise.resolve()).then(swap, swap), { once: true });
+    this.holder.appendChild(pic);
+  }
+
+  /** `full`: the photos are for the current scene, so capped ones get their full rendition. */
+  preload(ids: Iterable<string>, full = false) {
+    for (const id of ids) this.load(id, full);
+  }
+
+  private gfxDone = new Set<string>();
+  /** Warm the cache with charcoal masks (public/gfx) shortly before a scene needs them. */
+  preloadGfx(names: string[]): Promise<void> {
+    return Promise.all(
+      names.map(
+        (n) =>
+          new Promise<void>((res) => {
+            if (this.gfxDone.has(n)) return res();
+            this.gfxDone.add(n);
+            const im = new Image();
+            im.onload = im.onerror = () => res();
+            im.src = `${import.meta.env.BASE_URL}gfx/${n}.webp`;
+          }),
+      ),
+    ).then(() => undefined);
   }
 }
 

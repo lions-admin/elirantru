@@ -35,6 +35,11 @@
   background: var(--cream);
   -webkit-mask: var(--emblem) center / contain no-repeat;
   mask: var(--emblem) center / contain no-repeat;
+  visibility: hidden; /* until html.emblem-ready: the mask is fetched late */
+}
+html.emblem-ready .ft-emblem {
+  --emblem: url('/gfx/emblem.webp');
+  visibility: visible;
 }
 .ft-name {
   margin: 0;

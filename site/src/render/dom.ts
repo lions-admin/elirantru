@@ -23,8 +23,8 @@ export class DOMRenderer implements Renderer {
     this.el = document.createElement('div');
     this.el.className = 'stage-dom';
     this.el.setAttribute('aria-hidden', 'true');
-    loader.onLoad((id) => {
-      for (const n of this.nodes.values()) if (n.asset === id && n.img && !n.img.src) this.fill(n, id);
+    loader.onLoad((id, _img, up) => {
+      for (const n of this.nodes.values()) if (n.asset === id && n.img && (up || !n.img.src)) this.fill(n, id);
     });
   }
 

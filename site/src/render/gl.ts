@@ -211,7 +211,7 @@ export class GLRenderer implements Renderer {
     });
     this.mesh = new Mesh(gl, { geometry, program: this.program });
     this.mesh.frustumCulled = false;
-    loader.onLoad((id, img) => this.upload(id, img));
+    loader.onLoad((id, img, up) => this.upload(id, img, up));
     this.el.addEventListener('webglcontextlost', (e) => {
       e.preventDefault();
       this.lost = true;
@@ -219,8 +219,17 @@ export class GLRenderer implements Renderer {
     });
   }
 
-  private upload(id: string, img: HTMLImageElement) {
-    if (this.tex.has(id) || this.lost) return;
+  private upload(id: string, img: HTMLImageElement, upgraded = false) {
+    if (this.lost) return;
+    const have = this.tex.get(id);
+    if (have) {
+      if (upgraded) {
+        have.image = img;
+        have.needsUpdate = true;
+        have.update();
+      }
+      return;
+    }
     const gl = this.gl;
     const t = new Texture(gl, {
       image: img,

@@ -72,6 +72,21 @@ export function mountFooter(): HTMLElement {
     if (main) main.after(el);
     else document.body.appendChild(el);
   }
-  el.style.setProperty('--emblem', `url("${import.meta.env.BASE_URL}gfx/emblem.webp")`);
+  // The emblem mask is fetched late: the director adds html.emblem-ready near the end of the
+  // film; this observer covers jumps straight to the footer (CTA links, anchors).
+  const root = document.documentElement;
+  if (!root.classList.contains('emblem-ready') && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver(
+      (es) => {
+        if (!es.some((e) => e.isIntersecting)) return;
+        io.disconnect();
+        const im = new Image();
+        im.onload = im.onerror = () => root.classList.add('emblem-ready');
+        im.src = `${import.meta.env.BASE_URL}gfx/emblem.webp`;
+      },
+      { rootMargin: '100% 0px' },
+    );
+    io.observe(el);
+  } else root.classList.add('emblem-ready');
   return el;
 }
