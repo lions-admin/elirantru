@@ -1,0 +1,129 @@
+import type { FrameDef, SceneDef, ShotDef, TextDef } from '../engine/types';
+import s00 from '../scenes/s00-silence';
+import s01 from '../scenes/s01-lens';
+import s03 from '../scenes/s03-name';
+
+/**
+ * The film as data (storyboard/index.html `S`, scenes 00–03, with the brief's
+ * overrides). To add a scene: append a SceneDef here (frames × {d, m}); add a
+ * module in src/scenes/ only for behaviour the generic runner doesn't cover.
+ */
+
+const POM = '#8e2433';
+
+/* ---------- 00 · שקט ---------- */
+const scene00: SceneDef = {
+  id: '00',
+  title: 'שקט',
+  cue: { bed: 'silence', level: -30 },
+  module: s00,
+  frames: [
+    { id: '00.1', len: 40, cut: 'none', d: { layout: 'black' }, cue: { accent: 'click' } },
+    { id: '00.2', len: 30, cut: 'hard', d: { layout: 'black', text: { text: 'קודם,', kind: 'line' } } },
+    { id: '00.3', len: 50, cut: 'hard', d: { layout: 'black', text: { text: 'קודם, האש.', kind: 'line' } } },
+  ],
+};
+
+/* ---------- 01 · העדשה ---------- */
+const scene01: SceneDef = {
+  id: '01',
+  title: 'העדשה',
+  cue: { bed: 'drone-D', level: -24 },
+  module: s01,
+  frames: [
+    {
+      id: '01.1',
+      len: 40,
+      cut: 'hard',
+      d: { layout: 'porthole', img: 'G01-3x2', lens: { r: [0, 0.14] }, vignette: 0.4 },
+      m: { layout: 'porthole', img: 'G01-2x3', lens: { r: [0, 0.24] }, vignette: 0.4 },
+    },
+    {
+      id: '01.2',
+      len: 40,
+      cut: 'radial',
+      cutMs: 360,
+      d: { layout: 'porthole', img: '527836', lens: { r: [0.14, 0.3] }, vignette: 0.4 },
+      m: { layout: 'porthole', img: '527879', lens: { r: [0.24, 0.3] }, vignette: 0.4 },
+    },
+    {
+      id: '01.3',
+      len: 70,
+      cut: 'open',
+      cutMs: 1200,
+      d: { layout: 'full', img: '527836', push: [1, 1.08], vignette: 0.3 },
+      m: { layout: 'full', img: '527879', push: [1, 1.08], vignette: 0.3 },
+    },
+  ],
+};
+
+/* ---------- 02 · מונטאז׳: תשעה פעלים ---------- */
+const word = (text: string, at: TextDef['at']): TextDef => ({ text, kind: 'word', blend: true, at, role: 'item' });
+const D_AT: TextDef['at'] = ['r', 'l', 'bl', 'br', 'tl', 'tr'];
+const M_AT: TextDef['at'] = ['b', 't', 'c'];
+const mont = (
+  n: number,
+  len: number,
+  text: string,
+  d: Partial<ShotDef> & { img: string },
+  m: Partial<ShotDef> & { img: string },
+  extra: Partial<FrameDef> = {},
+): FrameDef => ({
+  id: `02.${n}`,
+  len,
+  cut: 'hard',
+  d: { layout: 'full', letterbox: 2.39, push: [1, 1.05], text: word(text, D_AT), ...d },
+  m: { layout: 'full', push: [1, 1.05], text: word(text, M_AT), ...m },
+  cue: { accent: ['chain', 'drum', 'knife'][(n - 1) % 3] },
+  ...extra,
+});
+
+const scene02: SceneDef = {
+  id: '02',
+  title: 'מונטאז׳: תשעה פעלים',
+  cue: { bed: 'pulse-92', level: -18 },
+  frames: [
+    mont(1, 17, 'להדליק.', { img: '527834' }, { img: '0934' }),
+    mont(2, 16, 'לחכות.', { img: '527841' }, { img: '527760' }),
+    mont(3, 16, 'לתלות.', { img: '528388' }, { img: '528358' }),
+    mont(4, 15, 'לפרוס.', { img: '527960' }, { img: '528383' }),
+    // the peak: radial zoom + the site's single pomegranate flash
+    mont(5, 14, 'לזלף.', { img: '528047', text: word('לזלף.', ['bl', 'l', 'tl']) }, { img: '528042' }, { cut: 'radial', cutMs: 340, flash: POM, cue: { accent: 'peak' } }),
+    mont(6, 14, 'להגיש.', { img: '527999' }, { img: '528002' }),
+    mont(7, 13, 'לטעום.', { img: '528327' }, { img: '528257' }),
+    mont(8, 13, 'להרים כוס.', { img: '528023' }, { img: '0660' }),
+    // mobile: 528572 cropped to 9:16 around the dancing chef
+    mont(9, 12, 'לרקוד.', { img: '528572' }, { img: '528572', focal: [0.665, 0.45] }),
+    { id: '02.10', len: 10, cut: 'hard', d: { layout: 'black' }, cue: { accent: 'none' } },
+  ],
+};
+
+/* ---------- 03 · השם ---------- */
+const scene03: SceneDef = {
+  id: '03',
+  title: 'השם',
+  cue: { bed: 'silence-then-piano', silenceMs: 1200, level: -22 },
+  module: s03,
+  frames: [
+    {
+      id: '03.1',
+      len: 90,
+      cut: 'fade',
+      cutMs: 1600,
+      d: { layout: 'ext', img: '527930', plate: 'X01', push: [1, 1.012], ink: 'dark', text: { text: 'אלירן סמראי', kind: 'display' } },
+      m: { layout: 'full', img: '527930', focal: [0.5, 0.3], push: [1, 1.025], ink: 'dark', text: { text: 'אלירן סמראי', kind: 'display' } },
+    },
+    {
+      id: '03.2',
+      len: 40,
+      cut: 'hard',
+      d: {
+        layout: 'ext', img: '527930', plate: 'X01', push: [1.012, 1.016], ink: 'dark',
+        text: { text: 'שף פרטי.', sub: 'אש, דגים ושולחן ארוך בטבע.', kind: 'line', ink: 'char' },
+      },
+      m: { layout: 'full', img: '527930', focal: [0.5, 0.3], push: [1.025, 1.032], ink: 'dark', text: { text: 'שף פרטי.', kind: 'line', ink: 'char' } },
+    },
+  ],
+};
+
+export const SCENES: SceneDef[] = [scene00, scene01, scene02, scene03];

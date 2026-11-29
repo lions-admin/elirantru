@@ -1,0 +1,129 @@
+import { gsap } from 'gsap';
+import { bus } from '../engine/bus';
+import type { EngineApi, FrameEvent, SceneModule } from '../engine/module';
+import { buildText, type TextBlock } from '../engine/text';
+
+/**
+ * 00 · שקט — black; one breathing ember point; the first sentence builds word by
+ * word. On "האש" the point travels into the sentence and becomes its full stop.
+ */
+export default (): SceneModule => {
+  let api: EngineApi;
+  let b: TextBlock;
+  let per: HTMLElement;
+  let words: HTMLElement[] = [];
+
+  const dotD = () => {
+    const { w, h } = api.vp();
+    return Math.max(11, Math.min(w, h) * 0.017);
+  };
+  const center = () => {
+    const { w, h } = api.vp();
+    return { x: w / 2, y: h / 2, d: dotD() };
+  };
+  const period = () => {
+    const r = per.getBoundingClientRect();
+    const s = api.stage.getBoundingClientRect();
+    return { x: r.left - s.left + r.width / 2, y: r.top - s.top + r.height / 2, d: r.width };
+  };
+
+  const layout = () => {
+    const { w, h, bp } = api.vp();
+    const fs = bp === 'm' ? Math.min(w * 0.16, h * 0.08) : Math.min(w * 0.1, h * 0.17);
+    b.el.style.fontSize = `${fs}px`;
+    b.el.style.left = `${Math.round((w - b.el.offsetWidth) / 2)}px`;
+    b.el.style.top = `${Math.round((h - b.el.offsetHeight) / 2)}px`;
+  };
+
+  const em = () => parseFloat(b.el.style.fontSize) || 100;
+
+  const show = (els: HTMLElement[], delay = 0) => {
+    gsap.killTweensOf(els);
+    if (api.reduced) {
+      gsap.to(els, { opacity: 1, x: 0, duration: 0.5, delay });
+      els.forEach((e) => e.style.setProperty('--wg', '380'));
+      return;
+    }
+    gsap.fromTo(els, { opacity: 0, x: em() * 0.32 }, { opacity: 1, x: 0, duration: 0.7, ease: 'expo.out', stagger: 0.08, delay });
+    els.forEach((e) => {
+      const wv = { v: 300 };
+      e.style.setProperty('--wg', '300');
+      gsap.to(wv, { v: 420, duration: 0.4, ease: 'sine.inOut', delay: delay + 0.35, onUpdate: () => e.style.setProperty('--wg', wv.v.toFixed(0)) });
+    });
+  };
+  const hide = (els: HTMLElement[], dur = 0.16) => {
+    gsap.killTweensOf(els);
+    gsap.to(els, { opacity: 0, x: api.reduced ? 0 : -em() * 0.18, duration: api.reduced ? 0.3 : dur, ease: 'power2.in' });
+  };
+  const set = (vis: boolean[]) => {
+    words.forEach((w, i) => {
+      gsap.killTweensOf(w);
+      gsap.set(w, { opacity: vis[i] ? 1 : 0, x: 0 });
+      w.style.setProperty('--wg', api.reduced ? '380' : '420');
+    });
+  };
+
+  return {
+    ownsText: true,
+    margin: 30,
+
+    mount(a) {
+      api = a;
+      const def = a.scene('00').def.frames[2].d.text!;
+      b = buildText({ ...def, role: 'heading' }, 's00');
+      words = b.words;
+      // the full stop is the ember: replace the glyph with a placeholder the ember lands on
+      const last = words[words.length - 1];
+      last.textContent = last.textContent!.replace(/\.$/, '');
+      per = document.createElement('span');
+      per.className = 'per';
+      last.appendChild(per);
+      a.textLayer.appendChild(b.el);
+      set([false, false]);
+      layout();
+      a.ember.go(center);
+      gsap.to(a.ember.op, { v: 1, duration: a.reduced ? 0.8 : 2.5, ease: 'sine.inOut', delay: 0.4 });
+    },
+
+    resize() {
+      layout();
+    },
+
+    frame(e: FrameEvent) {
+      const ember = api.ember;
+      if (e.instant) {
+        set([e.to !== null && e.to >= 1, e.to === 2]);
+        if (e.to === 2) ember.go(period);
+        else if (e.to !== null) ember.go(center);
+        return;
+      }
+      switch (e.to) {
+        case 0:
+          if (e.from === 1) hide([words[0]]);
+          ember.go(center, 0.6);
+          break;
+        case 1:
+          if (e.from === 2) {
+            hide([words[1]]);
+            ember.go(center, 0.8, 'power3.inOut', 0.05);
+          } else show([words[0]]);
+          break;
+        case 2:
+          if (e.from === null) {
+            // back from the lens
+            show(words.filter((w) => gsap.getProperty(w, 'opacity') !== 1));
+            ember.go(period, 0.8, 'power3.inOut', 0.1);
+          } else {
+            if (e.from === 0) show([words[0]]);
+            show([words[1]], e.from === 0 ? 0.12 : 0);
+            ember.go(period, api.reduced ? 0 : 0.95, 'power3.inOut', 0.3);
+          }
+          bus.emit('text', { scene: '00', frame: '00.3', text: b.def.text, dir: e.dir });
+          break;
+        case null:
+          if (e.dir === 1) hide(words, 0.45);
+          break;
+      }
+    },
+  };
+};
