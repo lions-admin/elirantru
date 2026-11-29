@@ -2,3 +2,4 @@ media-src/
 node_modules/
 dist/
 .DS_Store
+storyboard/img/
