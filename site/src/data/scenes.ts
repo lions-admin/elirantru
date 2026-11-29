@@ -2,6 +2,10 @@ import type { FrameDef, SceneDef, ShotDef, TextDef } from '../engine/types';
 import s00 from '../scenes/s00-silence';
 import s01 from '../scenes/s01-lens';
 import s03 from '../scenes/s03-name';
+import { SCENES_04_07 } from './scenes-04-07';
+import { SCENES_08_10 } from './scenes-08-10';
+import { SCENES_11 } from './scenes-11';
+import { SCENES_12 } from './scenes-12';
 
 /**
  * The film as data (storyboard/index.html `S`, scenes 00–03, with the brief's
@@ -128,4 +132,7 @@ const scene03: SceneDef = {
   ],
 };
 
-export const SCENES: SceneDef[] = [scene00, scene01, scene02, scene03];
+export const SCENES: SceneDef[] = [
+  scene00, scene01, scene02, scene03,
+  ...SCENES_04_07, ...SCENES_08_10, ...SCENES_11, ...SCENES_12,
+];

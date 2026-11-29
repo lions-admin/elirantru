@@ -1,4 +1,7 @@
 import type { Box, Vec2 } from '../engine/types';
+import { ART_04_07 } from './art-04-07';
+import { ART_08_12 } from './art-08-12';
+import { ART_11 } from './art-11';
 
 /**
  * Per-asset art data. Kept separate from the generated manifest (assets.json),
@@ -32,7 +35,7 @@ export interface Art {
   global?: boolean;
 }
 
-export const ART: Record<string, Art> = {
+const ART_BASE: Record<string, Art> = {
   /* ---- generated (GEN-QA-1 fixes) ---- */
   // Regenerated ember pair (G01c): body centre at (769, 552) of 1536×1024; 16:9 crop from y0=120.
   'G01-3x2': { crop: [0, 120, 1536, 864], focal: [769 / 1536, 552 / 1024], black: 12 },
@@ -98,6 +101,8 @@ export const ART: Record<string, Art> = {
   /* ---- 03 ---- */
   '527930': { focal: [0.52, 0.3], subject: [0.12, 0.1, 0.95, 0.95], faces: [[0.4, 0.11, 0.67, 0.42]] },
 };
+
+export const ART: Record<string, Art> = { ...ART_BASE, ...ART_04_07, ...ART_08_12, ...ART_11 };
 
 export function art(id: string | undefined): Art {
   return (id && ART[id]) || {};

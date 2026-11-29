@@ -6,6 +6,7 @@ export const CONFIG = {
   cta: { href: '#contact', label: 'לתאם ערב' },
   /** Contact details supplied by the client. */
   contact: {
+    email: 'Eliransamorai@gmail.com',
     whatsapp: '972542457300',
     phoneDisplay: '054-2457300',
     instagram: 'https://www.instagram.com/eliran_samorai/',
