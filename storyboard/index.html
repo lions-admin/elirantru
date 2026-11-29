@@ -1,0 +1,352 @@
+<meta charset="utf-8">
+<title>סטוריבורד סמראי</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bellefair&family=Frank+Ruhl+Libre:wght@300..900&family=Noto+Sans+Hebrew:wght@400;500&display=swap">
+<style>
+/* Layout: a director's shot book. Each scene is a full-width band; frames sit as desktop 16:9 + phone 9:16 pairs. Dark-only by intent (cinema). */
+:root{
+  --char:#121110; --ash:#1c1b19; --ash2:#272623; --line:#3a3732;
+  --cream:#eee8dc; --paper:#f6f2ea; --muted:#a39d8f; --olive:#9b8f68;
+  --ember:#c8642e; --pom:#8e2433;
+  --serif:"Frank Ruhl Libre","David Libre","Times New Roman",serif;
+  --display:"Bellefair","Frank Ruhl Libre",serif;
+  --ui:"Noto Sans Hebrew","Arial Hebrew",system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{direction:rtl}
+body{background:var(--char);color:var(--cream);font-family:var(--ui);font-size:15px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+a{color:var(--cream)}
+.wrap{max-width:1320px;margin-inline:auto}
+header.top{padding-block:56px 40px;display:grid;gap:18px;border-bottom:1px solid var(--line)}
+.eyebrow{font-size:12px;color:var(--olive);letter-spacing:.04em}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(3rem,9vw,7.5rem);line-height:.9;margin:0}
+.lede{font-family:var(--serif);font-weight:300;font-size:clamp(1.15rem,2.2vw,1.6rem);max-width:46ch;margin:0;color:var(--cream);text-wrap:balance}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:12.5px;color:var(--muted)}
+.legend b{color:var(--cream);font-weight:500}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ember);margin-inline-end:6px;vertical-align:middle}
+
+/* arc */
+.arc{padding-block:36px;border-bottom:1px solid var(--line);display:grid;gap:14px}
+.arc h2,.scene h2{font-family:var(--serif);font-weight:400;font-size:1.6rem;margin:0}
+.bar{display:flex;height:56px;border:1px solid var(--line);overflow:hidden}
+.bar div{display:flex;align-items:flex-end;padding:6px 8px;font-size:11px;color:var(--muted);border-inline-start:1px solid var(--line);min-width:0;overflow:hidden;white-space:nowrap}
+.bar div span{color:var(--cream)}
+.bar .d{background:linear-gradient(to top,rgba(200,100,46,.18),transparent)}
+.emos{display:flex;flex-wrap:wrap;gap:6px 10px;font-family:var(--serif);font-size:1.05rem;color:var(--muted)}
+.emos i{font-style:normal;color:var(--olive)}
+
+/* animatic */
+.anim{padding-block:40px;border-bottom:1px solid var(--line);display:grid;gap:16px}
+.player{position:relative;aspect-ratio:16/9;max-width:100%;background:#000;overflow:hidden}
+.player img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(.92) contrast(1.03)}
+.player .lb{position:absolute;inset-inline:0;height:12.2%;background:#000;z-index:3}
+.player .lb.t{top:0}.player .lb.b{bottom:0}
+.player .w{position:absolute;inset:0;display:grid;place-items:center;z-index:4;font-family:var(--serif);font-weight:300;font-size:clamp(2.4rem,11vw,9rem);color:var(--paper);text-shadow:0 0 .4em rgba(0,0,0,.4);pointer-events:none}
+.player .flash{position:absolute;inset:0;z-index:2;pointer-events:none}
+.player.rz img{animation:rz .34s ease-in-out}
+@keyframes rz{0%{transform:scale(1);filter:blur(0)}50%{transform:scale(1.35);filter:blur(14px) brightness(1.3)}100%{transform:scale(1);filter:blur(0)}}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button{font:inherit;font-size:13.5px;background:transparent;color:var(--cream);border:1px solid var(--line);padding:8px 16px;cursor:pointer}
+button:hover{border-color:var(--olive)}
+button:focus-visible{outline:2px solid var(--ember);outline-offset:2px}
+button[aria-pressed="true"]{border-color:var(--ember);color:var(--paper)}
+.meter{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+
+/* scenes */
+.scene{padding-block:48px;border-bottom:1px solid var(--line);display:grid;gap:22px}
+.shead{display:grid;grid-template-columns:auto 1fr;gap:6px 22px;align-items:baseline}
+.num{font-family:var(--display);font-size:3.6rem;line-height:.8;color:var(--olive);grid-row:span 2}
+.meta{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:12.5px;color:var(--muted)}
+.meta b{color:var(--cream);font-weight:500}
+.intent{font-family:var(--serif);font-size:1.12rem;font-weight:300;max-width:70ch;margin:0}
+.frames{display:grid;gap:26px}
+.frame{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.30fr) minmax(0,.62fr);gap:14px;align-items:start}
+@media (max-width:900px){.frame{grid-template-columns:minmax(0,1fr) minmax(0,.42fr)}.frame .notes{grid-column:1/-1}}
+@media (max-width:520px){.frame{grid-template-columns:minmax(0,1fr)}.frame .m{max-width:58%}}
+.cv{position:relative;overflow:hidden;background:var(--char);isolation:isolate}
+.cv.d{aspect-ratio:16/9}.cv.m{aspect-ratio:9/16}
+.cv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(.9) contrast(1.03) sepia(.06)}
+.cv .grain{position:absolute;inset:0;z-index:6;opacity:.13;mix-blend-mode:overlay;pointer-events:none;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+.cv .lb{position:absolute;inset-inline:0;height:12.2%;background:#000;z-index:5}
+.cv .lb.t{top:0}.cv .lb.b{bottom:0}
+.cv.porthole img{clip-path:circle(var(--r,24%) at var(--cx,50%) var(--cy,50%))}
+.cv.tri img{clip-path:polygon(50% 4%,8% 100%,92% 100%)}
+.cv.m.tri img{clip-path:polygon(50% 2%,-30% 100%,130% 100%)}
+.cv.split{background:var(--cream)}
+.cv.split img{inset-inline-start:auto;inset-inline-end:7%;inset-block:8%;width:36%;height:84%}
+.cv.m.split img{inset-inline:10%;inset-block:6% 34%;width:80%;height:60%}
+.cv.black{background:#000}
+.txt{position:absolute;z-index:4;font-family:var(--serif);font-weight:300;color:var(--paper);line-height:.95;text-wrap:balance;display:grid;gap:.35em}
+.txt .s{font-family:var(--ui);font-size:.18em;font-weight:400;line-height:1.4;color:inherit;opacity:.85}
+.txt.disp{font-family:var(--display);font-weight:400}
+.txt.ink{color:var(--char)}
+.txt.blend{text-shadow:0 0 .5em rgba(0,0,0,.35)}
+.nw{white-space:nowrap}
+.txt u{text-decoration-thickness:.04em;text-underline-offset:.14em}
+.d .txt{font-size:clamp(1.6rem,6.2vw,5.4rem)}
+.m .txt{font-size:clamp(1rem,5.4vw,2.6rem)}
+.txt.c{inset:0;place-content:center;text-align:center}
+.txt.r{inset-block:0;inset-inline-start:7%;width:48%;align-content:center}
+.txt.b{inset-inline:7%;bottom:15%}
+.txt.t{inset-inline:7%;top:14%}
+.m .txt.r{inset-inline:8%;width:auto;top:auto;bottom:7%;align-content:end}
+.ember{position:absolute;z-index:3;width:2.6%;aspect-ratio:1;border-radius:50%;left:50%;top:50%;translate:-50% -50%;
+  background:radial-gradient(circle,#ffb070 0,#c8642e 45%,rgba(200,100,46,0) 72%);box-shadow:0 0 30px 8px rgba(200,100,46,.35)}
+.m .ember{width:6%}
+.ph{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:4px;padding:10%;
+  background:repeating-linear-gradient(135deg,var(--ash) 0 14px,var(--ash2) 14px 28px);color:var(--muted);font-size:12px;border:1px dashed var(--line)}
+.ph b{font-family:var(--display);font-weight:400;font-size:2.2em;color:var(--olive);line-height:1}
+.porthole .ph,.tri .ph{clip-path:circle(var(--r,24%) at 50% 50%)}
+.tri .ph{clip-path:polygon(50% 4%,8% 100%,92% 100%)}
+.tag{position:absolute;z-index:7;top:6px;inset-inline-end:6px;font-size:10.5px;font-family:var(--ui);background:rgba(0,0,0,.62);color:var(--cream);padding:2px 6px;font-variant-numeric:tabular-nums}
+.cv.ext{background:repeating-linear-gradient(135deg,var(--ash) 0 14px,var(--ash2) 14px 28px)}
+.cv.ext img{inset-inline-start:auto;inset-inline-end:0;width:37.5%}
+.cv.ext .ph{background:none;border:0;inset:0 0 0 37.5%;border-inline-end:1px dashed var(--olive);place-content:end start;text-align:start;padding:3%}
+.ph.sm{place-content:start start;text-align:start;padding:3% 4%;font-size:10.5px}
+.ph.sm b{font-size:1.8em}
+.notes{font-size:13px;display:grid;gap:6px;min-width:0}
+.notes .id{direction:ltr;text-align:right;unicode-bidi:isolate;font-family:var(--display);font-size:1.5rem;color:var(--cream);line-height:1}
+.notes dl{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:0}
+.notes dt{color:var(--olive)}
+.notes dd{margin:0;color:var(--cream);min-width:0;overflow-wrap:anywhere}
+.notes .src{direction:ltr;text-align:right;font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:var(--muted)}
+footer{padding-block:40px 64px;color:var(--muted);font-size:13px;display:grid;gap:8px}
+@media (prefers-reduced-motion:reduce){.player.rz img{animation:none}}
+</style>
+
+<div class="wrap">
+<header class="top">
+  <div class="eyebrow">ELIRAN SAMRAI · ספר שוטים · שלב B · טיוטה 2 (אחרי ביקורת)</div>
+  <h1>אלירן סמראי</h1>
+  <p class="lede">לפני שיש אוכל, יש אש, זמן וידיים. החוויה בנויה כמו סרט השקה. גלילה היא ציר הזמן, וכל חיתוך מוביל צעד אחד קרוב יותר לשולחן.</p>
+  <div class="legend">
+    <span><span class="dot"></span><b>מסגור:</b> עדשה עגולה · משולש (החצובה) · מסך מלא · פס קולנוע 2.39</span>
+    <span><b>אזור מקווקו</b> = תמונה מחוללת (G01–G03) או לוח רקע (X01–X03) לפי IMAGE-PRODUCTION.md. כל השאר צילומי מקור.</span>
+    <span><b>מימין:</b> דסקטופ 16:9 · <b>במרכז:</b> מובייל 9:16</span>
+  </div>
+</header>
+
+<section class="arc" aria-labelledby="arc-h">
+  <h2 id="arc-h">קשת רגשית ואורך גלילה</h2>
+  <div class="bar" id="bar" role="img" aria-label="אורכי הפרקים ביחידות גובה מסך"></div>
+  <div class="emos" aria-label="התקדמות רגשית">סקרנות <i>←</i> היקסמות <i>←</i> תיאבון <i>←</i> הערכה <i>←</i> חיבור רגשי <i>←</i> אמון <i>←</i> רצון</div>
+</section>
+
+<section class="anim" aria-labelledby="anim-h">
+  <h2 id="anim-h" style="font-family:var(--serif);font-weight:400;font-size:1.6rem;margin:0">אנימטיק: מונטאז׳ תשעת הפעלים (סצנה 02)</h2>
+  <p class="intent">תצוגת קצב: 9 שוטים אופקיים, 1.2 שניות לשוט, חיתוכים חדים, פועל אחד לכל חיתוך, ו־radial zoom בכניסה ובשיא (הרימון). באתר הקצב הזה מונע מהגלילה, כ־14vh לשוט. כאן הוא מתנגן בזמן.</p>
+  <div class="player" id="player" aria-live="off">
+    <img id="pimg" alt="">
+    <div class="flash" id="pflash"></div>
+    <div class="lb t"></div><div class="lb b"></div>
+    <div class="w" id="pword"></div>
+  </div>
+  <div class="controls">
+    <button id="play" aria-pressed="false">נגן</button>
+    <button data-rate="1.2" aria-pressed="true">1.2 ש׳</button>
+    <button data-rate="1.0" aria-pressed="false">1.0 ש׳</button>
+    <button data-rate="1.4" aria-pressed="false">1.4 ש׳</button>
+    <span class="meter" id="meter">שוט 0/9</span>
+  </div>
+</section>
+
+<main id="scenes"></main>
+
+<footer>
+  <div>הטיוטה מבוססת על 643 צילומי מקור שנסקרו, ומתוכם 82 בציון 5. מספרי הקבצים מופיעים בכל פריים.</div>
+  <div>הקופי בעברית הוא טיוטת בימוי. כל עובדה על הלקוח מסומנת לאישור, ושום טענה לא הומצאה.</div>
+</footer>
+</div>
+
+<script>
+const IMG = n => `img/${n}.jpg`;
+/* layout: full | porthole | tri | split | black | gen ; lb = letterbox */
+const S = [
+ {n:'00', t:'שקט', vh:120, emo:'סקרנות', sound:'שקט, ונקישה עמוקה אחת', cut:'—',
+  intent:'המסך נפתח שחור, בלי לוגו ובלי ניווט. נקודת גחלת אחת נושמת, והמשפט הראשון נבנה מילה אחרי מילה. כפתור קבוע "לדלג לתוכן" זמין מהשנייה הראשונה.',
+  f:[
+   {d:{l:'black', ember:1}, m:{l:'black', ember:1}, dur:'2.5 ש׳ / 40vh', cut:'fade-in מהשחור', note:'נקודה אחת בצבע גחלת. הפולס הוא 1:1 עם הנשימה של ה־drone.'},
+   {d:{l:'black', ember:1, tx:'קודם,', pos2:'c'}, m:{l:'black', ember:1, tx:'קודם,', pos2:'c'}, dur:'1.2 ש׳', cut:'מילה נכנסת', note:'Frank Ruhl 300, והמשקל נושם ל־420.'},
+   {d:{l:'black', tx:'קודם, האש.', pos2:'c'}, m:{l:'black', tx:'קודם, האש.', pos2:'c'}, dur:'1.6 ש׳', cut:'הנקודה נבלעת במילה "האש"', note:'הנקודה הופכת לנקודה שבסוף המשפט: מעבר צורני בין גרפיקה לטיפוגרפיה.'}
+ ]},
+ {n:'01', t:'העדשה', vh:150, emo:'סקרנות ← היקסמות', sound:'drone ב־D, ופילטר שנפתח עם הגלילה', cut:'התרחבות עדשה + radial zoom',
+  intent:'הנקודה הופכת לעדשה. בתוכה גחלת אחת (G01), ואחריה הצלייה התלויה מעל הגחלים. העיגול גדל עד שאנחנו בתוך האש.',
+  f:[
+   {d:{l:'porthole', gen:'G01', r:'14%'}, m:{l:'porthole', gen:'G01', r:'24%'}, dur:'40vh', cut:'clip-path circle 0→14%', note:'מאקרו של גחלת, ורק הכתום חי.'},
+   {d:{l:'porthole', img:'527836', r:'30%', pos:'50% 50%'}, m:{l:'porthole', img:'527879', r:'30%', pos:'50% 60%'}, dur:'40vh', cut:'radial zoom cut בתוך העדשה', note:'מעבר צורני: הגחלת הופכת לגחלים מתחת לשרשראות.'},
+   {d:{l:'full', img:'527836', pos:'50% 50%'}, m:{l:'full', img:'527879', pos:'50% 50%'}, dur:'70vh', cut:'העיגול נפתח למסך מלא (expo.inOut, 1.2 ש׳)', note:'push-in מ־1.00 ל־1.08. ביציאה, שכבת העשן G02 (screen blend) מסתירה את החיתוך הראשון של המונטאז׳.'}
+ ]},
+ {n:'02', t:'מונטאז׳: תשעה פעלים', vh:140, emo:'היקסמות ← תיאבון', sound:'פולס 92BPM, אקסנט על כל חיתוך', cut:'חיתוכים חדים, 1.0–1.4 ש׳',
+  intent:'המילים לא מתארות את התמונה. הן מספרות את התהליך: להדליק ← לחכות ← לתלות ← לפרוס ← להמליח ← להגיש ← לטעום ← להרים כוס ← לרקוד. התהליך עובר מהאש אל האנשים. בדסקטופ רק צילומים אופקיים, בלי חיתוכים של צילומים אנכיים. במובייל רצף אנכי מקביל.',
+  mont:true,
+  f:[
+   {d:{l:'full', img:'527834', pos:'50% 50%', lb:1, tx:'להדליק.', pos2:'r', blend:1}, m:{l:'full', img:'0934', pos:'45% 55%', tx:'להדליק.', pos2:'b', blend:1}, dur:'1.4 ש׳', cut:'חד', note:'גריפת גחלים מתחת לחצובה, בתוך עשן.'},
+   {d:{l:'full', img:'527841', pos:'50% 60%', lb:1, tx:'לחכות.', pos2:'r', blend:1}, m:{l:'full', img:'527760', pos:'50% 35%', tx:'לחכות.', pos2:'b', blend:1}, dur:'1.3 ש׳', cut:'חד', note:'ירקות במעטה אפר על גחלים. במובייל: זיעה על הקרקפת.'},
+   {d:{l:'full', img:'527836', pos:'50% 40%', lb:1, tx:'לתלות.', pos2:'r', blend:1}, m:{l:'full', img:'528358', pos:'55% 40%', tx:'לתלות.', pos2:'b', blend:1}, dur:'1.3 ש׳', cut:'חד, מעבר קו אנכי', note:'נקניק, דג ובשר על שרשראות.'},
+   {d:{l:'full', img:'527903', pos:'50% 50%', lb:1, tx:'לפרוס.', pos2:'r', blend:1}, m:{l:'full', img:'527926', pos:'50% 40%', tx:'לפרוס.', pos2:'b', blend:1}, dur:'1.2 ש׳', cut:'חד', note:'הסכין נכנסת לדג. עין הדג מסתכלת למעלה, וזה זרע ל־07·1.'},
+   {d:{l:'full', img:'528047', pos:'50% 50%', lb:1, tx:'להמליח.', pos2:'r', blend:1, flash:1}, m:{l:'full', img:'528241', pos:'50% 40%', tx:'להמליח.', pos2:'b', blend:1}, dur:'1.1 ש׳', cut:'radial zoom (השיא)', note:'גריד הצלחות העגולות, והרימון הוא הפלאש היחיד של צבע באתר. במובייל: וילון מלח.'},
+   {d:{l:'full', img:'527999', pos:'50% 50%', lb:1, tx:'להגיש.', pos2:'r', blend:1}, m:{l:'full', img:'528002', pos:'50% 50%', tx:'להגיש.', pos2:'b', blend:1}, dur:'1.1 ש׳', cut:'חד', note:'יד מניחה פרוסת קרודו על צלחת לבנה.'},
+   {d:{l:'full', img:'528327', pos:'50% 50%', lb:1, tx:'לטעום.', pos2:'r', blend:1}, m:{l:'full', img:'528098', pos:'50% 50%', tx:'לטעום.', pos2:'b', blend:1}, dur:'1.0 ש׳', cut:'חד', note:'רגע התיאבון: צלחת מוגמרת במבט מלמעלה.'},
+   {d:{l:'full', img:'528023', pos:'50% 50%', lb:1, tx:'להרים כוס.', pos2:'r', blend:1}, m:{l:'full', img:'0898', pos:'50% 40%', tx:'להרים כוס.', pos2:'b', blend:1}, dur:'1.0 ש׳', cut:'חד', note:'אורחים מרימים כוסות. ⚠ דרוש אישור של האורחים.'},
+   {d:{l:'full', img:'528572', pos:'50% 40%', lb:1, tx:'לרקוד.', pos2:'r', blend:1}, m:{l:'full', img:'0945', pos:'50% 30%', tx:'לרקוד.', pos2:'b', blend:1}, dur:'1.0 ש׳ ← שחור 0.8 ש׳', cut:'חד, ואז שחור', note:'אלירן רוקד בין האלונים, עיניים עצומות. סוף המונטאז׳ בשמחה ולא באוכל.'}
+ ]},
+ {n:'03', t:'השם', vh:130, emo:'הערכה', sound:'1.2 ש׳ שקט מוחלט, ואז אקורד פסנתר רך', cut:'פתיחה מהשחור',
+  intent:'הרגע האיטי הראשון: תקריב פנים, עיניים מושפלות וחצי חיוך, מפשיט עור של דג. השם בגודל ענק. מכאן והלאה הכפתור "לתאם ערב" קבוע בפינה.',
+  f:[
+   {d:{l:'ext', img:'527930', pos:'50% 30%', gen:'X01', note:'לוח רקע ל־527930', tx:'אלירן סמראי', pos2:'r', disp:1}, m:{l:'full', img:'527930', pos:'50% 25%', tx:'אלירן סמראי', pos2:'t', disp:1}, dur:'90vh', cut:'fade מהשחור, 1.6 ש׳', note:'במובייל: הצילום האנכי המקורי, והשם למעלה, מעל הראש ולא על הידיים. בדסקטופ: צילום המקור על לוח רקע X01.'},
+   {d:{l:'ext', img:'527930', pos:'50% 30%', gen:'X01', tx:'שף פרטי.<span class="s">אש, דגים ושולחן ארוך בטבע.</span>', pos2:'r'}, m:{l:'full', img:'527930', pos:'50% 25%', tx:'שף פרטי.', pos2:'t'}, dur:'40vh', cut:'השם מתכווץ לפינה ← לוגוטייפ', note:'השם נוסע לפינה העליונה והופך לניווט. לידו נכנס כפתור "לתאם ערב", קבוע עד הסוף.'}
+ ]},
+ {n:'04', t:'ארוחה ש…', vh:150, emo:'תיאבון ← חיבור', sound:'Dmaj9, ואקסנט על כל החלפה', cut:'חיתוך חד + החלפת סוף המשפט',
+  intent:'המשפט "ארוחה ש___" קבוע, ורק הסוף שלו מתחלף, והתמונה מתחלפת איתו. ההתקדמות היא מהאש, דרך הסכין, אל היד של האורח.',
+  f:[
+   {d:{l:'split', img:'0920', tx:'ארוחה שנבנית <span class="nw"><u>על האש</u>.</span>', pos2:'r', ink:1}, m:{l:'split', img:'0920', tx:'ארוחה שנבנית על האש.', pos2:'r', ink:1}, dur:'50vh', cut:'—', note:'פריסת "split" על שמנת: צילום אנכי ממוסגר במלואו, בלי חיתוך, והשטח הריק לטיפוגרפיה.'},
+   {d:{l:'full', img:'527903', pos:'50% 50%', tx:'ארוחה שנפרסת <span class="nw"><u>מול העיניים</u>.</span>', pos2:'b', blend:1}, m:{l:'split', img:'527926', tx:'ארוחה שנפרסת מול העיניים.', pos2:'r', ink:1}, dur:'50vh', cut:'חד', note:'שוט אופקי מלמעלה, בלי חיתוך של צילום אנכי.'},
+   {d:{l:'full', img:'528102', pos:'50% 45%', tx:'ארוחה שעוברת <span class="nw"><u>מיד ליד</u>.</span>', pos2:'b', blend:1}, m:{l:'full', img:'0747', pos:'50% 45%', tx:'ארוחה שעוברת מיד ליד.', pos2:'b', blend:1}, dur:'50vh', cut:'ה־split נפתח למסך מלא', note:'צלחת מונחת מול אורחת. ⚠ דרוש אישור של האורחות.'}
+ ]},
+ {n:'05', t:'החצובה', vh:150, emo:'הערכה', sound:'הפד נמשך, רחש גחלים', cut:'מסכת משולש',
+  intent:'המוטיב החוזר הופך לשער. החצובה עומדת לבד, המשולש נפתח, ובתוכו אלירן מביט ישר למצלמה. בסוף הסצנה אין טקסט: רגע של שקט.',
+  f:[
+   {d:{l:'full', img:'527839', pos:'50% 50%', tx:'עצים. שרשראות.<span class="s">ושעות של סבלנות.</span>', pos2:'r', blend:1}, m:{l:'full', img:'528219', pos:'50% 50%', tx:'עצים. שרשראות.', pos2:'t'}, dur:'50vh', cut:'—', note:'צילום מקור אופקי של החצובה בלי אנשים. הוא מחליף לוח רקע מחולל שתוכנן.'},
+   {d:{l:'tri', img:'0941', pos:'50% 30%'}, m:{l:'tri', img:'0941', pos:'50% 22%'}, dur:'50vh', cut:'מסכת משולש שמיושרת לרגלי החצובה', note:'match cut של צורה: הקודקודים יושבים על רגלי החצובה בשוט הקודם.'},
+   {d:{l:'ext', img:'0941', pos:'50% 30%', gen:'X02', note:'לוח רקע ל־0941'}, m:{l:'full', img:'0941', pos:'50% 25%'}, dur:'50vh', cut:'המשולש נפתח למסך מלא', note:'מבט ישיר: הרגע הראשון שבו הוא מסתכל עלינו. בלי מילים.'}
+ ]},
+ {n:'06', t:'עולם א׳: ארוחה פרטית', vh:170, emo:'תיאבון ← רצון', sound:'שכבה חמה, נקישות כוס', cut:'עדשה ← radial zoom',
+  intent:'פתיחה בעדשה על גריד הצלחות העגולות. העיגולים הם כבר עדשות. אחר כך רגע תיאבון מלא, ואז ההגשה.',
+  f:[
+   {d:{l:'porthole', img:'528047', r:'28%', pos:'50% 50%', tx:'א׳', pos2:'r', disp:1}, m:{l:'porthole', img:'528047', r:'30%', pos:'50% 50%'}, dur:'40vh', cut:'עדשה נפתחת', note:'מעבר צורני: הצלחת העגולה יושבת בדיוק במקום העדשה.'},
+   {d:{l:'full', img:'528098', pos:'50% 50%', tx:'ארוחה פרטית<span class="s">לאורחים שלכם, בבית או בטבע. [לאישור הלקוח: היכן מתקיים]</span>', pos2:'r', blend:1}, m:{l:'full', img:'528098', pos:'50% 50%', tx:'ארוחה פרטית', pos2:'b', blend:1}, dur:'60vh', cut:'radial zoom', note:'רגע התיאבון: שבע צלחות קרודו מוגמרות מלמעלה.'},
+   {d:{l:'full', img:'527999', pos:'50% 50%'}, m:{l:'split', img:'0669', tx:'כל מנה נבנית מול האורחים.', pos2:'r', ink:1}, dur:'30vh', cut:'חד', note:'רצף burst ‏0669 ← 0671 במובייל.'},
+   {d:{l:'full', img:'528104', pos:'50% 45%'}, m:{l:'full', img:'528044', pos:'35% 40%'}, dur:'40vh', cut:'חד', note:'ההגשה לשולחן. ⚠ דרוש אישור של האורחות. במובייל: הזרזיף מול השמש.'}
+ ]},
+ {n:'07', t:'עולם ב׳: דגים ופירות ים', vh:160, emo:'היקסמות', sound:'גלים איטיים של רעש מסונן', cut:'עדשה על עין אמיתית ← radial zoom לים ← חזרה',
+  intent:'העדשה נפתחת על העין האמיתית של הדג מהצילום (527903). בשיא, radial zoom מהאישון אל הים (G03, התמונה המחוללת היחידה בפרק), וחזרה לשרשרת.',
+  f:[
+   {d:{l:'porthole', img:'527903', r:'7%', pos:'50% 50%', cx:'23.5%', cy:'46%'}, m:{l:'porthole', img:'527903', r:'14%', pos:'7.6% 50%', cx:'50%', cy:'46.5%'}, dur:'30vh', cut:'עדשה על העין', note:'צילום מקור: עין עם טבעת זהב על קרש שיטה. מרכז העדשה ממוקם על העין.'},
+   {d:{l:'gen', gen:'G03', note:'אופק ים, שחר, שמש חיוורת במרכז', tx:'ים.', pos2:'c'}, m:{l:'gen', gen:'G03', tx:'ים.', pos2:'c'}, dur:'40vh', cut:'radial zoom מהאישון אל השמש', note:'האישון הופך לשמש החיוורת: match cut של עיגול.'},
+   {d:{l:'split', img:'528358', tx:'דגים<br>ופירות ים', pos2:'r', ink:1}, m:{l:'full', img:'528358', pos:'50% 40%', tx:'דגים ופירות ים', pos2:'b', blend:1}, dur:'50vh', cut:'חד', note:'הדג הפרוס על השרשרת.'},
+   {d:{l:'full', img:'527932', pos:'50% 40%', tx:'<span class="s">[לאישור הלקוח: מקור הדגים, דייגים, עונות]</span>', pos2:'b'}, m:{l:'full', img:'0945', pos:'50% 30%'}, dur:'40vh', cut:'radial zoom', note:'מחזיק דג פרוס בחצי חיוך. במובייל: התמנון מונף.'}
+ ]},
+ {n:'08', t:'עולם ג׳: אירוע אישי', vh:150, emo:'חיבור רגשי', sound:'המוטיב המלודי נכנס', cut:'match cut דרך יד',
+  intent:'אנשים: שולחן ארוך תחת אלון, כוסות שנפגשות, ריקוד.',
+  f:[
+   {d:{l:'full', img:'528390', pos:'50% 50%', tx:'ג׳', pos2:'r', disp:1}, m:{l:'full', img:'528461', pos:'62% 50%'}, dur:'50vh', cut:'חד', note:'מבעד לעלים: הוא מארח שולחן של שישה.'},
+   {d:{l:'ext', img:'0898', pos:'50% 40%', gen:'X03', note:'לוח רקע ל־0898 ⚠', tx:'אירוע אישי<span class="s">יום הולדת, ערב משפחתי, חגיגה קטנה. [לאישור הלקוח]</span>', pos2:'r'}, m:{l:'full', img:'0898', pos:'50% 40%', tx:'אירוע אישי', pos2:'b'}, dur:'50vh', cut:'חד', note:'⚠ מותנה באישור האורחת. אם אין אישור: 528023, הרמת כוסות.'},
+   {d:{l:'full', img:'528572', pos:'50% 40%'}, m:{l:'full', img:'0755', pos:'45% 40%'}, dur:'50vh', cut:'match cut', note:'ריקוד בין העצים. ⚠ אישור של האורחת.'}
+ ]},
+ {n:'09', t:'עולם ד׳: סדנה בטבע', vh:150, emo:'הערכה ← רצון', sound:'רחש עלים סינתטי, נקישות מתכת', cut:'משולש ← frame sequence',
+  intent:'המשולש חוזר, הפעם כהזמנה ללמוד. רצף burst מלמעלה: גריל שמתמלא פריים אחרי פריים, מבוקר בגלילה. כל הצילומים מהמקור.',
+  f:[
+   {d:{l:'full', img:'528286', pos:'50% 50%', tx:'ד׳', pos2:'r', disp:1}, m:{l:'tri', img:'528331', pos:'50% 55%'}, dur:'50vh', cut:'מסכת משולש', note:'עמדת עבודה, מפת משבצות, והחצובה מעשנת מאחור. צילום מקור במקום התמונה המחוללת שתוכננה.'},
+   {d:{l:'split', img:'528499', tx:'סדנה בטבע<span class="s">ללמוד לבשל על חצובה וגחלים, בלי מטבח.</span>', pos2:'r', ink:1}, m:{l:'full', img:'528502', pos:'50% 50%', tx:'סדנה בטבע', pos2:'b', blend:1}, dur:'60vh', cut:'frame sequence: 528499 ← 528502', note:'הגריל מתמלא, פריים אחרי פריים. גלילה = זמן.'},
+   {d:{l:'full', img:'527834', pos:'50% 50%'}, m:{l:'full', img:'528188', pos:'50% 40%'}, dur:'40vh', cut:'radial zoom', note:'גריפת גחלים. במובייל: הדג נתלה מעל הלהבות.'}
+ ]},
+ {n:'10', t:'השולחן', vh:150, emo:'חיבור רגשי', sound:'פד חם, מוטיב בן 4 תווים', cut:'חיתוכים איטיים (3–4 ש׳)',
+  intent:'הקצב מאט, והמשפט נבנה לאט: ובסוף · כולם · סביב · שולחן אחד.',
+  f:[
+   {d:{l:'full', img:'528327', pos:'50% 50%', tx:'ובסוף,', pos2:'r', blend:1}, m:{l:'full', img:'528475', pos:'50% 40%', tx:'ובסוף,', pos2:'b', blend:1}, dur:'40vh', cut:'—', note:'הצלחת המוגמרת. ⚠ במובייל צריך אישור של האורחת.'},
+   {d:{l:'full', img:'528023', pos:'50% 50%', tx:'כולם', pos2:'r', blend:1}, m:{l:'split', img:'0856', tx:'כולם', pos2:'r', ink:1}, dur:'40vh', cut:'חד', note:'הרמת כוסות. בקבוק התמד "מבשלת סמראי" מותנה בבדיקה משפטית של פרסום אלכוהול.'},
+   {d:{l:'full', img:'528482', pos:'50% 35%', tx:'סביב', pos2:'r', blend:1}, m:{l:'full', img:'528482', pos:'50% 35%', tx:'סביב', pos2:'b', blend:1}, dur:'40vh', cut:'חד', note:'כוס יין מורמת לאור.'},
+   {d:{l:'split', img:'528462', tx:'שולחן אחד.', pos2:'r', ink:1}, m:{l:'split', img:'528462', tx:'שולחן אחד.', pos2:'r', ink:1}, dur:'40vh', cut:'חד', note:'ידיים על המותניים, מתחת לאלון.'}
+ ]},
+ {n:'11', t:'אמון: איך זה עובד', vh:110, emo:'אמון', sound:'ה־bed בלבד', cut:'—',
+  intent:'הפרק היחיד שהוא ממשק רגיל, אבל עם עובדות: שלושה צעדים, טווח אורחים, אזור שירות, מחיר התחלתי ושלוש המלצות אמיתיות. כל הנתונים ממתינים ללקוח, ואף מספר לא מומצא.',
+  f:[
+   {d:{l:'split', img:'528322', tx:'שיחה. תפריט. אש.<span class="s">[לאישור: 8–40 אורחים · צפון ומרכז · החל מ־₪___ לאורח · 3 המלצות]</span>', pos2:'r', ink:1}, m:{l:'split', img:'528322', tx:'שיחה. תפריט. אש.', pos2:'r', ink:1}, dur:'110vh', cut:'—', note:'החלק הזה מכריע להמרה. בלי מחיר ואזור, החוויה נשארת יפה אבל לא מוכרת. דרוש מהלקוח.'}
+ ]},
+ {n:'12', t:'סגירה', vh:130, emo:'רצון', sound:'חזרה ל־drone של הפתיחה, ונקישה אחרונה', cut:'העדשה נסגרת',
+  intent:'מראה של הפתיחה. השולחן הערוך תחת האלון מתכווץ לעדשה, העדשה לגחלת (G01 שדועכת בקוד), והגחלת לכפתור.',
+  f:[
+   {d:{l:'full', img:'527699', pos:'50% 50%', tx:'בואו נקבע ערב.', pos2:'t', blend:1}, m:{l:'full', img:'528579', pos:'50% 35%', tx:'בואו נקבע ערב.', pos2:'t'}, dur:'50vh', cut:'—', note:'צילומי מקור: בדסקטופ השולחן הערוך תחת האלון, במובייל השעה הכחולה.'},
+   {d:{l:'porthole', gen:'G01', r:'10%'}, m:{l:'porthole', gen:'G01', r:'18%'}, dur:'30vh', cut:'העדשה נסגרת, והזוהר דועך בקוד', note:'אותה G01 מהפתיחה. הדעיכה ב־WebGL, כך שלא צריך תמונה נוספת.'},
+   {d:{l:'black', ember:1, tx:'<span class="s" style="font-size:.28em">לתאם ערב ← &nbsp; וואטסאפ &nbsp; · &nbsp; טופס קצר</span>', pos2:'b'}, m:{l:'black', ember:1, tx:'<span class="s" style="font-size:.4em">לתאם ערב ←</span>', pos2:'b'}, dur:'50vh', cut:'—', note:'הנקודה הופכת לכפתור. טופס של 3 שדות: תאריך, כמה אורחים, איפה.'}
+ ]}
+];
+
+const MONT = ['527834','527841','527836','527903','528047','527999','528327','528023','528572'];
+const WORDS = ['להדליק.','לחכות.','לתלות.','לפרוס.','להמליח.','להגיש.','לטעום.','להרים כוס.','לרקוד.'];
+
+function canvas(c, kind){
+  const el = document.createElement('div');
+  el.className = `cv ${kind} ${c.l}`;
+  if (c.r) el.style.setProperty('--r', c.r);
+  if (c.cx) el.style.setProperty('--cx', c.cx);
+  if (c.cy) el.style.setProperty('--cy', c.cy);
+  let h = '';
+  if (c.img) h += `<img loading="lazy" src="${IMG(c.img)}" alt="" style="object-position:${c.pos||'50% 50%'}">`;
+  if (c.gen) h += `<div class="ph${c.tx||c.l==='ext'?' sm':''}"><b>${c.gen}</b>${c.note?`<span>${c.note}</span>`:''}</div>`;
+  if (c.ember) h += `<div class="ember"></div>`;
+  if (c.lb && kind==='d') h += `<div class="lb t"></div><div class="lb b"></div>`;
+  if (c.flash) h += `<div style="position:absolute;inset:0;z-index:2;box-shadow:inset 0 0 0 4px var(--pom)"></div>`;
+  if (c.tx){
+    const p = c.pos2 || (['c','r','b','t'].includes(c.pos) ? c.pos : 'c');
+    h += `<div class="txt ${p} ${c.disp?'disp':''} ${c.ink?'ink':''} ${c.blend?'blend':''}" lang="he">${c.tx}</div>`;
+  }
+  h += `<div class="grain"></div><span class="tag">${kind==='d'?'16:9':'9:16'}</span>`;
+  el.innerHTML = h;
+  return el;
+}
+
+const main = document.getElementById('scenes');
+const bar = document.getElementById('bar');
+const total = S.reduce((a,s)=>a+s.vh,0);
+S.forEach(s=>{
+  const b = document.createElement('div');
+  b.style.flex = s.vh; if (s.mont) b.className='d';
+  b.innerHTML = `<span>${s.n}</span>&nbsp;${s.vh}vh`;
+  b.title = `${s.n} ${s.t}`;
+  bar.appendChild(b);
+
+  const sec = document.createElement('section');
+  sec.className = 'scene'; sec.id = 's'+s.n;
+  sec.innerHTML = `<div class="shead"><div class="num">${s.n}</div><h2>${s.t}</h2>
+    <div class="meta"><span><b>רגש:</b> ${s.emo}</span><span><b>אורך:</b> ${s.vh}vh</span><span><b>סאונד:</b> ${s.sound}</span><span><b>מעבר:</b> ${s.cut}</span></div></div>
+    <p class="intent">${s.intent}</p><div class="frames"></div>`;
+  const fr = sec.querySelector('.frames');
+  s.f.forEach((f,k)=>{ f.id=`${s.n}·${k+1}`;
+    const row = document.createElement('div'); row.className='frame';
+    row.appendChild(canvas(f.d,'d'));
+    row.appendChild(canvas(f.m,'m'));
+    const srcs = [...new Set([f.d.img,f.m.img,f.d.gen,f.m.gen].filter(Boolean))]
+      .map(x=>/^[0-9]/.test(x)?`moshiks-${x}.jpg`:x).join(' · ');
+    const n = document.createElement('div'); n.className='notes';
+    n.innerHTML = `<div class="id">${f.id}</div><dl>
+      <dt>משך</dt><dd>${f.dur}</dd><dt>חיתוך</dt><dd>${f.cut}</dd><dt>מקור</dt><dd class="src">${srcs}</dd>
+      <dt>הערה</dt><dd>${f.note.replace(/`([^`]+)`/g,'$1')}</dd></dl>`;
+    row.appendChild(n);
+    fr.appendChild(row);
+  });
+  main.appendChild(sec);
+});
+
+/* animatic */
+const pimg=document.getElementById('pimg'), pword=document.getElementById('pword'), player=document.getElementById('player'),
+      pflash=document.getElementById('pflash'), meter=document.getElementById('meter'), playBtn=document.getElementById('play');
+MONT.forEach(n=>{const i=new Image(); i.src=IMG(n);});
+let rate=1.2, timer=null, i=0;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function show(k){
+  pimg.src = IMG(MONT[k]); pword.textContent = WORDS[k];
+  meter.textContent = `שוט ${k+1}/9`;
+  if (!reduce && (k===0 || k===4)){ player.classList.remove('rz'); void player.offsetWidth; player.classList.add('rz'); }
+  pflash.style.background = (k===4) ? 'var(--pom)' : 'transparent';
+  if (k===4) setTimeout(()=>pflash.style.background='transparent', 84);
+}
+function stop(){ clearTimeout(timer); timer=null; playBtn.textContent='נגן'; playBtn.setAttribute('aria-pressed','false'); }
+function step(){
+  if (i>=MONT.length){ pimg.removeAttribute('src'); pword.textContent=''; meter.textContent='שחור'; i=0; timer=setTimeout(()=>{show(0); i=1; timer=setTimeout(step, rate*1000);}, 800); return; }
+  show(i); i++;
+  const accel = rate * (1 - 0.03*i);
+  timer = setTimeout(step, Math.max(800, accel*1000));
+}
+playBtn.addEventListener('click',()=>{ if (timer){stop();return;} playBtn.textContent='עצור'; playBtn.setAttribute('aria-pressed','true'); step(); });
+document.querySelectorAll('[data-rate]').forEach(b=>b.addEventListener('click',()=>{
+  rate=parseFloat(b.dataset.rate);
+  document.querySelectorAll('[data-rate]').forEach(x=>x.setAttribute('aria-pressed', x===b?'true':'false'));
+}));
+show(0);
+</script>
