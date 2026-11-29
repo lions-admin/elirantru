@@ -1,0 +1,9 @@
+/* 09·2 desktop: the sub-line stays on one line so the block ends above the chef's head. */
+html.bp-d .tx[data-frame='09.2'] .tx-sub {
+  max-width: none;
+  white-space: nowrap;
+}
+/* dark ink over foliage: a faint light halo keeps the thin sub-line legible */
+html.bp-d .tx[data-frame='09.2'] {
+  text-shadow: 0 0 22px rgba(238, 232, 220, 0.45);
+}
