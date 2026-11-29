@@ -11,6 +11,7 @@ import { GLRenderer } from './render/gl';
 import type { Renderer } from './render/types';
 import { Chrome } from './ui/chrome';
 import { Ember } from './ui/ember';
+import { mountFooter } from './ui/footer';
 import { mountGrain } from './ui/grain';
 import { CONFIG } from './data/config';
 import { SCENES } from './data/scenes';
@@ -90,41 +91,33 @@ function boot() {
   setBp();
   bus.on('resize', setBp);
 
-  /* ---- skip link: jumps to the configured end of the intro ---- */
+  /* ---- skip link «דלג לתוכן»: jumps to CONFIG.skip (scene 11, the readable section) ---- */
   const skipP = () => {
     const r = director.api.scene(CONFIG.skip.scene);
-    return CONFIG.skip.at === 'end' ? r.end - 0.01 : r.start;
+    return CONFIG.skip.at === 'end' ? r.end - 0.01 : r.start + 0.5;
   };
   chrome.skip.addEventListener('click', (e) => {
     e.preventDefault();
     director.seek(skipP(), true);
     requestAnimationFrame(() =>
       requestAnimationFrame(() => {
-        const target = director.bp === 'm' ? chrome.ctaBar : chrome.cta;
+        // the scene's section (a focus target that is not itself a control); Tab continues inside it
+        const target = document.querySelector<HTMLElement>(`[data-scene="${CONFIG.skip.scene}"]`) ?? (director.bp === 'm' ? chrome.ctaBar : chrome.cta);
         target.focus({ preventScroll: true });
       }),
     );
   });
-  const goTo = (sel: string) => (e: Event) => {
-    const el = document.querySelector<HTMLElement>(sel);
-    if (!el) return;
-    e.preventDefault();
-    if (lenis) lenis.scrollTo(el, { duration: 1.6 });
-    else el.scrollIntoView({ behavior: env.reduced ? 'auto' : 'smooth' });
-    el.focus({ preventScroll: true });
-  };
+  // the CTAs open the chat (launcher.ts, capture phase); without it they jump to #contact in the footer
   chrome.cta.href = chrome.ctaBar.href = CONFIG.cta.href;
   chrome.cta.textContent = chrome.ctaBar.textContent = CONFIG.cta.label;
-  chrome.cta.addEventListener('click', goTo(CONFIG.cta.href));
-  chrome.ctaBar.addEventListener('click', goTo(CONFIG.cta.href));
   chrome.logo.addEventListener('click', (e) => {
     e.preventDefault();
     if (lenis) lenis.scrollTo(0, { duration: 2.2 });
     else window.scrollTo({ top: 0 });
   });
 
-  /* ---- scroll hint (the vertical line), skip visibility, chrome ink over the page ---- */
-  const after = document.getElementById('content')!;
+  /* ---- scroll hint (the vertical line), skip visibility, chrome ink over the footer ---- */
+  const footer = mountFooter();
   const hintTimer = window.setTimeout(() => root.classList.add('hint-on'), 3400);
   bus.on('progress', (e) => {
     if (e.p > 2) {
@@ -141,7 +134,7 @@ function boot() {
     lenis?.raf(time * 1000);
     director.tick(performance.now());
     ember.apply();
-    chrome.overrideInk(after.getBoundingClientRect().top < 64 ? 'light' : null);
+    chrome.overrideInk(footer.getBoundingClientRect().top < 64 ? 'light' : null);
   });
 
   document.fonts?.ready.then(() => ScrollTrigger.refresh());

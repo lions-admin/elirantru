@@ -24,24 +24,24 @@ const scene04: SceneDef = {
       id: '04.1',
       len: 50,
       cut: 'hard',
-      d: { layout: 'full', img: '527747', push: [1, 1.04], text: meal('שנבנית על האש.') },
-      m: { layout: 'full', img: '0920', push: [1, 1.05], text: meal('שנבנית על האש.') },
+      d: { layout: 'full', img: '527747', push: [1, 1.04], ink: 'light', text: meal('שנבנית על האש.') },
+      m: { layout: 'full', img: '0920', push: [1, 1.05], ink: 'light', text: meal('שנבנית על האש.') },
       cue: { accent: 'swap' },
     },
     {
       id: '04.2',
       len: 50,
       cut: 'hard',
-      d: { layout: 'full', img: '527712', push: [1, 1.04], text: meal('שנפרסת מול העיניים.') },
-      m: { layout: 'full', img: '527926', push: [1, 1.05], text: meal('שנפרסת מול העיניים.') },
+      d: { layout: 'full', img: '527712', push: [1, 1.04], ink: 'light', text: meal('שנפרסת מול העיניים.') },
+      m: { layout: 'full', img: '527926', push: [1, 1.05], ink: 'light', text: meal('שנפרסת מול העיניים.') },
       cue: { accent: 'swap' },
     },
     {
       id: '04.3',
       len: 50,
       cut: 'hard',
-      d: { layout: 'full', img: '528102', push: [1, 1.04], text: meal('שעוברת מיד ליד.') },
-      m: { layout: 'full', img: '0747', push: [1, 1.02], text: meal('שעוברת מיד ליד.') },
+      d: { layout: 'full', img: '528102', push: [1, 1.04], ink: 'light', text: meal('שעוברת מיד ליד.') },
+      m: { layout: 'full', img: '0747', push: [1, 1.02], ink: 'light', text: meal('שעוברת מיד ליד.') },
       cue: { accent: 'swap' },
     },
   ],
@@ -71,7 +71,8 @@ const scene05: SceneDef = {
     // match cut of shape: the triangle sits on the tripod legs of 05·1
     { id: '05.2', len: 45, cut: 'hard', d: { layout: 'tri' }, cue: { accent: 'none' } },
     // the triangle opens; silence, no text
-    { id: '05.3', len: 55, cut: 'open', cutMs: 1600, d: { layout: 'black' }, cue: { accent: 'none' } },
+    // mobile: 0941 (drawn by the module) is bright under the logotype
+    { id: '05.3', len: 55, cut: 'open', cutMs: 1600, d: { layout: 'black' }, m: { layout: 'black', ink: 'dark' }, cue: { accent: 'none' } },
   ],
 };
 

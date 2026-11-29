@@ -5,8 +5,9 @@ import { CONFIG } from '../data/config';
  * Site footer, after scene 12, on charcoal: the charcoal emblem (alpha mask tinted cream),
  * the name, the social links, WhatsApp and phone, and the legal line.
  *
- * Mounted once (by the scene-12 module, so main.ts/index.html stay untouched) right after
- * <main>. Idempotent: a second call returns the existing element.
+ * index.html carries a minimal <footer id="site-footer"> holding #contact (a WhatsApp link):
+ * the no-JS / chat-failure target of every «לתאם ערב» link. main.ts calls this once to fill
+ * it; #contact stays on the contact block (WhatsApp, phone). Idempotent.
  */
 
 const NEW_TAB = 'נפתח בכרטיסייה חדשה';
@@ -23,11 +24,12 @@ const ICON = {
 
 export function mountFooter(): HTMLElement {
   const have = document.getElementById('site-footer');
-  if (have) return have;
+  if (have?.dataset.mounted) return have;
   const c = CONFIG.contact;
-  const el = document.createElement('footer');
+  const el = have ?? document.createElement('footer');
   el.className = 'site-footer';
   el.id = 'site-footer';
+  el.dataset.mounted = '1';
   el.setAttribute('aria-label', 'פרטי קשר');
   const tel = `+${c.whatsapp}`;
   // PLACEHOLDER: '#accessibility' and '#privacy' are stand-ins. Point them at the accessibility
@@ -45,10 +47,13 @@ export function mountFooter(): HTMLElement {
         <p class="ft-name">אלירן סמראי</p>
         <p class="ft-role">שף פרטי</p>
       </div>
-      <ul class="ft-contact" role="list">
-        <li><a class="ft-wa" href="https://wa.me/${c.whatsapp}" target="_blank" rel="noopener" aria-label="וואטסאפ (${NEW_TAB})">וואטסאפ</a></li>
-        <li><a href="tel:${tel}" aria-label="טלפון ${c.phoneDisplay}"><span dir="ltr">${c.phoneDisplay}</span></a></li>
-      </ul>
+      <div class="ft-contact" id="contact" tabindex="-1">
+        <h2 class="vh">לתאם ערב</h2>
+        <ul role="list">
+          <li><a class="ft-wa" href="https://wa.me/${c.whatsapp}" target="_blank" rel="noopener" aria-label="וואטסאפ (${NEW_TAB})">וואטסאפ</a></li>
+          <li><a href="tel:${tel}" aria-label="טלפון ${c.phoneDisplay}"><span dir="ltr">${c.phoneDisplay}</span></a></li>
+        </ul>
+      </div>
       <ul class="ft-social" role="list">
         ${social
           .map(([k, label, href]) => `<li><a href="${href}" target="_blank" rel="noopener" aria-label="${label} (${NEW_TAB})">${ICON[k]}<span>${label}</span></a></li>`)
@@ -62,9 +67,11 @@ export function mountFooter(): HTMLElement {
         <span>© ${new Date().getFullYear()} אלירן סמראי</span>
       </p>
     </div>`;
-  const main = document.querySelector('main');
-  if (main) main.after(el);
-  else document.body.appendChild(el);
+  if (!have) {
+    const main = document.querySelector('main');
+    if (main) main.after(el);
+    else document.body.appendChild(el);
+  }
   el.style.setProperty('--emblem', `url("${import.meta.env.BASE_URL}gfx/emblem.webp")`);
   return el;
 }

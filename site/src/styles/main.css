@@ -189,6 +189,13 @@ a {
   white-space: normal;
   opacity: 0;
 }
+/* one sub-line size across the scenes (they were 22–32px on desktop) */
+html.bp-d .tx .tx-sub {
+  font-size: 24px;
+}
+html.bp-m .tx .tx-sub {
+  font-size: 16px;
+}
 .tx.s00 {
   text-align: center;
 }
@@ -255,7 +262,12 @@ a {
   opacity: 0;
   visibility: hidden;
   will-change: transform;
-  transition: color 0.5s ease;
+  /* a soft halo of the opposite tone keeps the name legible over busy photos */
+  text-shadow: 0 0 0.3em rgba(18, 17, 16, 0.5), 0 0 0.08em rgba(18, 17, 16, 0.45);
+  transition: color 0.5s ease, text-shadow 0.5s ease;
+}
+html[data-ink='dark'] .logo {
+  text-shadow: 0 0 0.3em rgba(246, 242, 234, 0.55), 0 0 0.08em rgba(246, 242, 234, 0.5);
 }
 .logo-w {
   display: inline-block;
@@ -344,6 +356,14 @@ html.bp-m.cta-on .cta-bar {
   visibility: visible;
   transition: clip-path 0.7s var(--ease-out), visibility 0s;
 }
+/* a scene's own «לתאם ערב» is on screen (Chrome.inFrameCta): the fixed CTAs step aside */
+html.cta-inframe .cta,
+html.bp-m.cta-inframe .cta-bar {
+  opacity: 0;
+  visibility: hidden;
+  clip-path: inset(100% 0 0 0);
+  transition: opacity 0.4s ease, clip-path 0.6s var(--ease-out), visibility 0s linear 0.6s;
+}
 .cta-bar:focus-visible {
   outline-color: var(--char);
   outline-offset: -6px;
@@ -364,12 +384,17 @@ html.bp-m.cta-on .cta-bar {
   text-decoration-thickness: 1px;
   text-underline-offset: 5px;
   opacity: 0.58;
+  text-shadow: 0 0 6px rgba(18, 17, 16, 0.6);
   mix-blend-mode: normal;
   transition: opacity 0.3s ease, visibility 0s;
 }
 .skip:hover,
 .skip:focus-visible {
   opacity: 1;
+}
+/* mobile: above the bottom bar (it would sit on, and steal clicks from, the bar's left end) */
+html.bp-m.cta-on:not(.cta-inframe) .skip {
+  bottom: calc(58px + 8px + var(--sab));
 }
 html.skip-off .skip {
   opacity: 0;
@@ -446,53 +471,6 @@ html.hint-on .hint {
   70% { background-position: -122px -9px; }
   80% { background-position: 29px -83px; }
   90% { background-position: -47px 126px; }
-}
-
-/* ---------- placeholder after scene 03 ---------- */
-.after {
-  /* off-screen until the end: keeps its fonts (Bellefair numeral) out of the initial load */
-  content-visibility: auto;
-  contain-intrinsic-size: auto 100svh;
-  position: relative;
-  z-index: 1;
-  display: grid;
-  align-content: center;
-  gap: 18px;
-  min-height: 100svh;
-  padding: 18vh 7vw calc(18vh + 58px);
-  background: rgba(18, 17, 16, 0.995);
-  color: var(--cream);
-}
-.after:focus {
-  outline: none;
-}
-.after-num {
-  margin: 0;
-  font: 400 clamp(3rem, 8vw, 6rem) / 0.8 var(--display);
-  color: var(--olive);
-}
-.after h2 {
-  margin: 0;
-  font: 300 clamp(2.2rem, 6vw, 5rem) / 0.95 var(--serif);
-  text-wrap: balance;
-}
-.after p {
-  margin: 0;
-  max-width: 46ch;
-  color: #a39d8f;
-}
-.contact {
-  display: grid;
-  gap: 8px;
-  margin-top: 8vh;
-  padding-top: 24px;
-  border-top: 1px solid #3a3732;
-}
-.contact h2 {
-  font-size: clamp(1.6rem, 3vw, 2.4rem);
-}
-.contact:focus {
-  outline: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -8,7 +8,6 @@ import type { ComposeCtx, EngineApi, FrameEvent, SceneModule } from '../engine/m
 import { composeShot, gradeFor } from '../engine/shots';
 import { buildText, enter, exit, hideNow, placeText, showNow, type TextBlock } from '../engine/text';
 import type { Bp, Rect, ShotDef, Vec2 } from '../engine/types';
-import { mountFooter } from '../ui/footer';
 import { breakLines } from './s10-table';
 
 /**
@@ -20,7 +19,7 @@ import { breakLines } from './s10-table';
  *
  * 12·1 is drawn from the data (ext on charcoal / full); this module adds the sentence,
  * composes 12·2 (scrubbed by the scroll, starting exactly from 12·1's last picture) and
- * turns the ember point into the button in 12·3. It also mounts the footer.
+ * turns the ember point into the button in 12·3.
  */
 
 /** The lens closes on his laughing face. */
@@ -134,7 +133,6 @@ export default (): SceneModule & { assets: (bp: Bp) => string[] } => {
       btn.dataset.cta = 'closing';
       a.stage.appendChild(btn);
       markDot();
-      mountFooter();
     },
 
     resize() {
@@ -230,8 +228,12 @@ export default (): SceneModule & { assets: (bp: Bp) => string[] } => {
     update(ctx) {
       const ember = api.ember;
       // fixed CTAs step aside while the closing button is on screen
-      const stageOn = api.stage.getBoundingClientRect().bottom > ctx.vh * 0.5;
-      document.documentElement.classList.toggle('s12-end', ctx.frame === 2 && stageOn);
+      const sb = api.stage.getBoundingClientRect().bottom;
+      // as the footer pushes the stage up, the button fades before it reaches the logotype;
+      // the fixed CTA comes back once the button is half gone
+      const leave = smooth(ctx.vh * 0.5, ctx.vh * 0.75, sb);
+      btn.style.setProperty('--leave', leave.toFixed(3));
+      api.chrome.inFrameCta('12', ctx.frame === 2 && leave > 0.5);
       if (ctx.frame === 1) {
         const s = lensAt(ctx, progress12_2(ctx));
         if (!s) return;

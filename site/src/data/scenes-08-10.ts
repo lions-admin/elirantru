@@ -66,8 +66,9 @@ const scene09: SceneDef = {
       cut: 'black',
       cutMs: 600,
       // desktop shows a 16:10 band of the portrait burst: hold it on the grill
-      d: { layout: 'full', img: '528499', focal: [0.5, 0.33], push: [1, 1.04] },
-      m: { layout: 'full', img: '528499', push: [1, 1.04] },
+      // dark logotype: the cauliflower / plate under the corner is white
+      d: { layout: 'full', img: '528499', focal: [0.5, 0.33], push: [1, 1.04], ink: 'dark' },
+      m: { layout: 'full', img: '528499', push: [1, 1.04], ink: 'dark' },
       cue: { sequence: ['528499', '528502'] },
     },
     {

@@ -81,7 +81,8 @@ export default (): SceneModule & { assets: (bp: Bp) => string[] } => {
       return [a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])];
     };
     const apex = inter(L.p0, L.p1, R.p0, R.p1);
-    const yb = vh * 1.015;
+    // below the bottom edge: the drawn base stroke (ragged, ~2% of the height) stays off screen
+    const yb = vh * 1.05;
     const at = (q: { p0: Vec2; p1: Vec2 }): Vec2 => {
       const t = (yb - q.p0[1]) / (q.p1[1] - q.p0[1]);
       return [lerp(q.p0[0], q.p1[0], t), yb];

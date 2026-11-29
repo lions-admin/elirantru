@@ -11,11 +11,14 @@
   text-shadow: 0 0 0.6em rgba(246, 242, 234, 0.35);
 }
 .tx.k47 {
+  line-height: 0.92;
+}
+/* 04: a sentence (not display size) with an underline under its second line */
+.tx.k47[data-frame^='04.'] {
   line-height: 1.02;
 }
 .tx.k47 .tx-sub {
   color: inherit;
-  font-size: max(16px, 0.24em);
   max-width: none;
   white-space: nowrap;
 }
@@ -73,10 +76,4 @@
 .k47-cta:focus-visible {
   outline-color: var(--paper);
   outline-offset: 4px;
-}
-
-/* The subtitle of 03 («שף פרטי.»): s03-name.ts keeps it on for 40vh past its scene;
-   hidden once scene 04 has started so it never sits on 04·1 (s04-meal.ts sets the class). */
-html.k47-past-03 .tx.s03-sub {
-  visibility: hidden !important;
 }

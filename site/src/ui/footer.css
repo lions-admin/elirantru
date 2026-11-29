@@ -52,6 +52,11 @@
 }
 .ft-contact {
   grid-area: contact;
+}
+.ft-contact:focus {
+  outline: none;
+}
+.ft-contact ul {
   display: grid;
   gap: 4px;
 }

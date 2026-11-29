@@ -120,6 +120,7 @@ export default (): SceneModule & { assets: (bp: Bp) => string[] } => {
         }
       } else ringOn.v = 0;
       showCta(e.to === 3, e.instant);
+      api.chrome.inFrameCta('06', e.to === 3);
       api.invalidate(1200);
     },
 

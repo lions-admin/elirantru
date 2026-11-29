@@ -61,8 +61,8 @@ html.bp-m .s11 {
   width: 60%;
   overflow: clip;
   /* the logotype sits in the corner: text fades out under it */
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 calc(var(--u) * 11), #000 calc(100% - 20px), transparent);
-  mask-image: linear-gradient(to bottom, transparent 0, #000 calc(var(--u) * 11), #000 calc(100% - 20px), transparent);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, transparent calc(var(--u) * 7), #000 calc(var(--u) * 15), #000 calc(100% - 20px), transparent);
+  mask-image: linear-gradient(to bottom, transparent 0, transparent calc(var(--u) * 7), #000 calc(var(--u) * 15), #000 calc(100% - 20px), transparent);
 }
 .s11-track {
   box-sizing: border-box;
@@ -190,6 +190,23 @@ html.bp-m .s11 {
   display: block;
   width: 56px;
   height: 56px;
+  background: var(--c-ink);
+  -webkit-mask: var(--m) center / contain no-repeat;
+  mask: var(--m) center / contain no-repeat;
+}
+/* the table is a wide, light drawing: at the glass's scale it reads thin. Drawn larger (it
+   may spill past its column on the outer side) and dilated a hair via a filtered wrapper. */
+.s11-icon[data-icon='icon-table'] {
+  position: relative;
+  background: none;
+  -webkit-mask: none;
+  mask: none;
+  filter: drop-shadow(0.5px 0 0 var(--c-ink)) drop-shadow(0 0.5px 0 var(--c-ink));
+}
+.s11-icon[data-icon='icon-table']::before {
+  content: '';
+  position: absolute;
+  inset: 0 -22% 0 -22%;
   background: var(--c-ink);
   -webkit-mask: var(--m) center / contain no-repeat;
   mask: var(--m) center / contain no-repeat;
@@ -323,8 +340,8 @@ html.bp-m .s11 {
 html.bp-m .s11-view {
   inset: 0;
   width: 100%;
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 72px, #000 calc(100% - 58px), transparent);
-  mask-image: linear-gradient(to bottom, transparent 0, #000 72px, #000 calc(100% - 58px), transparent);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, transparent 34px, #000 96px, #000 calc(100% - 58px), transparent);
+  mask-image: linear-gradient(to bottom, transparent 0, transparent 34px, #000 96px, #000 calc(100% - 58px), transparent);
 }
 html.bp-m .s11-track {
   max-width: none;
@@ -402,4 +419,14 @@ html.bp-m .s11-wa {
   .s11-btn {
     transition: none;
   }
+}
+/* nothing of the section (ash textures, icon and ring masks) is fetched before the scene
+   arms it when it comes near (s11-how.ts → arm()): a hidden-but-rendered section loaded
+   both ash textures (~285KB) with the first screen */
+.s11:not([data-armed]) {
+  display: none;
+}
+/* focus target of the skip link: the section itself, no ring (Tab moves on to its controls) */
+.s11:focus {
+  outline: none;
 }

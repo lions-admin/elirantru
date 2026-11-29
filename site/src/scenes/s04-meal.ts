@@ -44,8 +44,8 @@ const D: TextSpec = {
 const M: TextSpec = {
   // top, under the logotype; small enough to end above the head in 0747
   x: 0.94,
-  y: 0.052,
-  fs: (vw, vh) => fitSize(vw, vh, 0.86, vw * 0.098),
+  y: 0.047,
+  fs: (vw, vh) => fitSize(vw, vh, 0.86, vw * 0.094),
   br: 1,
   scrim: { side: 't', extent: 0.3, op: 0.6 },
 };
@@ -72,7 +72,9 @@ export default (): SceneModule => {
     // the stroke's line is the middle sixth of the mask; widen a little past the words
     const pad = fs * 0.06;
     el.style.width = `${r - l + 2 * pad}px`;
-    el.style.transform = `translate(${l - pad}px, ${last.offsetTop + last.offsetHeight * 0.86}px)`;
+    // mobile: a little higher, so it clears the chef's head in 0747 (04·3)
+    const k = api.vp().bp === 'm' ? 0.8 : 0.86;
+    el.style.transform = `translate(${l - pad}px, ${last.offsetTop + last.offsetHeight * k}px)`;
   };
 
   const draw = (b: TextBlock, on: boolean, instant: boolean) => {
@@ -98,11 +100,9 @@ export default (): SceneModule => {
   text.onEnter = (_i, b, instant) => draw(b, true, instant);
   text.onLeave = (_i, b, instant) => draw(b, false, instant);
 
-  let past03: boolean | null = null;
-
   return {
     ownsText: true,
-    margin: 1e9, // update() keeps the 03 subtitle switch right after any jump
+    margin: 20,
     mount(a) {
       api = a;
       text.mount(a);
@@ -117,13 +117,6 @@ export default (): SceneModule => {
     },
     compose(ctx, layers) {
       text.compose(ctx, layers);
-    },
-    update(ctx) {
-      const past = ctx.local >= 0;
-      if (past !== past03) {
-        past03 = past;
-        document.documentElement.classList.toggle('k47-past-03', past);
-      }
     },
   };
 };

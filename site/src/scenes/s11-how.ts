@@ -27,6 +27,7 @@ export default (): SceneModule => {
   let offs: number[] = [];
   let shown = false;
   let near = false;
+  let btn: HTMLElement | null = null;
 
   const range = () => api.scene('11');
 
@@ -118,6 +119,7 @@ export default (): SceneModule => {
     mount(a) {
       api = a;
       dom = buildS11();
+      btn = dom.root.querySelector<HTMLElement>('.s11-btn');
       a.stage.appendChild(dom.root);
       dom.root.addEventListener('focusin', onFocus);
       layout();
@@ -131,6 +133,7 @@ export default (): SceneModule => {
     frame(e: FrameEvent) {
       if (e.to !== null) show(e.instant);
       else if (shown) hide(e.instant);
+      if (e.to === null) api.chrome.inFrameCta('11', false);
     },
 
     update(ctx) {
@@ -146,6 +149,13 @@ export default (): SceneModule => {
         y = ny;
         apply();
       }
+      // the section's own «לתאם ערב» is on screen: the fixed CTAs step aside
+      let on = false;
+      if (btn && ctx.frame === 0) {
+        const r = btn.getBoundingClientRect();
+        on = r.bottom > 0 && r.top < ctx.vh;
+      }
+      api.chrome.inFrameCta('11', on);
     },
   };
 };

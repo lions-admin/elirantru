@@ -1,7 +1,7 @@
 /** Site-level settings other modules may change. */
 export const CONFIG = {
-  /** Where "דלג לתוכן" lands: the end of a scene (before the next one starts). */
-  skip: { scene: '03', at: 'end' as 'start' | 'end' },
+  /** Where "דלג לתוכן" lands: the start or the end of a scene. Scene 11 is the readable "how it works". */
+  skip: { scene: '11', at: 'start' as 'start' | 'end' },
   /** The persistent call to action. */
   cta: { href: '#contact', label: 'לתאם ערב' },
   /** Contact details supplied by the client. */

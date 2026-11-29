@@ -15,6 +15,7 @@ export class Chrome {
   private ink: 'light' | 'dark' = 'light';
   private inkOverride: 'light' | 'dark' | null = null;
   private ctaOn = false;
+  private inFrame = new Set<string>();
 
   constructor() {
     this.root = document.getElementById('chrome')!;
@@ -45,6 +46,17 @@ export class Chrome {
     this.ctaOn = on;
     document.documentElement.classList.toggle('cta-on', on);
     bus.emit('cta', { visible: on });
+  }
+
+  /**
+   * A scene's own «לתאם ערב» (06·4, 11, 12·3) is on screen: the fixed CTAs (desktop pill,
+   * mobile bottom bar) step aside so there is one call to action at a time.
+   */
+  inFrameCta(key: string, on: boolean) {
+    if (on === this.inFrame.has(key)) return;
+    if (on) this.inFrame.add(key);
+    else this.inFrame.delete(key);
+    document.documentElement.classList.toggle('cta-inframe', this.inFrame.size > 0);
   }
 
   get ctaVisible() {

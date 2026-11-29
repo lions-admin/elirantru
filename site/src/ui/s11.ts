@@ -152,6 +152,9 @@ export function buildS11(): S11Dom {
   const root = el('section', 's11');
   root.setAttribute('aria-labelledby', 's11-h');
   root.dataset.scene = '11';
+  root.id = 'how';
+  // the skip link «דלג לתוכן» lands here (main.ts)
+  root.tabIndex = -1;
 
   const armers: (() => void)[] = [];
   const placed: Placed[] = [];
@@ -209,6 +212,7 @@ export function buildS11(): S11Dom {
     const ic = el('i', 's11-icon');
     ic.style.setProperty('--m', `url(/gfx/${d.icon}.webp)`);
     ic.setAttribute('aria-hidden', 'true');
+    ic.dataset.icon = d.icon;
     const t = el('div', 's11-do-t');
     t.append(el('h4', 's11-do-h', d.title), el('p', 's11-p', d.text));
     li.append(ic, t);
@@ -297,7 +301,10 @@ export function buildS11(): S11Dom {
     blocks,
     placed,
     heroPlaced,
-    arm: () => armers.forEach((f) => f()),
+    arm: () => {
+      root.dataset.armed = '';
+      armers.forEach((f) => f());
+    },
     fit(bp) {
       heroPlaced.mode = { kind: 'region', region: CROPS.hero[bp] };
       for (const p of placed) placeImage(p);

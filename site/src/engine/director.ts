@@ -7,6 +7,7 @@ import { breakpoint, env } from './env';
 import { clamp, easeOut, lerp } from './geom';
 import { cutEase, cutMs, mixShots } from './mix';
 import type { ComposeCtx, EngineApi, SceneModule, SceneRange } from './module';
+import { lumaUnder } from './luma';
 import { bandRect, composeShot } from './shots';
 import { buildText, enter, exit, hideNow, placeText, showNow, type TextBlock } from './text';
 import type { Bp, CutKind, FrameDef, Layer, SceneDef, ShotDef, ShotOut } from './types';
@@ -122,6 +123,7 @@ export class Director {
     loader.onLoad((id) => {
       this.invalidate(200);
       if (this.frames.some((_, i) => this.shot(i).img === id && this.shot(i).text)) this.placeAllTexts();
+      if (this.cur >= 0 && this.shot(this.cur).img === id) this.o.chrome.setInk(this.inkFor(this.cur));
     });
     ScrollTrigger.addEventListener('refreshInit', () => this.measure());
     ScrollTrigger.addEventListener('refresh', () => this.onResized());
@@ -390,7 +392,7 @@ export class Director {
     for (const si of touched) this.modules[si]?.frame?.(fe(si), this.api);
 
     this.textGo(from, to, dir, instant);
-    this.o.chrome.setInk(this.shot(to).ink ?? (['ext', 'split'].includes(this.shot(to).layout) ? 'dark' : 'light'));
+    this.o.chrome.setInk(this.inkFor(to));
 
     bus.emit('cut', {
       scene: this.scenes[fTo.scene].id,
@@ -404,6 +406,22 @@ export class Director {
       cue: fTo.def.cue,
     });
     this.invalidate(ms + 200);
+  }
+
+  /**
+   * Chrome (logotype) ink for a frame: the shot's own `ink` when set; otherwise dark over a
+   * bright photo under the logotype's corner (sampled), light elsewhere (ext/split: dark).
+   */
+  private inkFor(i: number): 'light' | 'dark' {
+    const sh = this.shot(i);
+    if (sh.ink) return sh.ink;
+    const fallback = ['ext', 'split'].includes(sh.layout) ? 'dark' : 'light';
+    if (sh.layout !== 'full' || !sh.img) return fallback;
+    const main = this.out(i, 0.5).layers.find((l) => l.kind === 'image' && l.key.endsWith(':main'));
+    const m = this.bp === 'm';
+    const r = m ? { x: this.vw - 130, y: 8, w: 116, h: 34 } : { x: this.vw - 210, y: 12, w: 182, h: 44 };
+    const L = lumaUnder(main, r);
+    return L === null ? fallback : L > 0.58 ? 'dark' : 'light';
   }
 
   private doFlash(f: Flat, dir: 1 | -1) {

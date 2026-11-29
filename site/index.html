@@ -14,7 +14,7 @@
     <link rel="apple-touch-icon" href="/icon-180.png" />
   </head>
   <body>
-    <a class="skip" id="skip" href="#content">דלג לתוכן</a>
+    <a class="skip" id="skip" href="#site-footer">דלג לתוכן</a>
 
     <header class="chrome" id="chrome">
       <a class="logo" id="logo" href="#top" aria-label="אלירן סמראי, לראש העמוד"><span class="logo-w" aria-hidden="true">אלירן</span><span class="logo-w" aria-hidden="true">סמראי</span></a>
@@ -30,17 +30,17 @@
           <noscript><p class="noscript">לפני שיש אוכל, יש אש, זמן וידיים. אלירן סמראי, שף פרטי.</p></noscript>
         </div>
       </div>
+    </main>
 
-      <section class="after" id="content" tabindex="-1" aria-labelledby="after-h">
-        <p class="after-num" aria-hidden="true">ד׳</p>
-        <h2 id="after-h">הפרקים הבאים בדרך.</h2>
-        <p>ארוחה פרטית, דגים ופירות ים, אירוע אישי וסדנה בטבע. כאן יתווסף המשך הסרט.</p>
-        <div class="contact" id="contact" tabindex="-1">
-          <h2>לתאם ערב</h2>
+    <!-- The footer (src/ui/footer.ts fills it). Without JS, or if the chat fails to load,
+         every «לתאם ערב» link lands on #contact: WhatsApp and phone. -->
+    <footer class="site-footer" id="site-footer" aria-label="פרטי קשר">
+      <div class="ft-in">
+        <div class="ft-contact" id="contact" tabindex="-1">
           <p>אלירן עונה בעצמו. <a href="https://wa.me/972542457300" rel="noopener">כתבו לו בוואטסאפ: <bdi>054-2457300</bdi></a></p>
         </div>
-      </section>
-    </main>
+      </div>
+    </footer>
 
     <a class="cta-bar" id="cta-bar" href="#contact">לתאם ערב</a>
     <div class="hint" id="hint" aria-hidden="true"><span>גללו</span><i></i></div>

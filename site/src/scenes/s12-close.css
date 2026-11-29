@@ -40,7 +40,8 @@
 .s12-btn.on {
   pointer-events: auto;
   visibility: visible;
-  opacity: 1;
+  /* 1 → 0 as the footer pushes the stage up (s12-close.ts) */
+  opacity: var(--leave, 1);
   clip-path: inset(0 0 0 0 round 999px);
   transition:
     clip-path 0.9s var(--ease-out),
@@ -59,15 +60,6 @@ html.bp-m .s12-btn {
   padding: 0 24px;
   translate: 0 -50%;
   font-size: 19px;
-}
-
-/* while the closing button is on screen the fixed CTAs step aside */
-html.s12-end .cta,
-html.bp-m.s12-end .cta-bar {
-  opacity: 0;
-  visibility: hidden;
-  clip-path: inset(100% 0 0 0);
-  transition: opacity 0.4s ease, clip-path 0.6s var(--ease-out), visibility 0s linear 0.6s;
 }
 
 html.reduced .s12-btn,
