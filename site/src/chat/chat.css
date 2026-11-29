@@ -1,0 +1,457 @@
+/* Chat window. Imported with ?inline and injected on first open, so none of it is in the site CSS. */
+html.ec-open {
+  overflow: hidden;
+}
+.ec-root {
+  --ec-char: #121110;
+  --ec-char2: #262422;
+  --ec-cream: #eee8dc;
+  --ec-paper: #f6f2ea;
+  --ec-ember: #c8642e;
+  --ec-mute: #5d574d;
+  --ec-line: #d8d0c0;
+  --ec-top: 0px;
+  --ec-vh: 100dvh;
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  direction: rtl;
+  --ec-ui: 'Noto Sans Hebrew', 'Arial Hebrew', system-ui, sans-serif;
+  font-family: var(--ec-ui);
+  color: var(--ec-char);
+}
+.ec-root[hidden] {
+  display: none;
+}
+.ec-scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(18, 17, 16, 0.38);
+  animation: ec-fade 0.25s ease both;
+}
+.ec {
+  position: absolute;
+  top: calc(84px + env(safe-area-inset-top, 0px));
+  left: 28px;
+  display: flex;
+  flex-direction: column;
+  width: 400px;
+  height: min(600px, calc(100dvh - 108px));
+  overflow: hidden;
+  border-radius: 18px;
+  background: var(--ec-cream);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(238, 232, 220, 0.14);
+  transform-origin: 30px 0;
+  animation: ec-in 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.ec:focus {
+  outline: none;
+}
+@keyframes ec-in {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.98);
+  }
+}
+@keyframes ec-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---- header ---- */
+.ec-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px 12px 12px;
+  background: var(--ec-char);
+  color: var(--ec-cream);
+}
+.ec-emblem {
+  flex: none;
+  width: 30px;
+  height: 36px;
+  background: var(--ec-cream);
+  -webkit-mask: url('/gfx/emblem.webp') center / contain no-repeat;
+  mask: url('/gfx/emblem.webp') center / contain no-repeat;
+}
+.ec-titles {
+  flex: 1;
+  min-width: 0;
+}
+.ec-title {
+  margin: 0;
+  font: 400 23px/1.1 'Frank Ruhl Libre', 'David Libre', serif;
+  letter-spacing: 0;
+}
+.ec-sub {
+  margin: 2px 0 0;
+  font-size: 13px;
+  line-height: 1.3;
+  color: #b9b2a4;
+}
+.ec-close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ec-cream);
+  cursor: pointer;
+}
+.ec-close:hover {
+  background: rgba(238, 232, 220, 0.1);
+}
+.ec-close svg {
+  width: 18px;
+  height: 18px;
+}
+.ec-note {
+  margin: 0;
+  padding: 8px 18px;
+  border-bottom: 1px solid var(--ec-line);
+  background: var(--ec-paper);
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--ec-mute);
+}
+.ec-note a {
+  color: var(--ec-char);
+  font-weight: 500;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+.ec :focus-visible {
+  outline: 2px solid var(--ec-char);
+  outline-offset: 2px;
+}
+.ec-head :focus-visible {
+  outline-color: var(--ec-cream);
+}
+
+/* ---- log ---- */
+.ec-log {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 18px 18px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  scrollbar-width: thin;
+}
+.ec-msg {
+  max-width: 88%;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  unicode-bidi: plaintext;
+}
+.ec-a {
+  align-self: flex-start;
+  padding: 2px 0;
+}
+.ec-u {
+  align-self: flex-end;
+  padding: 8px 14px;
+  border-radius: 16px 16px 16px 4px;
+  background: var(--ec-char);
+  color: var(--ec-cream);
+}
+.ec-stopped {
+  display: block;
+  font-size: 13px;
+  color: var(--ec-mute);
+}
+.ec-sys {
+  align-self: stretch;
+  margin: 4px 0;
+  padding: 8px 12px;
+  border-inline-start: 2px solid var(--ec-mute);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ec-mute);
+}
+.ec-starters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 4px 0 6px;
+  padding: 0;
+  list-style: none;
+}
+.ec-starter {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--ec-char);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ec-char);
+  font: 500 15px/1 var(--ec-ui);
+  cursor: pointer;
+}
+.ec-starter:hover {
+  background: var(--ec-char);
+  color: var(--ec-cream);
+}
+.ec-typing {
+  display: flex;
+  gap: 5px;
+  padding: 10px 0;
+}
+.ec-typing i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ec-mute);
+  animation: ec-dot 1.2s ease-in-out infinite;
+}
+.ec-typing i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.ec-typing i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+@keyframes ec-dot {
+  0%,
+  60%,
+  100% {
+    opacity: 0.25;
+  }
+  30% {
+    opacity: 1;
+  }
+}
+.ec-err {
+  align-self: stretch;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #e4dccd;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.ec-err span {
+  flex-basis: 100%;
+}
+.ec-err button,
+.ec-err a {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--ec-char);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ec-char);
+  font: 500 14px/38px var(--ec-ui);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* ---- hand-over card ---- */
+.ec-card {
+  align-self: stretch;
+  margin: 6px 0;
+  padding: 16px;
+  border-radius: 14px;
+  background: var(--ec-paper);
+  box-shadow: 0 0 0 1px var(--ec-line);
+}
+.ec-card h3 {
+  margin: 0 0 10px;
+  font: 400 19px/1.2 'Frank Ruhl Libre', 'David Libre', serif;
+}
+.ec-card dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 12px;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.ec-card dt {
+  color: var(--ec-mute);
+}
+.ec-card dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.ec-card-sum {
+  margin: 10px 0 0;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.ec-card-status {
+  display: flex;
+  gap: 8px;
+  margin: 12px 0 0;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.ec-card-status svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+}
+.ec-wa {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  margin-top: 12px;
+  border-radius: 999px;
+  background: var(--ec-char);
+  color: var(--ec-cream);
+  font: 500 16px/1 var(--ec-ui);
+  text-decoration: none;
+}
+.ec-wa svg {
+  width: 20px;
+  height: 20px;
+}
+.ec-wa:hover {
+  background: var(--ec-char2);
+}
+
+/* ---- composer ---- */
+.ec-form {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 10px 12px 12px;
+  border-top: 1px solid var(--ec-line);
+  background: var(--ec-cream);
+}
+.ec-input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  max-height: 132px;
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid #c9c0ae;
+  border-radius: 22px;
+  background: var(--ec-paper);
+  color: var(--ec-char);
+  font: 400 15px/1.5 var(--ec-ui);
+  resize: none;
+  unicode-bidi: plaintext;
+}
+.ec-input::placeholder {
+  color: #8a8377;
+}
+.ec-input:focus {
+  outline: none;
+  border-color: var(--ec-char);
+  box-shadow: 0 0 0 1px var(--ec-char);
+}
+.ec-input:focus-visible {
+  outline: none;
+}
+.ec-send {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ec-ember);
+  color: #fff;
+  cursor: pointer;
+}
+.ec-send:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.ec-send[data-mode='stop'] {
+  background: var(--ec-char);
+  color: var(--ec-cream);
+}
+.ec-send svg {
+  width: 20px;
+  height: 20px;
+}
+.vh {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---- mobile: full-height sheet sized to the visual viewport (on-screen keyboard) ---- */
+html.bp-m .ec-root .ec {
+  top: var(--ec-top);
+  left: 0;
+  right: 0;
+  width: auto;
+  max-width: 560px;
+  margin: 0 auto;
+  height: var(--ec-vh);
+  border-radius: 0;
+  box-shadow: none;
+  animation-name: ec-up;
+}
+html.bp-m .ec-head {
+  padding-top: calc(12px + env(safe-area-inset-top, 0px));
+  padding-left: calc(8px + env(safe-area-inset-left, 0px));
+  padding-right: calc(16px + env(safe-area-inset-right, 0px));
+}
+html.bp-m .ec-msg,
+html.bp-m .ec-input {
+  font-size: 16px;
+}
+html.bp-m .ec-form {
+  padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  padding-left: calc(12px + env(safe-area-inset-left, 0px));
+  padding-right: calc(12px + env(safe-area-inset-right, 0px));
+}
+html.bp-m .ec-root.ec-kb .ec-form {
+  padding-bottom: 10px;
+}
+@keyframes ec-up {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ec,
+  .ec-scrim {
+    animation: none !important;
+  }
+  .ec-typing i {
+    animation: none;
+    opacity: 0.6;
+  }
+}
+@media (forced-colors: active) {
+  .ec-emblem {
+    background: CanvasText;
+  }
+  .ec-send,
+  .ec-wa,
+  .ec-u {
+    border: 1px solid CanvasText;
+  }
+}

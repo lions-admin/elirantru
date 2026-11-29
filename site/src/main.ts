@@ -14,6 +14,7 @@ import { Ember } from './ui/ember';
 import { mountGrain } from './ui/grain';
 import { CONFIG } from './data/config';
 import { SCENES } from './data/scenes';
+import { initChatLauncher } from './chat/launcher';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -25,6 +26,8 @@ declare global {
       seek: (p: number) => void;
       state: () => ReturnType<Director['state']>;
       config: typeof CONFIG;
+      /** Pause/resume the smooth scroll (used by the chat window). */
+      scroll: { pause: () => void; resume: () => void };
     };
   }
 }
@@ -34,6 +37,8 @@ function boot() {
   window.scrollTo(0, 0);
   const root = document.documentElement;
   root.classList.add('js');
+  // Every a[href="#contact"] opens the AI chat (lazy chunk); see src/chat/launcher.ts.
+  initChatLauncher();
   root.classList.toggle('reduced', env.reduced);
 
   initLoader();
@@ -147,6 +152,7 @@ function boot() {
     seek: (p: number) => director.seek(p, true),
     state: () => director.state(),
     config: CONFIG,
+    scroll: { pause: () => lenis?.stop(), resume: () => lenis?.start() },
   };
 }
 
