@@ -198,7 +198,7 @@ export default (): SceneModule => {
       }
       if (!reducedFade?.isActive()) applyLogo();
       // the subtitle takes the name's place once the name has left for the corner
-      const want = ctx.local >= f2 + MORPH * 0.8 && ctx.local < ctx.len + 40;
+      const want = ctx.local >= f2 + MORPH * 0.8 && ctx.local < ctx.len;
       if (sub && want !== subOn) {
         subOn = want;
         if (want) enter(sub, { reduced: api.reduced });
