@@ -16,6 +16,7 @@ import { mountGrain } from './ui/grain';
 import { CONFIG } from './data/config';
 import { SCENES } from './data/scenes';
 import { initChatLauncher } from './chat/launcher';
+import { mountSoundToggle } from './sound/toggle';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -29,6 +30,8 @@ declare global {
       config: typeof CONFIG;
       /** Pause/resume the smooth scroll (used by the chat window). */
       scroll: { pause: () => void; resume: () => void };
+      /** The sound toggle (Tone.js loads only after the first press). */
+      sound: ReturnType<typeof mountSoundToggle>;
     };
   }
 }
@@ -129,6 +132,15 @@ function boot() {
 
   mountGrain(document.getElementById('grain')!, env.reduced);
 
+  /* ---- sound: off by default; the toggle lazy-loads src/sound/engine.ts (Tone.js) ---- */
+  const sound = mountSoundToggle(chrome.soundSlot, {
+    bus,
+    scene: (id) => director.api.scene(id),
+    state: () => director.state(),
+    reduced: env.reduced,
+    avoid: () => [chrome.logo, chrome.cta, chrome.ctaBar, chrome.skip, document.querySelector<HTMLElement>('.ec-launcher, [data-chat-launcher]')],
+  });
+
   gsap.ticker.lagSmoothing(0);
   gsap.ticker.add((time) => {
     lenis?.raf(time * 1000);
@@ -146,6 +158,7 @@ function boot() {
     state: () => director.state(),
     config: CONFIG,
     scroll: { pause: () => lenis?.stop(), resume: () => lenis?.start() },
+    sound,
   };
 }
 

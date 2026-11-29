@@ -3,7 +3,7 @@ import { bus } from '../engine/bus';
 /**
  * Persistent chrome: logotype (the name after scene 03), the CTA "לתאם ערב"
  * (desktop: top bar; mobile: fixed bottom bar ≥ 56px), the skip link and the
- * scroll hint. A `data-slot="sound"` placeholder is reserved for the sound toggle.
+ * scroll hint, and the slot of the sound toggle (src/sound/toggle.ts, mounted from main.ts).
  */
 export class Chrome {
   root: HTMLElement;
@@ -12,6 +12,8 @@ export class Chrome {
   ctaBar: HTMLAnchorElement;
   skip: HTMLAnchorElement;
   hint: HTMLElement;
+  /** `data-slot="sound"`: the sound toggle goes here (created in JS if the markup lacks it) */
+  soundSlot: HTMLElement;
   private ink: 'light' | 'dark' = 'light';
   private inkOverride: 'light' | 'dark' | null = null;
   private ctaOn = false;
@@ -24,6 +26,14 @@ export class Chrome {
     this.ctaBar = document.getElementById('cta-bar') as HTMLAnchorElement;
     this.skip = document.getElementById('skip') as HTMLAnchorElement;
     this.hint = document.getElementById('hint')!;
+    let slot = this.root.querySelector<HTMLElement>('[data-slot="sound"]');
+    if (!slot) {
+      slot = document.createElement('div');
+      slot.className = 'chrome-slot';
+      slot.dataset.slot = 'sound';
+      this.logo.after(slot);
+    }
+    this.soundSlot = slot;
   }
 
   setInk(ink: 'light' | 'dark') {
