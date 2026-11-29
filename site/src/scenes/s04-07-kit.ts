@@ -48,7 +48,7 @@ export class TextRunner {
   private api!: EngineApi;
   private pending: gsap.core.Timeline | null = null;
   private scrimOp = new Map<number, { v: number }>();
-  onEnter: ((i: number, b: TextBlock, instant: boolean) => void) | null = null;
+  onEnter: ((i: number, b: TextBlock, instant: boolean, delay?: number) => void) | null = null;
   onLeave: ((i: number, b: TextBlock, instant: boolean) => void) | null = null;
   onLayout: ((i: number, b: TextBlock) => void) | null = null;
 
@@ -152,13 +152,7 @@ export class TextRunner {
   }
 
   private delay(e: FrameEvent) {
-    if (e.dir < 0) return 0;
-    const k = e.kind;
-    if (k === 'black' || k === 'open' || k === 'fade') {
-      const f = e.to !== null ? this.api.scene(this.sceneId).def.frames[e.to] : null;
-      return (cutMs(k, f?.cutMs) / 1000) * 0.6;
-    }
-    return 0;
+    return pictureDelay(this.api, this.sceneId, e);
   }
 
   frame(e: FrameEvent) {
@@ -215,13 +209,15 @@ export class TextRunner {
       const tl = exit(fromB, { reduced });
       if (toB)
         tl.call(() => {
-          enter(toB, { reduced, onLand: land, delay: this.delay(e) });
-          this.onEnter?.(to!, toB, false);
+          const wait = this.delay(e);
+          enter(toB, { reduced, onLand: land, delay: wait });
+          this.onEnter?.(to!, toB, false, wait);
         });
       this.pending = tl;
     } else if (toB) {
-      enter(toB, { reduced, delay: this.delay(e), onLand: land });
-      this.onEnter?.(to!, toB, false);
+      const wait = this.delay(e);
+      enter(toB, { reduced, delay: wait, onLand: land });
+      this.onEnter?.(to!, toB, false, wait);
     }
   }
 
@@ -240,6 +236,21 @@ export class TextRunner {
       layers.push(scrimLayer(`${this.sceneId}:scrim:${a.i}`, ctx.vw, ctx.vh, sc.side, sc.extent, sc.op * a.k, sc.color));
     }
   }
+}
+
+/**
+ * Seconds until the entered frame's picture is up on a slow cut (black / open / fade), in
+ * both directions: text and in-frame UI wait for it, so nothing shows over black. The cut that
+ * plays belongs to the entered frame going forward and to the frame being left going back;
+ * when that frame is in the next scene (scrolling back into this one) its default length is used.
+ */
+export function pictureDelay(api: EngineApi, sceneId: string, e: FrameEvent): number {
+  const k = e.kind;
+  if (e.instant || (k !== 'black' && k !== 'open' && k !== 'fade')) return 0;
+  const frames = api.scene(sceneId).def.frames;
+  const i = e.dir > 0 ? e.to : e.from;
+  const f = i !== null ? frames[i] : null;
+  return (cutMs(k, f?.cutMs) / 1000) * 0.6;
 }
 
 /** A charcoal gradient from one side of the screen (opaque at the edge, clear at `extent`). */

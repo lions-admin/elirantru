@@ -87,7 +87,12 @@ const scene02: SceneDef = {
   title: 'מונטאז׳: תשעה פעלים',
   cue: { bed: 'pulse-92', level: -18 },
   frames: [
-    mont(1, 17, 'להדליק.', { img: '527834' }, { img: '0934' }),
+    // desktop: above the standing guest's face the band is too low for the word, and right of it
+    // too narrow (the adaptive placer fell to ~155px). It sits inside the tripod instead, over the
+    // roast: right-aligned, under her face and right of the filming guest's face, in paper ink
+    // (no difference: the backdrop is mixed, paper reads on all of it). Size fixed at the largest
+    // that clears both faces with the push-in (≈208px at 1440; the other words are 245).
+    mont(1, 17, 'להדליק.', { img: '527834', text: { ...word('להדליק.', ['r']), blend: false, size: 0.85 } }, { img: '0934' }),
     mont(2, 16, 'לחכות.', { img: '527841' }, { img: '527760' }),
     mont(3, 16, 'לתלות.', { img: '528388' }, { img: '528358' }),
     // mobile: tight on hands, knife and food (bottom of 528383), face out of frame

@@ -1,4 +1,5 @@
 import type { SceneDef, TextDef } from '../engine/types';
+import s08 from '../scenes/s08-event';
 import s09 from '../scenes/s09-workshop';
 import s10 from '../scenes/s10-table';
 
@@ -16,6 +17,7 @@ const scene08: SceneDef = {
   id: '08',
   title: 'אירוע אישי',
   cue: { bed: 'melodic-motif', level: -20 },
+  module: s08,
   frames: [
     {
       // through the leaves: he hosts a table of six
@@ -43,11 +45,13 @@ const scene08: SceneDef = {
     },
     {
       // dancing with a guest: the one deliberate callback to the montage's last shot (528572)
+      // desktop: light logotype on the module's top scrim (white blossom under the corner)
       id: '08.3',
       len: 35,
       cut: 'hard',
-      d: { layout: 'full', img: '528569', push: [1, 1.05] },
-      m: { layout: 'full', img: '0755', push: [1, 1.05] },
+      d: { layout: 'full', img: '528569', push: [1, 1.05], ink: 'light' },
+      // mobile: pale blossom under the logotype: dark ink
+      m: { layout: 'full', img: '0755', push: [1, 1.05], ink: 'dark' },
     },
   ],
 };
@@ -77,12 +81,14 @@ const scene09: SceneDef = {
       cut: 'fade',
       cutMs: 600,
       d: {
-        layout: 'full', img: '528286', push: [1, 1.04],
-        text: { text: 'סדנה בטבע', sub: SUB09, kind: 'line', at: ['tr'], ink: 'char', size: 0.68 },
+        // the image sits at the bottom of its cover slack (the head moves ~60px down, only the
+        // crates' edge is lost); the module places the block (s09-workshop.ts)
+        layout: 'full', img: '528286', focal: [0.55, 0.4], subject: [0.08, 0.2, 0.9, 0.9], push: [1, 1.04], ink: 'light',
+        text: { text: 'סדנה בטבע', sub: SUB09, kind: 'line', role: 'heading' },
       },
       m: {
         layout: 'full', img: '528188', push: [1, 1.04],
-        text: { text: 'סדנה בטבע', kind: 'line', at: ['t', 'b'], ink: 'char', size: 0.92 },
+        text: { text: 'סדנה בטבע', kind: 'line', role: 'heading' },
       },
     },
   ],
@@ -115,24 +121,24 @@ const scene10: SceneDef = {
       len: 35,
       cut: 'fade',
       cutMs: 1100,
-      d: { layout: 'full', img: '0654', push: [1, 1.04], vignette: 0.25, text: w('כולם', D10) },
-      m: { layout: 'full', img: '528267', push: [1, 1.04], vignette: 0.25, text: w('כולם', M10) },
+      d: { layout: 'full', img: '0654', push: [1, 1.04], vignette: 0.25, ink: 'light', text: w('כולם', D10) },
+      m: { layout: 'full', img: '528267', push: [1, 1.04], vignette: 0.25, ink: 'light', text: w('כולם', M10) },
     },
     {
       id: '10.3',
       len: 35,
       cut: 'fade',
       cutMs: 1100,
-      d: { layout: 'full', img: '528330', push: [1, 1.04], vignette: 0.25, text: w('סביב', D10) },
-      m: { layout: 'full', img: '528482', push: [1, 1.04], vignette: 0.25, text: w('סביב', M10) },
+      d: { layout: 'full', img: '528330', push: [1, 1.04], vignette: 0.25, ink: 'light', text: w('סביב', D10) },
+      m: { layout: 'full', img: '528482', push: [1, 1.04], vignette: 0.25, ink: 'dark', text: w('סביב', M10) },
     },
     {
       id: '10.4',
       len: 40,
       cut: 'fade',
       cutMs: 1300,
-      d: { layout: 'full', img: '527882', push: [1, 1.05], vignette: 0.25, text: w('שולחן אחד.', D10) },
-      m: { layout: 'full', img: '528462', push: [1, 1.05], vignette: 0.25, text: w('שולחן אחד.', M10) },
+      d: { layout: 'full', img: '527882', push: [1, 1.05], vignette: 0.25, ink: 'light', text: w('שולחן אחד.', D10) },
+      m: { layout: 'full', img: '528462', push: [1, 1.05], vignette: 0.25, ink: 'dark', text: w('שולחן אחד.', M10) },
     },
   ],
 };

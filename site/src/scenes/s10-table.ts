@@ -4,6 +4,7 @@ import type { EngineApi, FrameEvent, SceneModule } from '../engine/module';
 import { composeShot } from '../engine/shots';
 import { smooth } from '../engine/geom';
 import { buildText, placeText, type TextBlock } from '../engine/text';
+import { ShotScrims, type ScrimSpec } from './shot-scrim';
 import type { Anchor, ShotDef } from '../engine/types';
 
 /**
@@ -43,6 +44,17 @@ interface Spot {
 
 /** Height of the scrim band (fraction of the stage, from the bottom) and its strength. */
 const SCRIM = { h: 0.56, op: 0.62 };
+/** Mobile: the sentence crosses the chef's white shirt in 10·3 / 10·4, so the band is a little firmer. */
+const SCRIM_M = { h: 0.56, op: 0.74 };
+
+/**
+ * The logotype on busy foliage (desktop 10·2–10·4: leaves and branches; mobile 10·2: a dark
+ * branch across bright sky): a short charcoal top scrim, shared by the desktop frames so it stays
+ * put across their fades (as scene 04's text scrim). Mobile 10·3 / 10·4 have plain bright sky
+ * under the logotype instead: dark ink there (scenes-08-10.ts), no scrim.
+ */
+const TOP_D: ScrimSpec = { side: 't', extent: 0.2, op: 0.5 };
+const TOP_M: ScrimSpec = { side: 't', extent: 0.15, op: 0.55 };
 
 export default (): SceneModule => {
   let api: EngineApi;
@@ -50,6 +62,7 @@ export default (): SceneModule => {
   let spots: Spot[] = [];
   let cur: Spot | null = null;
   let shown = 0;
+  const scrims = new ShotScrims('10', { 1: { d: TOP_D, m: TOP_M }, 2: { d: TOP_D }, 3: { d: TOP_D } });
 
   const shot = (i: number): ShotDef => {
     const f = api.scene('10').def.frames[i];
@@ -142,6 +155,7 @@ export default (): SceneModule => {
 
     mount(a) {
       api = a;
+      scrims.mount(a);
       build();
     },
 
@@ -149,11 +163,13 @@ export default (): SceneModule => {
       // the subtitle band: fades in with the scene, out as it ends
       const k = smooth(-2, 6, ctx.local) * (1 - smooth(ctx.len - 3, ctx.len + 3, ctx.local));
       if (k <= 0.001) return;
-      const h = ctx.vh * SCRIM.h;
+      const sc = ctx.bp === 'm' ? SCRIM_M : SCRIM;
+      const h = ctx.vh * sc.h;
       layers.push({
         key: 's10:scrim', kind: 'solid', color: '#0b0a09',
-        rect: { x: 0, y: ctx.vh - h, w: ctx.vw, h }, opacity: SCRIM.op * k, feather: [0, 0, 1, 0],
+        rect: { x: 0, y: ctx.vh - h, w: ctx.vw, h }, opacity: sc.op * k, feather: [0, 0, 1, 0],
       });
+      scrims.compose(ctx, layers);
     },
 
     resize() {
@@ -167,6 +183,7 @@ export default (): SceneModule => {
     },
 
     frame(e: FrameEvent) {
+      scrims.frame(e);
       if (!b) return;
       if (e.to === null) {
         hide(b.words, 0.3);

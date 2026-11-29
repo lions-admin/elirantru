@@ -5,7 +5,7 @@ import { info } from '../engine/assets';
 import { easeInOut, lerp, refLen } from '../engine/geom';
 import type { EngineApi, FrameEvent, SceneModule } from '../engine/module';
 import type { Bp } from '../engine/types';
-import { charcoal, TextRunner } from './s04-07-kit';
+import { charcoal, pictureDelay, TextRunner } from './s04-07-kit';
 import { frameSeq } from './s06-frameseq';
 
 /**
@@ -68,7 +68,7 @@ export default (): SceneModule & { assets: (bp: Bp) => string[] } => {
     }
   };
 
-  const showCta = (on: boolean, instant: boolean) => {
+  const showCta = (on: boolean, instant: boolean, wait = 0) => {
     gsap.killTweensOf(ctaOn);
     const apply = () => {
       cta.style.opacity = ctaOn.v.toFixed(3);
@@ -80,7 +80,7 @@ export default (): SceneModule & { assets: (bp: Bp) => string[] } => {
       apply();
       return;
     }
-    gsap.to(ctaOn, { v: on ? 1 : 0, duration: on ? 0.7 : 0.2, delay: on ? 0.25 : 0, ease: on ? 'power2.out' : 'power1.in', onUpdate: apply });
+    gsap.to(ctaOn, { v: on ? 1 : 0, duration: on ? 0.7 : 0.2, delay: on ? Math.max(0.25, wait) : 0, ease: on ? 'power2.out' : 'power1.in', onUpdate: apply });
   };
 
   return {
@@ -119,7 +119,8 @@ export default (): SceneModule & { assets: (bp: Bp) => string[] } => {
           gsap.to(ringOn, { v: 1, duration: 0.6, delay: e.from === null ? 0.5 : 0, ease: 'power1.out' });
         }
       } else ringOn.v = 0;
-      showCta(e.to === 3, e.instant);
+      // scrolling back into 06·4 through 07·1's black cut: the button waits for the picture
+      showCta(e.to === 3, e.instant, pictureDelay(api, '06', e));
       api.chrome.inFrameCta('06', e.to === 3);
       api.invalidate(1200);
     },

@@ -141,7 +141,8 @@ const scene07: SceneDef = {
       cut: 'open',
       cutMs: 1300,
       d: { layout: 'full', img: '527903', push: [1, 1.03], text: { text: 'דגים.', kind: 'word', role: 'heading' } },
-      m: { layout: 'full', img: '0957', push: [1, 1.03], text: { text: 'דגים.', kind: 'word', role: 'heading' } },
+      // mobile: light logotype on the module's short top scrim
+      m: { layout: 'full', img: '0957', push: [1, 1.03], ink: 'light', text: { text: 'דגים.', kind: 'word', role: 'heading' } },
     },
     {
       // ends on a still, full photo: scene 08 starts with a hard cut

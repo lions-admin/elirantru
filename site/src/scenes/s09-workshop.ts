@@ -1,6 +1,7 @@
 import './s09-workshop.css';
 import type { SceneModule } from '../engine/module';
 import type { Bp } from '../engine/types';
+import { TextRunner } from './s04-07-kit';
 import { frameSeq } from './s06-frameseq';
 
 /**
@@ -11,14 +12,41 @@ import { frameSeq } from './s06-frameseq';
  * half-photos (a scrubbed cross-fade left a double arm on screen mid-frame). The photos are
  * registered on their art focal points (the grill sits on the same spot of both).
  * Reduced motion: no sequence, 528499 stays (ART-DIRECTION).
+ *
+ * 09·2's title block is placed by hand (the shared 04–07 text kit): the generic placer can only
+ * anchor it in a corner, and the top-right corner both crowds the logotype / sound toggle and
+ * ends just above the chef's head.
  */
 const SEQ = ['528499', '528502'];
 const seq = frameSeq({ frame: 0, d: { ids: SEQ, ms: 420 }, m: { ids: SEQ, ms: 420 } });
 
-export default (): SceneModule & { assets: (bp: Bp) => string[] } => ({
-  margin: 10,
-  assets: (bp) => seq.assets(bp),
-  compose(ctx, layers, api) {
-    seq.compose(ctx, layers, api);
-  },
-});
+export default (): SceneModule & { assets: (bp: Bp) => string[] } => {
+  const text = new TextRunner('09', {
+    1: {
+      // 528286: in the canopy left of the chef, right edge ~45px short of his head's left side
+      // and its foot far above it; paper type on a soft charcoal top scrim (dark ink did not
+      // hold on the mid-tone foliage)
+      d: { x: 0.648, y: 0.115, fs: (vw, vh) => Math.min(vw * 0.068, vh * 0.11), scrim: { side: 't', extent: 0.46, op: 0.58 } },
+      // 528188: dark ink on the pale sky, under the logotype and the sound toggle, above the head
+      m: { x: 0.94, y: 0.098, fs: (vw) => vw * 0.15, maxW: 0.7, ink: 'char' },
+    },
+  });
+  return {
+    ownsText: true,
+    margin: 10,
+    assets: (bp) => seq.assets(bp),
+    mount(a) {
+      text.mount(a);
+    },
+    resize() {
+      text.resize();
+    },
+    frame(e) {
+      text.frame(e);
+    },
+    compose(ctx, layers, api) {
+      seq.compose(ctx, layers, api);
+      text.compose(ctx, layers);
+    },
+  };
+};

@@ -77,7 +77,7 @@ export default (): SceneModule => {
     el.style.transform = `translate(${l - pad}px, ${last.offsetTop + last.offsetHeight * k}px)`;
   };
 
-  const draw = (b: TextBlock, on: boolean, instant: boolean) => {
+  const draw = (b: TextBlock, on: boolean, instant: boolean, wait = 0) => {
     const el = ul.get(b);
     if (!el) return;
     gsap.killTweensOf(el);
@@ -89,15 +89,15 @@ export default (): SceneModule => {
       return;
     }
     if (on) {
-      if (api.reduced) gsap.fromTo(el, { clipPath: shown, opacity: 0 }, { opacity: 1, duration: 0.45, delay: 0.2 });
-      else gsap.fromTo(el, { clipPath: hidden, opacity: 1 }, { clipPath: shown, duration: 0.75, ease: 'power2.inOut', delay: 0.42 });
+      if (api.reduced) gsap.fromTo(el, { clipPath: shown, opacity: 0 }, { opacity: 1, duration: 0.45, delay: 0.2 + wait });
+      else gsap.fromTo(el, { clipPath: hidden, opacity: 1 }, { clipPath: shown, duration: 0.75, ease: 'power2.inOut', delay: 0.42 + wait });
     } else {
       gsap.to(el, { opacity: 0, duration: 0.12, onComplete: () => void (el.style.clipPath = hidden) });
     }
   };
 
   text.onLayout = placeUl;
-  text.onEnter = (_i, b, instant) => draw(b, true, instant);
+  text.onEnter = (_i, b, instant, wait) => draw(b, true, instant, wait);
   text.onLeave = (_i, b, instant) => draw(b, false, instant);
 
   return {
