@@ -91,6 +91,10 @@ export interface ShotDef {
   plate?: string;
   /** Override the art focal point for this shot (fractions of the original image). */
   focal?: Vec2;
+  /** Extra zoom into the focal point (≥1) — a tighter crop of the same photo. */
+  zoom?: number;
+  /** Override the art subject box for this shot (fractions of the original image). */
+  subject?: Box;
   /** Camera push-in across the frame, scale [from, to], always toward the focal point. */
   push?: [number, number];
   lens?: LensDef;
@@ -180,6 +184,8 @@ export interface ShotOut {
   shape: Clip | null;
   /** Face boxes in stage px (for text placement). */
   faces: Rect[];
+  /** Other areas text must stay clear of (art `avoid`), stage px. */
+  avoid: Rect[];
   /** Area where text may be placed (band for letterbox). */
   area: Rect;
 }

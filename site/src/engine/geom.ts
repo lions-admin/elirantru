@@ -32,6 +32,8 @@ export interface PlaceOpts {
   push?: number;
   /** 'contain' shows the whole (cropped) image; rect should already have its aspect. */
   fit?: 'cover' | 'contain';
+  /** Override the art subject box. */
+  subject?: Box;
 }
 
 /**
@@ -70,8 +72,9 @@ export function place(id: string, rect: Rect, o: PlaceOpts = {}): Placement {
   }
   let x0 = clamp(f[0] - anchor[0] * ww, 0, 1 - ww);
   let y0 = clamp(f[1] - anchor[1] * wh, 0, 1 - wh);
-  if (!o.exact && ar.subject) {
-    const s = ar.subject;
+  const subj = o.subject ?? ar.subject;
+  if (!o.exact && subj) {
+    const s = subj;
     const s0: Vec2 = [(s[0] * a.w - cx) / cw, (s[1] * a.h - cy) / ch];
     const s1: Vec2 = [(s[2] * a.w - cx) / cw, (s[3] * a.h - cy) / ch];
     if (s1[0] - s0[0] <= ww) {

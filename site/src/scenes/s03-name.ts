@@ -40,24 +40,27 @@ export default (): SceneModule => {
     const { w, h, bp } = api.vp();
     const safeTop = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sat')) || 0;
     if (bp === 'm') {
-      geo.heroFs = Math.min(w * 0.155, h * 0.07);
+      // full width above the head
       geo.cornerFs = 21;
+      logo.style.fontSize = '100px';
+      geo.heroFs = (100 * (w * 0.92)) / logo.offsetWidth;
       logo.style.fontSize = `${geo.heroFs}px`;
       geo.W = logo.offsetWidth;
       geo.heroR = (w + geo.W) / 2;
-      geo.heroT = Math.max(safeTop + 10, h * 0.028);
+      geo.heroT = Math.max(safeTop + 6, h * 0.012);
       geo.cornerR = w - 18;
       geo.cornerT = safeTop + 16;
     } else {
       // calm side of the ext layout: right of the photo column
       const col = Math.min(h * (2 / 3), w * 0.5);
-      geo.heroFs = Math.min((w - col) * 0.18, h * 0.19);
+      // fills most of the calm side
       geo.cornerFs = 26;
+      logo.style.fontSize = '100px';
+      geo.heroFs = Math.min((100 * (w - col) * 0.84) / logo.offsetWidth, h * 0.3);
       logo.style.fontSize = `${geo.heroFs}px`;
       geo.W = logo.offsetWidth;
-      const calmC = col + (w - col) * 0.53;
-      geo.heroR = Math.min(w - w * 0.07, calmC + geo.W / 2);
-      geo.heroT = h * 0.4 - logo.offsetHeight / 2;
+      geo.heroR = w - (w - col - geo.W) / 2;
+      geo.heroT = h * 0.42 - logo.offsetHeight / 2;
       geo.cornerR = w - 30;
       geo.cornerT = 22;
     }
@@ -87,12 +90,13 @@ export default (): SceneModule => {
     const { w, h, bp } = api.vp();
     const outs = [0, 1].map((t) => composeShot(shot(1), { vw: w, vh: h, t, lb: 0, reduced: api.reduced, key: 's03' }));
     sub.def.at = bp === 'm' ? ['t'] : ['r'];
+    if (bp === 'm') sub.def.size = 0.8;
     placeText(sub, outs, w, h);
     if (bp !== 'm') {
       // sit in the calm area under where the name was
-      sub.el.style.top = `${Math.round(h * 0.4 - sub.el.offsetHeight * 0.35)}px`;
+      sub.el.style.top = `${Math.round(h * 0.42 - sub.el.offsetHeight * 0.4)}px`;
     } else {
-      sub.el.style.top = `${Math.round(geo.heroT + 34)}px`;
+      sub.el.style.top = `${Math.round(geo.heroT + 30)}px`;
       sub.el.style.left = `${Math.round((w - sub.el.offsetWidth) / 2)}px`;
       sub.el.style.textAlign = 'center';
     }

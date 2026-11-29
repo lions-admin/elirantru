@@ -452,7 +452,6 @@ export class Director {
       m.update?.(ctx, this.api);
     }
     this.textScrub();
-    this.scrims(layers);
     this.overlays(layers);
     if (active) this.renderer.render(layers);
 
@@ -489,26 +488,6 @@ export class Director {
     const k = env.reduced ? 1 : lerp(2.6, 1, easeOut(this.frameT(this.cur)));
     b.el.style.transform = `scale(${k})`;
     b.el.style.transformOrigin = '50% 50%';
-  }
-
-  /** Soft burn/dodge under difference text so the inverted letters never sit on mid-grey. */
-  private scrims(layers: Layer[]) {
-    if (!this.shownText) return;
-    const b = this.texts.get(this.shownText);
-    if (!b || !b.def.blend || !b.scrimDark) return; // on light backdrops difference already reads dark
-    const o = Number(gsap.getProperty(b.words[b.words.length - 1], 'opacity')) || 0;
-    if (o < 0.01) return;
-    const el = b.el;
-    const pad = el.offsetHeight * 0.7;
-    layers.push({
-      key: 'scrim',
-      kind: 'solid',
-      color: '#000000',
-      rect: { x: el.offsetLeft - pad, y: el.offsetTop - pad * 0.8, w: el.offsetWidth + pad * 2, h: el.offsetHeight + pad * 1.6 },
-      opacity: o * 0.5,
-      feather: [0.32, 0.32, 0.4, 0.4],
-    });
-    this.invalidate(50);
   }
 
   private overlays(layers: Layer[]) {

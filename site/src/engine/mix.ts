@@ -26,7 +26,7 @@ const withOpacity = (ls: Layer[], k: number) => ls.map((l) => ({ ...l, opacity: 
  * s runs 0 → 1 from a to b (scrolling back simply runs s backwards).
  */
 export function mixShots(kind: CutKind, a: ShotOut | null, b: ShotOut, s: number, vw: number, vh: number): Layer[] {
-  if (!a) a = { layers: [], shape: null, faces: [], area: { x: 0, y: 0, w: vw, h: vh } };
+  if (!a) a = { layers: [], shape: null, faces: [], avoid: [], area: { x: 0, y: 0, w: vw, h: vh } };
   switch (kind) {
     case 'fade': {
       const aOp = coversViewport(b, vw, vh) ? 1 : 1 - s;

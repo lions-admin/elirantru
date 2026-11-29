@@ -1,6 +1,6 @@
 import { gsap } from 'gsap';
 import { overlapArea } from './geom';
-import { lumaUnder } from './luma';
+import { lumaStats } from './luma';
 import type { Anchor, Rect, ShotOut, TextDef } from './types';
 
 /**
@@ -17,8 +17,6 @@ export interface TextBlock {
   /** swap pattern: index of the first word of the changing tail */
   tail: number;
   prefix: string;
-  /** difference text: push the backdrop darker (true) or lighter (false) under the words */
-  scrimDark?: boolean;
 }
 
 const ROLE: Record<string, string> = { heading: 'h2', item: 'p' };
@@ -64,51 +62,79 @@ export function buildText(def: TextDef, className = ''): TextBlock {
   return { el, words, sub, def, tail, prefix: prefix.trim() };
 }
 
-/** Base font size in px for a text kind. */
+/**
+ * Base font size in px for a text kind (ART-DIRECTION: single words clamp(4rem, 18vw, 22rem)).
+ * A word dominates the frame; longer text is only scaled down as far as it needs to fit one line.
+ */
 export function baseSize(def: TextDef, area: Rect, vw: number, vh: number): number {
   const portrait = vw < vh;
   const k = def.size ?? 1;
+  const rem = 16;
   switch (def.kind ?? 'line') {
     case 'word':
     case 'scale':
-      return k * (portrait ? Math.min(vw * 0.17, vh * 0.085) : Math.min(vw * 0.105, area.h * 0.3, vh * 0.2));
+      return k * (portrait ? Math.max(4 * rem, vw * 0.22) : Math.min(Math.max(4 * rem, vw * 0.17), 22 * rem, area.h * 0.55));
     case 'display':
-      return k * (portrait ? Math.min(vw * 0.15, vh * 0.075) : Math.min(vw * 0.095, vh * 0.17));
+      return k * (portrait ? vw * 0.2 : Math.min(vw * 0.14, vh * 0.24));
     case 'swap':
     case 'line':
     default:
-      return k * (portrait ? Math.min(vw * 0.12, vh * 0.06) : Math.min(vw * 0.075, vh * 0.13));
+      return k * (portrait ? vw * 0.18 : Math.min(vw * 0.11, vh * 0.2));
   }
 }
 
 const inflate = (r: Rect, d: number): Rect => ({ x: r.x - d, y: r.y - d, w: r.w + 2 * d, h: r.h + 2 * d });
 
+export type Ink = 'diff' | 'cream' | 'char';
+
 /**
- * Size and place a block inside `area`, avoiding faces. Returns the chosen anchor.
+ * Pick the ink that reads best on a backdrop of mean luminance L and spread `std`.
+ * Difference only where it inverts cleanly (calm, clearly light or dark backdrop).
+ */
+export function chooseInk(L: number, std: number, allowDiff: boolean): { ink: Ink; score: number } {
+  const opts: { ink: Ink; score: number }[] = [
+    { ink: 'cream', score: 0.91 - L - std * 1.1 },
+    { ink: 'char', score: L - 0.08 - std * 1.1 },
+  ];
+  if (allowDiff) opts.push({ ink: 'diff', score: Math.abs(0.95 - 2 * L) - std * 2.6 });
+  return opts.reduce((a, b) => (b.score > a.score ? b : a));
+}
+
+export function applyInk(b: TextBlock, ink: Ink) {
+  b.el.classList.toggle('blend', ink === 'diff');
+  b.el.classList.toggle('ink-cream', ink === 'cream');
+  b.el.classList.toggle('ink-char', ink === 'char');
+  b.el.classList.toggle('ink-paper', false);
+  b.el.dataset.ink = ink;
+}
+
+/**
+ * Size and place a block inside `area`: never over a face or an `avoid` area; among
+ * the remaining anchors and sizes pick the one that reads best (for montage words also
+ * choosing the ink from the sampled backdrop), preferring larger type and the order of `at`.
  * `outs` are the shot at the start and end of the frame (push-in moves faces).
  */
 export function placeText(b: TextBlock, outs: ShotOut[], vw: number, vh: number): Anchor {
   const def = b.def;
   const area = outs[0].area;
   const portrait = vw < vh;
-  let fs = baseSize(def, area, vw, vh);
   const el = b.el;
-  el.style.fontSize = `${fs}px`;
   el.style.left = '0px';
   el.style.top = '0px';
   const cands: Anchor[] = def.at?.length ? def.at : portrait ? ['b', 't', 'c'] : ['r', 'l', 'b', 'c'];
-  const maxW = portrait ? area.w * 0.86 : cands[0] === 'c' ? area.w * 0.8 : area.w * 0.46;
-  let w = el.offsetWidth;
-  if (w > maxW) {
-    fs *= maxW / w;
-    el.style.fontSize = `${fs}px`;
-  }
-  w = el.offsetWidth;
-  const h = el.offsetHeight;
-  const mx = portrait ? vw * 0.08 : Math.max(vw * 0.07, 32);
-  const myT = portrait ? vh * 0.1 : Math.max(area.h * 0.12, 24);
-  const myB = portrait ? vh * 0.12 : Math.max(area.h * 0.12, 24);
-  const pos = (a: Anchor): Rect => {
+  const mx = portrait ? vw * 0.06 : Math.max(vw * 0.05, 28);
+  const myT = portrait ? vh * 0.08 : Math.max(area.h * 0.06, 20);
+  const myB = portrait ? vh * 0.1 : Math.max(area.h * 0.06, 20);
+  const maxW = area.w - 2 * mx;
+  // fit the base size to one line
+  let fs0 = baseSize(def, area, vw, vh);
+  el.style.fontSize = `${fs0}px`;
+  if (el.offsetWidth > maxW) fs0 *= maxW / el.offsetWidth;
+  const w0 = el.offsetWidth * (fs0 / parseFloat(el.style.fontSize));
+  const h0 = el.offsetHeight * (fs0 / parseFloat(el.style.fontSize));
+  const pos = (a: Anchor, k: number): Rect => {
+    const w = w0 * k;
+    const h = h0 * k;
     const right = area.x + area.w - mx - w;
     const left = area.x + mx;
     const cx = area.x + (area.w - w) / 2;
@@ -125,36 +151,38 @@ export function placeText(b: TextBlock, outs: ShotOut[], vw: number, vh: number)
       case 'bl': return { x: left, y: bottom, w, h };
     }
   };
-  const pad = Math.min(vw, vh) * 0.04;
-  const faces = outs.flatMap((o) => o.faces.map((f) => inflate(f, pad)));
-  // cost: faces (never), then backdrop contrast for the ink, then the order of preference
+  const pad = Math.min(vw, vh) * 0.02;
+  const blocked = outs.flatMap((o) => [...o.faces, ...o.avoid].map((f) => inflate(f, pad)));
   const main = outs[0].layers.find((l) => l.kind === 'image' && l.blend !== 'screen' && l.key.endsWith(':main'));
-  let best: Anchor = cands[0];
-  let bestCost = Infinity;
-  cands.forEach((a, i) => {
-    const r = pos(a);
-    const face = faces.reduce((s, f) => s + overlapArea(r, f), 0) / Math.max(r.w * r.h, 1);
-    const L = lumaUnder(main, r);
-    let read = 0;
-    if (L !== null) {
-      if (def.blend) read = 1 - Math.min(1, Math.abs(L - 0.5) * 2.4); // difference: mid-grey is illegible
-      else if ((def.ink ?? 'paper') === 'paper') read = L;
-      else read = 1 - L;
-    }
-    const cost = face * 20 + read * 1.6 + i * 0.1;
-    if (cost < bestCost) {
-      bestCost = cost;
-      best = a;
-    }
+  const adaptive = !!def.blend;
+  const sizes = adaptive ? [1, 0.88, 0.76, 0.64, 0.54, 0.46] : [1];
+  let best = { a: cands[0], k: 1, ink: 'cream' as Ink, cost: Infinity };
+  sizes.forEach((k, si) => {
+    cands.forEach((a, i) => {
+      const r = pos(a, k);
+      const hit = blocked.reduce((s, f) => s + overlapArea(r, f), 0) / Math.max(r.w * r.h, 1);
+      // glyphs sit in the middle of the line box
+      const st = lumaStats(main, { x: r.x, y: r.y + r.h * 0.12, w: r.w, h: r.h * 0.76 });
+      let ink: Ink = (def.ink ?? 'paper') === 'char' ? 'char' : 'cream';
+      let read = 0;
+      if (st && adaptive) {
+        const c = chooseInk(st.mean, st.std, true);
+        ink = c.ink;
+        read = c.score;
+      }
+      const cost = hit * 40 - read * 2 + i * 0.07 + si * 0.22;
+      if (cost < best.cost) best = { a, k, ink, cost };
+    });
   });
-  const r = pos(best);
-  const Lb = lumaUnder(main, r);
-  b.scrimDark = Lb === null ? true : Lb < 0.5;
+  const fs = fs0 * best.k;
+  el.style.fontSize = `${fs}px`;
+  const r = pos(best.a, best.k);
+  if (adaptive) applyInk(b, best.ink);
   el.style.left = `${Math.round(r.x)}px`;
   el.style.top = `${Math.round(r.y)}px`;
-  el.style.textAlign = best === 'l' || best === 'tl' || best === 'bl' ? 'left' : best === 'c' ? 'center' : 'right';
-  el.dataset.at = best;
-  return best;
+  el.style.textAlign = best.a === 'l' || best.a === 'tl' || best.a === 'bl' ? 'left' : best.a === 'c' ? 'center' : 'right';
+  el.dataset.at = best.a;
+  return best.a;
 }
 
 /* ---------- motion ---------- */

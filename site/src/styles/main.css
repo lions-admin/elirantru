@@ -169,6 +169,9 @@ a {
 .tx.ink-char {
   color: var(--char);
 }
+.tx.ink-cream {
+  color: var(--cream);
+}
 .tx-display {
   font-family: var(--display);
   font-weight: 400;
@@ -257,39 +260,57 @@ a {
 .logo-w {
   display: inline-block;
 }
+/* word gap as a margin: a plain space collapsed in the scaled-down corner state */
+.logo-w + .logo-w {
+  margin-inline-start: 0.26em;
+}
 html:not(.name-ready) .logo {
   display: none;
 }
 .logo:focus-visible {
   outline-offset: 0.08em;
 }
+/* The CTA: a solid charcoal button with the ember point. Backgrounds of fixed layers that
+   overlap the WebGL canvas are kept a hair short of opaque (see .cta-bar). */
 .cta {
   position: fixed;
-  top: calc(16px + var(--sat));
+  top: calc(18px + var(--sat));
   left: 28px;
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
-  padding: 0 22px;
-  border: 1px solid currentColor;
+  gap: 12px;
+  min-height: 52px;
+  padding: 0 26px 0 24px;
+  border: 1px solid rgba(238, 232, 220, 0.22);
   border-radius: 999px;
-  font: 500 14px/1 var(--ui);
-  color: var(--ink);
+  background: rgba(18, 17, 16, 0.94);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18);
+  font: 500 16px/1 var(--ui);
+  color: var(--cream);
   text-decoration: none;
   opacity: 0;
   visibility: hidden;
-  transform: translateY(-6px);
-  transition: opacity 0.6s ease, transform 0.8s var(--ease-out), visibility 0s linear 0.8s, color 0.5s ease, background-color 0.3s ease;
+  transform: translateY(-8px);
+  transition: opacity 0.6s ease, transform 0.8s var(--ease-out), visibility 0s linear 0.8s, background-color 0.3s ease;
+}
+.cta::before,
+.cta-bar::before {
+  content: '';
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--ember);
+  box-shadow: 0 0 10px 1px rgba(200, 100, 46, 0.45);
 }
 .cta:hover {
-  background: var(--ink);
-  color: var(--ink-inv);
+  background: rgba(39, 39, 40, 0.97);
 }
 html.cta-on .cta {
   opacity: 1;
   visibility: visible;
   transform: none;
-  transition: opacity 0.6s ease, transform 0.8s var(--ease-out), visibility 0s, color 0.5s ease, background-color 0.3s ease;
+  transition: opacity 0.6s ease, transform 0.8s var(--ease-out), visibility 0s, background-color 0.3s ease;
 }
 .cta-bar {
   display: none;
@@ -304,9 +325,13 @@ html.bp-m .cta-bar {
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: 12px;
   min-height: calc(58px + var(--sab));
   padding-bottom: var(--sab);
-  background: var(--paper);
+  /* Not fully opaque on purpose: an opaque fixed layer over the WebGL canvas triggers
+     Chromium's draw-occlusion culling, which removes the canvas strip at the TOP of the
+     screen (GL quads are y-flipped) instead of the occluded bottom strip. */
+  background: rgba(246, 242, 234, 0.985);
   color: var(--char);
   font: 500 16px/1 var(--ui);
   text-decoration: none;
@@ -435,7 +460,7 @@ html.hint-on .hint {
   gap: 18px;
   min-height: 100svh;
   padding: 18vh 7vw calc(18vh + 58px);
-  background: var(--char);
+  background: rgba(18, 17, 16, 0.995);
   color: var(--cream);
 }
 .after:focus {

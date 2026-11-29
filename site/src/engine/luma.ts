@@ -27,6 +27,12 @@ function grid(id: string) {
 
 /** Mean luminance of the image under a stage rect (null when unknown). */
 export function lumaUnder(layer: Layer | undefined, r: Rect): number | null {
+  const s = lumaStats(layer, r);
+  return s ? s.mean : null;
+}
+
+/** Mean and standard deviation of luminance under a stage rect. */
+export function lumaStats(layer: Layer | undefined, r: Rect): { mean: number; std: number } | null {
   if (!layer?.asset || !layer.uv) return null;
   const g = grid(layer.asset);
   if (!g) return null;
@@ -37,7 +43,9 @@ export function lumaUnder(layer: Layer | undefined, r: Rect): number | null {
   const v1 = uv.y + ((r.y + r.h - rect.y) / rect.h) * uv.h;
   const x0 = Math.max(0, Math.floor(u0 * g.w)), x1 = Math.min(g.w - 1, Math.ceil(u1 * g.w));
   const y0 = Math.max(0, Math.floor(v0 * g.h)), y1 = Math.min(g.h - 1, Math.ceil(v1 * g.h));
-  let s = 0, n = 0;
-  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { s += g.d[y * g.w + x]; n++; }
-  return n ? s / n : null;
+  let s = 0, s2 = 0, n = 0;
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const v = g.d[y * g.w + x]; s += v; s2 += v * v; n++; }
+  if (!n) return null;
+  const mean = s / n;
+  return { mean, std: Math.sqrt(Math.max(0, s2 / n - mean * mean)) };
 }

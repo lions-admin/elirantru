@@ -15,7 +15,7 @@ export default (): SceneModule => {
 
   const dotD = () => {
     const { w, h } = api.vp();
-    return Math.max(11, Math.min(w, h) * 0.017);
+    return Math.max(12, Math.min(w, h) * 0.02);
   };
   const center = () => {
     const { w, h } = api.vp();
@@ -29,8 +29,14 @@ export default (): SceneModule => {
 
   const layout = () => {
     const { w, h, bp } = api.vp();
-    const fs = bp === 'm' ? Math.min(w * 0.16, h * 0.08) : Math.min(w * 0.1, h * 0.17);
+    // as large as one line allows (ART: clamp(4rem, 18vw, 22rem))
+    let fs = bp === 'm' ? w * 0.2 : Math.min(w * 0.16, h * 0.3, 352);
     b.el.style.fontSize = `${fs}px`;
+    const maxW = w * (bp === 'm' ? 0.9 : 0.84);
+    if (b.el.offsetWidth > maxW) {
+      fs *= maxW / b.el.offsetWidth;
+      b.el.style.fontSize = `${fs}px`;
+    }
     b.el.style.left = `${Math.round((w - b.el.offsetWidth) / 2)}px`;
     b.el.style.top = `${Math.round((h - b.el.offsetHeight) / 2)}px`;
   };

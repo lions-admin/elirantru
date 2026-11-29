@@ -36,7 +36,7 @@ const scene01: SceneDef = {
       len: 40,
       cut: 'hard',
       d: { layout: 'porthole', img: 'G01-3x2', lens: { r: [0, 0.14] }, vignette: 0.4 },
-      m: { layout: 'porthole', img: 'G01-2x3', lens: { r: [0, 0.24] }, vignette: 0.4 },
+      m: { layout: 'porthole', img: 'G01-2x3', lens: { r: [0, 0.24], zoom: 2 }, vignette: 0.4 },
     },
     {
       id: '01.2',
@@ -59,7 +59,7 @@ const scene01: SceneDef = {
 
 /* ---------- 02 · מונטאז׳: תשעה פעלים ---------- */
 const word = (text: string, at: TextDef['at']): TextDef => ({ text, kind: 'word', blend: true, at, role: 'item' });
-const D_AT: TextDef['at'] = ['r', 'l', 'bl', 'br', 'tl', 'tr'];
+const D_AT: TextDef['at'] = ['r', 'l', 'c', 'br', 'bl', 'tr', 'tl'];
 const M_AT: TextDef['at'] = ['b', 't', 'c'];
 const mont = (
   n: number,
@@ -72,7 +72,7 @@ const mont = (
   id: `02.${n}`,
   len,
   cut: 'hard',
-  d: { layout: 'full', letterbox: 2.39, push: [1, 1.05], text: word(text, D_AT), ...d },
+  d: { layout: 'full', letterbox: 2.39, push: [1, 1.03], text: word(text, D_AT), ...d },
   m: { layout: 'full', push: [1, 1.05], text: word(text, M_AT), ...m },
   cue: { accent: ['chain', 'drum', 'knife'][(n - 1) % 3] },
   ...extra,
@@ -86,9 +86,11 @@ const scene02: SceneDef = {
     mont(1, 17, 'להדליק.', { img: '527834' }, { img: '0934' }),
     mont(2, 16, 'לחכות.', { img: '527841' }, { img: '527760' }),
     mont(3, 16, 'לתלות.', { img: '528388' }, { img: '528358' }),
-    mont(4, 15, 'לפרוס.', { img: '527960' }, { img: '528383' }),
+    // mobile: tight on hands, knife and food (bottom of 528383), face out of frame
+    mont(4, 15, 'לפרוס.', { img: '527960' }, { img: '528383', focal: [0.48, 0.74], zoom: 1.45, subject: [0.28, 0.55, 0.72, 0.95] }),
     // the peak: radial zoom + the site's single pomegranate flash
-    mont(5, 14, 'לזלף.', { img: '528047', text: word('לזלף.', ['bl', 'l', 'tl']) }, { img: '528042' }, { cut: 'radial', cutMs: 340, flash: POM, cue: { accent: 'peak' } }),
+    // mobile: the spoon, the pomegranate stream and the plates, face out of frame
+    mont(5, 14, 'לזלף.', { img: '528047' }, { img: '528042', focal: [0.55, 0.76], zoom: 1.7, subject: [0.36, 0.62, 0.74, 0.96] }, { cut: 'radial', cutMs: 340, flash: POM, cue: { accent: 'peak' } }),
     mont(6, 14, 'להגיש.', { img: '527999' }, { img: '528002' }),
     mont(7, 13, 'לטעום.', { img: '528327' }, { img: '528257' }),
     mont(8, 13, 'להרים כוס.', { img: '528023' }, { img: '0660' }),

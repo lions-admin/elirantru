@@ -60,6 +60,7 @@ export function composeShot(s: ShotDef, c: ShotCtx): ShotOut {
   const vp: Rect = { x: 0, y: 0, w: c.vw, h: c.vh };
   const layers: Layer[] = [];
   const faces: Rect[] = [];
+  const avoid: Rect[] = [];
   let shape: Clip | null = null;
   let area: Rect = vp;
   const pushR = s.push ?? DEFAULT_PUSH[s.layout] ?? [1, 1];
@@ -67,6 +68,7 @@ export function composeShot(s: ShotDef, c: ShotCtx): ShotOut {
   const img = s.img;
   const addFaces = (id: string, mapBox: (b: [number, number, number, number]) => Rect) => {
     for (const f of art(id).faces ?? []) faces.push(mapBox(f));
+    for (const f of art(id).avoid ?? []) avoid.push(mapBox(f));
   };
 
   switch (s.layout) {
@@ -75,7 +77,7 @@ export function composeShot(s: ShotDef, c: ShotCtx): ShotOut {
       const band = bandRect(s, c);
       area = band;
       if (img) {
-        const pl = place(img, band, { focal: s.focal, push });
+        const pl = place(img, band, { focal: s.focal, push, zoom: s.zoom, subject: s.subject });
         layers.push({ key: `${c.key}:main`, kind: 'image', asset: img, rect: band, uv: pl.uv, opacity: 1, grade: gradeFor(img) });
         addFaces(img, pl.mapBox);
       }
@@ -172,7 +174,7 @@ export function composeShot(s: ShotDef, c: ShotCtx): ShotOut {
     });
   }
   if (s.vignette) layers.push({ key: `${c.key}:vig`, kind: 'vignette', rect: vp, opacity: s.vignette });
-  return { layers, shape, faces, area };
+  return { layers, shape, faces, avoid, area };
 }
 
 /** Scale a clip about its own centre until it covers the viewport (s = 0..1). */
