@@ -195,6 +195,14 @@ function boot() {
     seam.tick();
     root.classList.toggle('film-out', director.p >= lastShot.start + 0.5);
   });
+  /* past the opening (scene 00) once: the consent banner, if it is still waiting, folds into its strip; the bottom
+     text of every shot is placed above that strip, and again without it once the visitor has chosen */
+  const pastOpening = () => {
+    if (!root.classList.contains('film-past-open') && director.state().scene !== '00') root.classList.add('film-past-open');
+  };
+  pastOpening();
+  bus.on('progress', pastOpening);
+  addEventListener('consent:layout', () => director.relayout());
 
   document.fonts?.ready.then(() => ScrollTrigger.refresh());
   // the first screen is never a still: the ember, then «קודם, האש.» by itself

@@ -186,6 +186,16 @@ export class Director {
     this.invalidate(300);
   }
 
+  /**
+   * Place the texts again for the same viewport: the room at the bottom of the screen changed (the consent
+   * strip came or went, src/consent/banner.ts), so the bottom lines move with it.
+   */
+  relayout() {
+    this.placeAllTexts();
+    for (const m of this.modules) m?.resize?.(this.api);
+    this.invalidate(300);
+  }
+
   init() {
     const bp = breakpoint(this.vw, this.vh);
     // texts were built in mount() before the breakpoint was known: rebuild them for mobile

@@ -22,9 +22,13 @@ const CSS = `
 .snd[aria-busy='true'] i,.snd.was-on[aria-pressed='false'] i{animation:snd-b 1.6s ease-in-out infinite alternate}
 @keyframes snd-b{to{opacity:.35}}
 .snd.yield{opacity:0;visibility:hidden;transition:opacity .25s ease,visibility 0s linear .25s}
-html.bp-m .snd{top:auto;bottom:calc(7px + var(--sab));right:calc(6px + env(safe-area-inset-right,0px));left:auto;opacity:.78;transition:opacity .4s ease,color .35s ease,text-shadow .35s ease,visibility 0s}
-html.bp-m.cta-on:not(.cta-inframe) .snd{color:var(--charcoal);text-shadow:none;opacity:1}
-html.bp-m .snd::before{content:'';position:absolute;inset:-4px -6px}
+html.bp-m .snd{top:auto;bottom:calc(12px + var(--sab));right:calc(12px + env(safe-area-inset-right,0px));left:auto;min-height:36px;padding:0 12px;border:var(--hair) solid var(--charcoal);background-color:var(--paper);background-color:color-mix(in srgb,var(--paper) 98.5%,transparent);color:var(--charcoal);font-weight:var(--fw-label);text-shadow:none;opacity:1;transition:bottom .5s var(--ease-out),right .5s var(--ease-out),opacity .4s ease,background-color .35s ease,border-color .35s ease,visibility 0s}
+html.bp-m .snd:hover{background-color:var(--paper-raised)}
+html.bp-m .snd:focus-visible{outline:var(--focus-w) solid var(--charcoal);outline-offset:2px;box-shadow:0 0 0 2px var(--paper),0 0 0 calc(5px + var(--focus-w)) var(--paper)}
+html.bp-m.consent-open:not(.film-out) .snd{bottom:calc(var(--consent-h,0px) + 10px)}
+html.bp-m.cta-on:not(.cta-inframe) .snd{bottom:calc(7px + var(--sab));right:calc(6px + env(safe-area-inset-right,0px));min-height:44px;padding:0 10px;border-color:transparent;background:none;box-shadow:none}
+html.bp-m .snd::before{content:'';position:absolute;inset:-5px -6px}
+html.reduced .snd{transition:none}
 @media (prefers-reduced-motion:reduce){.snd i{animation:none!important}}
 `;
 
@@ -175,8 +179,10 @@ export function mountSoundToggle(slot: HTMLElement, host: SoundHostLite) {
   }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 
   /* Desktop: the toggle shares the logotype's row, left of the logotype. Mobile: the bottom
-     right corner, in the band of the «לתאם ערב» bar (on the bar once it is shown, in charcoal ink):
-     the top row stays the logotype's alone and scene text keeps clear of the bar's band anyway
+     right corner, in the band of the «לתאם ערב» bar (on the bar once it is shown, in charcoal ink);
+     before the bar (and while a scene's own call sends it away) an opaque paper chip like the skip
+     link at the other corner, in the same row, above the consent banner / strip while it waits:
+     the top row stays the logotype's alone and scene text keeps clear of that band anyway
      (scenes/m-safe.ts). */
   /* step aside while another piece of chrome (the logotype in flight, the CTAs) overlaps */
   let raf = 0;

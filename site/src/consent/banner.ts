@@ -6,6 +6,12 @@
  * While the banner is shown: html.consent-open, and --consent-h on <html> = the distance from the bottom of the
  * viewport to the banner's top edge (the film's skip link and hint sit above it). The banner carries
  * data-nav-ignore: touch gestures that start on it never move the film (engine/step-nav.ts).
+ *
+ * On the film, once the visitor has gone past the opening without choosing (html.film-past-open, set by main.ts),
+ * the banner folds into a strip: one short line and the same three equal buttons, still waiting for a choice
+ * (html.consent-compact). The strip's height is published as --consent-strip on <html> and announced with a
+ * `consent:layout` event on window, so the film lifts its bottom text above it (scenes/m-safe.ts); it goes back
+ * to 0 (and the event fires again) once the visitor has chosen.
  */
 import './consent.css';
 import { consent, registerOpener, type Category } from './consent';
@@ -19,6 +25,7 @@ let returnTo: HTMLElement | null = null;
 let ro: ResizeObserver | null = null;
 let mo: MutationObserver | null = null;
 let syncAll = () => {};
+let strip = 0;
 
 const h = (html: string) => {
   const t = document.createElement('template');
@@ -33,6 +40,25 @@ function measure() {
   const r = banner.getBoundingClientRect();
   const vh = root.clientHeight || innerHeight;
   root.style.setProperty('--consent-h', `${Math.max(0, Math.round(vh - r.top))}px`);
+  setStrip(banner.classList.contains('consent--compact') ? Math.round(r.height) : 0);
+}
+
+/** The strip's height (0: no strip) on <html>, and a `consent:layout` event when it changes. */
+function setStrip(px: number) {
+  if (px === strip) return;
+  strip = px;
+  if (px) root.style.setProperty('--consent-strip', `${px}px`);
+  else root.style.removeProperty('--consent-strip');
+  window.dispatchEvent(new CustomEvent('consent:layout', { detail: { strip: px } }));
+}
+
+/** Past the film's opening (main.ts: html.film-past-open), the banner is the strip. */
+function syncCompact() {
+  if (!banner) return;
+  const on = root.classList.contains('film-past-open');
+  if (on === banner.classList.contains('consent--compact')) return;
+  banner.classList.toggle('consent--compact', on);
+  root.classList.toggle('consent-compact', on);
 }
 let raf = 0;
 const schedule = () => {
@@ -55,6 +81,7 @@ export function showBanner() {
     <section class="consent" id="consent" aria-labelledby="consent-t" data-nav-ignore>
       <div class="consent__inner">
         <h2 class="vh" id="consent-t">עוגיות ואחסון בדפדפן</h2>
+        <p class="consent__label" aria-hidden="true">עוגיות:</p>
         <p class="consent__text">האתר שומר בדפדפן רק את הנחוץ לו. באישורך הוא יזכור גם את בחירת הסאונד. אין כרגע כלי מדידה או פרסום. <a href="${PRIVACY}">מדיניות הפרטיות</a></p>
         <div class="consent__actions">
           <button class="btn btn--secondary consent__btn" type="button" data-act="all">אישור הכול</button>
@@ -81,8 +108,13 @@ export function showBanner() {
   addEventListener('resize', schedule);
   visualViewport?.addEventListener('resize', schedule);
   // the film raises the banner above its mobile «לתאם ערב» bar (classes on <html>): measure again
-  mo = new MutationObserver(schedule);
+  // and folds into the strip once the visitor has gone past the opening
+  mo = new MutationObserver(() => {
+    syncCompact();
+    schedule();
+  });
   mo.observe(root, { attributes: true, attributeFilter: ['class'] });
+  syncCompact();
   setOpen(true);
 }
 
@@ -102,7 +134,9 @@ function removeBanner() {
   visualViewport?.removeEventListener('resize', schedule);
   banner.remove();
   banner = null;
+  root.classList.remove('consent-compact');
   setOpen(false);
+  setStrip(0);
   if (hadFocus) focusAfterBanner(keyboard);
 }
 

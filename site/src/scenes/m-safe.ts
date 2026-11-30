@@ -6,6 +6,10 @@
  *           bar's band (right end) and, until scene 11, the skip link just above the bar's
  *           left end (44px tall, 8px above the bar)
  *
+ * While the consent strip waits for a choice (src/consent/banner.ts: --consent-strip on <html>), it stands at the
+ * foot of the screen (above the bar once the bar is shown) and the skip link and the sound toggle stand above it:
+ * the whole bottom band is the strip's height higher, and so is every bottom limit here (consentLift).
+ *
  * Values are CSS px from the top of the stage. Scene modules place their mobile text with these
  * instead of viewport fractions, so a short Safari viewport (≈390×660) keeps the same gaps.
  */
@@ -26,6 +30,13 @@ export function safeInsets(): { top: number; bottom: number } {
   return { top: parseFloat(cs.paddingTop) || 0, bottom: parseFloat(cs.paddingBottom) || 0 };
 }
 
+/** Phones: the height of the consent strip while it waits for a choice (0 otherwise, and on desktop). */
+export function consentLift(): number {
+  const root = document.documentElement;
+  if (!root.classList.contains('bp-m')) return 0;
+  return parseFloat(root.style.getPropertyValue('--consent-strip')) || 0;
+}
+
 /** Top of a scene text block under the logotype row (line box; the glyphs start lower). */
 export const mTop = () => safeInsets().top + 60;
 
@@ -36,7 +47,7 @@ export const mTop = () => safeInsets().top + 60;
  *  - 'nobar'  before the bar is shown (scenes 00–03): clear of the skip link / sound toggle row
  */
 export function mBottom(vh: number, kind: 'full' | 'right' | 'nobar' = 'full'): number {
-  const sab = safeInsets().bottom;
+  const sab = safeInsets().bottom + consentLift();
   if (kind === 'nobar') return vh - sab - 72;
   if (kind === 'right') return vh - sab - 58 - 18;
   return vh - sab - 58 - 8 - 44 - 22;

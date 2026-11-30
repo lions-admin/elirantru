@@ -82,6 +82,38 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--s-2);
 }
+.consent__label {
+  display: none;
+  margin: 0;
+  font-weight: var(--fw-strong);
+  white-space: nowrap;
+}
+
+/* The strip (html.consent-compact: the visitor went past the film's opening without choosing). One row: «עוגיות:»
+   and the same three equal buttons, still a choice to make; the full sentence and the privacy link are in the
+   settings («התאמה»). The film lifts its bottom text above it (--consent-strip, scenes/m-safe.ts). */
+.consent--compact {
+  padding-block: 6px calc(6px + var(--consent-sab));
+  animation: none;
+}
+.consent--compact .consent__inner {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--s-2);
+}
+.consent--compact .consent__label {
+  display: block;
+}
+.consent--compact .consent__text {
+  display: none;
+}
+.consent--compact .consent__actions {
+  gap: 6px;
+}
+.consent--compact .consent__btn {
+  padding-inline: 4px;
+}
+
 /* three equal buttons: the same size, weight and outline; none is the filled one */
 .consent__btn,
 .consent-dialog__save {
@@ -107,6 +139,18 @@ html.bp-m.cta-on:not(.cta-inframe):not(.film-out) .consent {
   bottom: calc(58px + var(--consent-sab));
   padding-block-end: var(--s-3);
   border-block-end: var(--hair) solid var(--line);
+}
+html.bp-m.cta-on:not(.cta-inframe):not(.film-out) .consent--compact {
+  padding-block-end: 6px;
+}
+/* the narrowest phones: the label and the three buttons in one row */
+@media (max-width: 22.5rem) {
+  .consent--compact {
+    padding-inline: max(var(--s-3), env(safe-area-inset-right, 0px)) max(var(--s-3), env(safe-area-inset-left, 0px));
+  }
+  .consent--compact .consent__btn {
+    font-size: var(--fs-micro);
+  }
 }
 
 /* Tablets and up: a card at the inline-start corner, clear of the film's centre and its hint */

@@ -10,7 +10,8 @@ import type { StepNav } from '../engine/step-nav';
  *  - Then it comes back whenever the visitor rests on a film shot for REST_MS without moving, and leaves on the
  *    next scroll, swipe, tap, key or wheel.
  *  - Never during a cut or a move (the self-playing montage and the lens groups are moves of the step navigation),
- *    while the chat or the consent banner is open, or once the paper page is reached (html.film-out).
+ *    while the chat or the full consent banner is open (its strip, past the opening, is an obstacle like the
+ *    chrome), or once the paper page is reached (html.film-out).
  *  - Desktop, the first time only: one line under it says the arrow keys and the space bar work too.
  *  - Placement: the bottom of the screen, clear of the chrome (skip chip, bar, sound toggle, progress line) and of
  *    the shot's own text: the first of a few spots that touches neither, else the one that overlaps the least.
@@ -57,7 +58,7 @@ export function mountHint(o: { director: Director; nav: StepNav; hint: HTMLEleme
     !opened ||
     root.classList.contains('film-out') ||
     root.classList.contains('ec-open') ||
-    root.classList.contains('consent-open') ||
+    (root.classList.contains('consent-open') && !root.classList.contains('consent-compact')) ||
     nav.busy() ||
     d.cutting ||
     d.p >= o.lastShotStart;
@@ -70,7 +71,7 @@ export function mountHint(o: { director: Director; nav: StepNav; hint: HTMLEleme
       if (r && el.closest<HTMLElement>('.tx')?.style.visibility !== 'hidden') text.push(inflate(r, 6));
     }
     const chrome: R[] = [];
-    for (const sel of ['#skip', '.snd', '#progress', '.film-logo.is-corner .film-logo__corner']) {
+    for (const sel of ['#skip', '.snd', '#progress', '.film-logo.is-corner .film-logo__corner', '.consent:not([hidden])']) {
       const r = rectOf(document.querySelector(sel));
       if (r) chrome.push(inflate(r, 8));
     }

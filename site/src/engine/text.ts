@@ -2,6 +2,7 @@ import { gsap } from 'gsap';
 import { overlapArea } from './geom';
 import { lumaCells, lumaStats, solidAlphaAt } from './luma';
 import type { Anchor, Rect, ShotOut, TextDef } from './types';
+import { consentLift } from '../scenes/m-safe';
 
 /**
  * Kinetic type. Words are split by spaces only (punctuation stays inside its word's
@@ -160,7 +161,8 @@ export function placeText(b: TextBlock, outs: ShotOut[], vw: number, vh: number)
   const mx = portrait ? vw * 0.06 : Math.max(vw * 0.05, 28);
   // desktop: below the chrome's top row (logotype, sound, «לתאם ערב»: 16–60px) wherever the area starts at the top
   const myT = portrait ? vh * 0.08 : Math.max(area.h * 0.06, 20, 76 - area.y);
-  const myB = portrait ? Math.max(vh * 0.1, 84) : Math.max(area.h * 0.06, 20);
+  // phones: the consent strip, while it waits, raises the bottom band by its height (scenes/m-safe.ts)
+  const myB = portrait ? Math.max(vh * 0.1, 84) + consentLift() : Math.max(area.h * 0.06, 20);
   const maxW = area.w - 2 * mx;
   // fit the base size to one line
   let fs0 = baseSize(def, area, vw, vh);

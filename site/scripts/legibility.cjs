@@ -22,6 +22,10 @@
 //     (bands, captions, buttons, header, colophon) screen by screen, against what is under it (grounds, mottle,
 //     grain, prints), by the same method (B: the text's colour made transparent; K: the text alone, white on black)
 //
+// The visitor has answered the consent banner (a record is stored before the page loads), so the film is laid out
+// as it is after the choice. LG_FRESH=1: a first visit instead, the banner (past the opening, the strip) left
+// waiting: the film's bottom text then stands above it, and a line under it is flagged «over consent».
+//
 // Writes <outdir>/legibility.json, <outdir>/legibility.md (the table) and <outdir>/fail-*.png (an annotated
 // crop per failing line: as rendered on top; under it the same crop with the pixels below the threshold in red).
 const { chromium } = require('playwright');
@@ -245,6 +249,12 @@ function collect() {
   if (!h.classList.contains('film-out')) add('skip', document.getElementById('skip'));
   if (h.classList.contains('hint-on')) add('hint', document.querySelector('#hint .hint-plate') || document.getElementById('hint'));
   add('progress', document.getElementById('progress'));
+  // the consent banner / strip while it waits (hidden for the captures, lg-freeze: its box still counts)
+  const ban = document.querySelector('.consent');
+  if (ban && !ban.hidden && h.classList.contains('consent-open')) {
+    const r = R(ban.getBoundingClientRect());
+    if (r.w > 0 && r.h > 0) chrome.push({ key: 'consent', rect: r });
+  }
   // face boxes of the current shot (art data, as composed by the engine)
   const d = window.eliran.director;
   const st = d.state();
@@ -487,6 +497,11 @@ const overlap = (a, b) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(
       viewport: { width: vp.width, height: vp.height }, deviceScaleFactor: DSF,
       isMobile: vp.mobile, hasTouch: vp.mobile,
     });
+    if (!process.env.LG_FRESH)
+      await ctx.addInitScript(() => {
+        if (!localStorage.getItem('eliran.consent'))
+          localStorage.setItem('eliran.consent', JSON.stringify({ v: 1, date: new Date().toISOString(), choices: { necessary: true, preferences: false, analytics: false, marketing: false } }));
+      });
     const page = await ctx.newPage();
     const errs = [];
     page.on('pageerror', (e) => errs.push(e.message));
