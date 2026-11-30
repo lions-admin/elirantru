@@ -102,7 +102,8 @@ const scene02: SceneDef = {
     // the peak: radial zoom + the site's single pomegranate flash
     // mobile: the spoon, the pomegranate stream and the plates, face out of frame
     mont(5, 14, 'לזלף.', { img: '528047' }, { img: '528042', focal: [0.55, 0.76], zoom: 1.7, subject: [0.36, 0.62, 0.74, 0.96] }, { cut: 'radial', cutMs: 340, flash: POM, cue: { accent: 'peak' } }),
-    mont(6, 14, 'להגיש.', { img: '527999' }, { img: '528002' }),
+    // mobile: white plates under the word; difference blend washes out, so dark ink
+    mont(6, 14, 'להגיש.', { img: '527999' }, { img: '528002', text: { ...word('להגיש.', M_AT), blend: false, ink: 'char' } }),
     mont(7, 13, 'לטעום.', { img: '528327' }, { img: '528257' }),
     mont(8, 13, 'להרים כוס.', { img: '528023' }, { img: '0660' }),
     // mobile: 528572 cropped to 9:16 around the dancing chef
