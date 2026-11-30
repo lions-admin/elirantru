@@ -18,7 +18,6 @@ const ICON = {
   // RTL: "send" points left.
   send: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H6m5-6l-6 6 6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>',
   stop: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1.5" fill="currentColor"/></svg>',
-  check: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>',
   wa: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.4-.2z"/></svg>',
 };
 
@@ -80,7 +79,7 @@ class ChatUI {
     const closeBtn = h('button', { type: 'button', class: 'ec-close', 'aria-label': T.close });
     closeBtn.innerHTML = ICON.close;
     closeBtn.addEventListener('click', () => this.close());
-    head.append(h('i', { class: 'ec-emblem', 'aria-hidden': 'true' }), titles, closeBtn);
+    head.append(titles, closeBtn);
 
     const note = h('p', { class: 'ec-note', id: 'ec-note' }, T.note + ' ');
     note.append(h('a', { href: WA, target: '_blank', rel: 'noopener' }, T.noteLink));
@@ -243,13 +242,27 @@ class ChatUI {
       // dd inherits RTL (aligned with its label); the value is its own bidi isolate (a phone number stays LTR).
       const dd = h('dd');
       dd.append(h('bdi', {}, f.value));
-      dl.append(h('dt', {}, f.label), dd);
+      const row = h('div', { class: 'ec-row' });
+      row.append(h('dt', {}, f.label), dd);
+      dl.append(row);
     }
     card.append(dl);
     if (c.summary) card.append(h('p', { class: 'ec-card-sum', dir: 'auto' }, c.summary));
-    const st = h('p', { class: 'ec-card-status' });
-    if (c.emailed) st.innerHTML = ICON.check;
-    st.append(h('span', {}, c.emailed ? T.cardEmailed : T.cardWaOnly));
+    // Independent facts on their own rows; each status has a shape as well as a colour.
+    const st = h('ul', { class: 'ec-status' });
+    const fact = (title: string, pill: string, tone: string, detail?: string) => {
+      const li = h('li');
+      const head = h('div', { class: 'ec-status-head' });
+      head.append(h('span', {}, title), h('span', { class: `ec-pill ${tone}` }, pill));
+      li.append(head);
+      if (detail) li.append(h('p', {}, detail));
+      st.append(li);
+    };
+    if (c.emailed) fact(T.statusMail, T.statusSent, 'ec-pill--ok', T.cardEmailed);
+    else {
+      fact(T.statusMail, T.statusNotSent, '');
+      fact(T.statusWa, T.statusWaiting, 'ec-pill--pending', T.cardWaOnly);
+    }
     card.append(st);
     const wa = h('a', { class: 'ec-wa', href: c.whatsapp, target: '_blank', rel: 'noopener' });
     wa.innerHTML = ICON.wa;

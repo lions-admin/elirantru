@@ -1,5 +1,5 @@
 """Grain, mottle and band-edge strips. Fixed seeds: identical output on rebuild.
-Run: python3 site/scripts/print/textures.py"""
+Run: python3 site/scripts/print/textures.py [grain|mottle|edges]"""
 import os, math
 import numpy as np
 from PIL import Image, ImageDraw
@@ -11,33 +11,36 @@ PAPER = (0xEE, 0xE8, 0xDC)
 
 
 def grain():
-    N = 256
+    """Paper grain. A 512px tile of fine, short fibres and a soft speckle, kept low in contrast so the tile
+    never reads as a repeating pattern on large empty areas (the first version, 256px with fibres up to 34px,
+    read as a "twig" wallpaper). Seamless: fibres are drawn wrapped and the noise is filtered with wrap."""
+    N = 512
     rng = np.random.default_rng(11)
     im = Image.new('RGBA', (N, N), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
-    for _ in range(170):  # short fibres, drawn wrapped so the tile is seamless
+    for _ in range(900):  # short fibres, drawn wrapped so the tile is seamless
         x, y = rng.uniform(0, N, 2)
         ang = rng.uniform(0, math.pi)
-        ln = rng.uniform(8, 34)
-        bend = rng.uniform(-0.5, 0.5)
+        ln = rng.uniform(3, 11)
+        bend = rng.uniform(-0.6, 0.6)
         pts = []
-        for t in np.linspace(0, 1, 7):
+        for t in np.linspace(0, 1, 5):
             a = ang + bend * t
             pts.append((x + math.cos(a) * ln * t, y + math.sin(a) * ln * t))
-        col = (int(rng.integers(95, 140)), int(rng.integers(70, 100)), int(rng.integers(45, 70)), int(rng.integers(40, 110)))
+        col = (int(rng.integers(95, 140)), int(rng.integers(70, 100)), int(rng.integers(45, 70)), int(rng.integers(25, 75)))
         for ox in (-N, 0, N):
             for oy in (-N, 0, N):
                 d.line([(px + ox, py + oy) for px, py in pts], fill=col, width=1)
     a = np.array(im).astype(np.float32)
-    # specks
-    for _ in range(260):
-        x, y = rng.integers(0, N, 2)
-        col = (110, 82, 55, int(rng.integers(50, 150)))
-        a[y, x] = np.maximum(a[y, x], col) if a[y, x, 3] else col
-    # faint wrapped blur on alpha for softness
-    a[..., 3] = gaussian_filter(a[..., 3], 0.5, mode='wrap')
+    # a soft, even speckle (pulp) under the fibres: fine noise, no large shapes
+    n = gaussian_filter(rng.standard_normal((N, N)), 0.7, mode='wrap')
+    n = (n - n.mean()) / n.std()
+    pulp = np.clip((n - 0.6) / 2.2, 0, 1) * 70
+    a[..., 3] = np.maximum(a[..., 3], pulp)
+    a[..., 3] = gaussian_filter(a[..., 3], 0.45, mode='wrap')
     a[..., :3] = np.where(a[..., 3:4] > 0, a[..., :3], (110, 82, 55))
-    Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), 'RGBA').save(os.path.join(OUT, 'grain.webp'), quality=80, method=6, alpha_quality=85)
+    a[..., :3] = np.where((a[..., 3:4] > 0) & (np.array(im)[..., 3:4] == 0), (110, 82, 55), a[..., :3])
+    Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), 'RGBA').save(os.path.join(OUT, 'grain.webp'), quality=50, method=6, alpha_quality=12)
 
 
 def mottle():
@@ -83,4 +86,12 @@ def edge(name, top):
 
 
 if __name__ == '__main__':
-    grain(); mottle(); edge('edge-top.svg', True); edge('edge-bottom.svg', False)
+    import sys
+    # `textures.py grain` regenerates only the grain tile; no argument regenerates everything
+    only = set(sys.argv[1:])
+    if not only or 'grain' in only:
+        grain()
+    if not only or 'mottle' in only:
+        mottle()
+    if not only or 'edges' in only:
+        edge('edge-top.svg', True); edge('edge-bottom.svg', False)
