@@ -39,7 +39,7 @@ export default (): SceneModule & { assets: (bp: Bp) => string[] } => {
     1: {
       // dark ink on the white rim of the middle plate, above the food: the plate is the page
       d: { x: 0.528, y: 0.125, align: 'c', fs: (vw, vh) => Math.min(vw * 0.068, vh * 0.115), ink: 'char' },
-      m: { x: 0.94, y: 0, yPx: () => mTop(), fs: (vw) => vw * 0.17, maxW: 0.88, scrim: { side: 't', extent: 0.42, op: 0.62 } },
+      m: { x: 0.94, y: 0, yPx: () => mTop(), fs: (vw) => vw * 0.17, maxW: 0.88, scrim: { side: 't', extent: 0.5, op: 0.78 } },
     },
     2: {
       // over the dark apron at the top

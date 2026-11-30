@@ -124,7 +124,7 @@ export function placeText(b: TextBlock, outs: ShotOut[], vw: number, vh: number)
   const cands: Anchor[] = def.at?.length ? def.at : portrait ? ['b', 't', 'c'] : ['r', 'l', 'b', 'c'];
   const mx = portrait ? vw * 0.06 : Math.max(vw * 0.05, 28);
   const myT = portrait ? vh * 0.08 : Math.max(area.h * 0.06, 20);
-  const myB = portrait ? vh * 0.1 : Math.max(area.h * 0.06, 20);
+  const myB = portrait ? Math.max(vh * 0.1, 84) : Math.max(area.h * 0.06, 20);
   const maxW = area.w - 2 * mx;
   // fit the base size to one line
   let fs0 = baseSize(def, area, vw, vh);

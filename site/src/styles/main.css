@@ -507,7 +507,7 @@ html.touch .hint-mark i {
 /* How far into the film: a thin line at the left edge (the start side, RTL, holds the text). */
 .progress {
   position: fixed;
-  left: 9px;
+  left: calc(3px + env(safe-area-inset-left, 0px));
   top: 50%;
   z-index: 19;
   width: 2px;
