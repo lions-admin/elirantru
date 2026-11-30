@@ -44,17 +44,18 @@ def grain():
 
 
 def mottle():
-    N = 384
+    N = 512
     rng = np.random.default_rng(23)
     def noise(s):
         n = gaussian_filter(rng.standard_normal((N, N)), s, mode='wrap')
         return (n - n.mean()) / n.std()
-    patches = noise(7) + 0.6 * noise(2.5)
-    p = np.clip((patches - 1.35) / 0.8, 0, 1)
+    # small flecks where the ink did not take (large patches read as camouflage on a band)
+    patches = noise(2.2) + 0.5 * noise(1.0)
+    p = np.clip((patches - 2.0) / 0.5, 0, 1)
     # thin streak patches: anisotropic noise
-    st = gaussian_filter(rng.standard_normal((N, N)), (1.2, 14), mode='wrap')
+    st = gaussian_filter(rng.standard_normal((N, N)), (0.8, 7), mode='wrap')
     st = (st - st.mean()) / st.std()
-    s = np.clip((st - 2.0) / 0.6, 0, 1) * 0.7
+    s = np.clip((st - 2.3) / 0.5, 0, 1) * 0.7
     sp = noise(0.9)
     specks = np.clip((sp - 1.9) / 0.5, 0, 1)
     alpha = np.clip(np.maximum.reduce([p * 0.9, s, specks]), 0, 1)

@@ -95,12 +95,12 @@
   --edge-top-img: url('/print/edge-top.svg');
   --edge-bottom-img: url('/print/edge-bottom.svg');
   --grain-size: 512px;
-  --mottle-size: 384px;
+  --mottle-size: 512px;
   /* texture strengths, tuned by eye against G2's tiles (template: .2 / .24 / .5; ours are lower because
      G2's mottle has large patches, which read as camouflage at template strength) */
-  --mottle-charcoal: 0.1;
-  --mottle-oak: 0.12;
-  --mottle-ember: 0.3;
+  --mottle-charcoal: 0.2;
+  --mottle-oak: 0.22;
+  --mottle-ember: 0.4;
   --edge-h: 16px; /* strip height; the ragged line wanders about the middle */
 
   /* type · families */
