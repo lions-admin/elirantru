@@ -9,6 +9,7 @@ import './styles/index.css';
 import './styles/page.css';
 import { initHeader } from './ui/header';
 import { initPrints } from './ui/print';
+import { initNumerals } from './ui/numerals';
 import { initChatLauncher } from '../chat/launcher';
 
 // The chat calls window.eliran.scroll.pause()/resume() around its dialog (the film paused its smooth
@@ -18,4 +19,5 @@ window.eliran = { scroll: { pause: noop, resume: noop } } as unknown as Window['
 
 initHeader();
 initPrints();
+initNumerals();
 initChatLauncher();

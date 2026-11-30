@@ -1,4 +1,5 @@
-"""Nine sequence plates, all 2:3. Crop windows (x0,y0,f) = left/top as fractions of the source, f = crop height fraction.
+"""Nine sequence plates, all 2:3, at 320, 480, 640 and 1280 wide (320 and 480 for phones, where a plate is
+about 36vw: 1x and 3x screens). Crop windows (x0,y0,f) = left/top as fractions of the source, f = crop height fraction.
 Run: python3 site/scripts/print/plates.py"""
 import os, json
 from PIL import Image
@@ -34,7 +35,7 @@ def main():
     for n, (i, verb, c) in enumerate(SEQ, 1):
         im = crop(i, c)
         files = {}
-        for w, h in ((640, 960), (1280, 1920)):
+        for w, h in ((320, 480), (480, 720), (640, 960), (1280, 1920)):
             fn = f'{n:02d}-{i}-{w}.webp'
             im.resize((w, h), Image.LANCZOS).save(os.path.join(OUT, fn), quality=(68 if i == '0660' else 80), method=6)
             files[str(w)] = fn

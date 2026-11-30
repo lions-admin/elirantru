@@ -1,6 +1,6 @@
 /*
  * Print · the same subject as an ink woodcut, up to three single-colour layers (template 6.4)
- *   <div class="print" role="img" aria-label="הדפס של התצלום: …" style="--print-ratio: 2 / 3">
+ *   <div class="print" role="img" aria-label="איור: חיתוך עץ שנעשה מהתצלום של …" style="--print-ratio: 2 / 3">
  *     <img class="print__layer print__layer--tone" src="…-tone-320.webp" alt="" width="320" height="480">
  *     <img class="print__layer print__layer--colour" src="…-colour-320.webp" alt="" width="320" height="480">
  *     <img class="print__layer print__layer--key" src="…-key-320.webp" alt="" width="320" height="480">

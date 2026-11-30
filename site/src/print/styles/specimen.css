@@ -39,7 +39,6 @@
   align-items: flex-end;
 }
 .spec__orns .orn--tripod,
-.spec__orns .orn--chain,
 .spec__orns .orn--fish {
   --orn-w: 4rem;
 }

@@ -1,7 +1,6 @@
 /*
  * Ornaments · single-colour SVG masks filled with currentColor, hidden from assistive technology
- * (template 6.11). Files: site/public/print/orn/ (placeholders now; hand-cut files will replace them
- * under the same names): tripod.svg, chain-link.svg, fish.svg, oak-leaf.svg, acorn.svg, seal.svg,
+ * (template 6.11). Files: site/public/print/orn/ (hand-cut, traced from printed sheets): tripod.svg, chain-link.svg, fish.svg, oak-leaf.svg, acorn.svg, seal.svg,
  * strip-chain.svg. AT MOST ONE ornament and ONE seal visible per screen.
  *
  *   <span class="orn orn--fish" aria-hidden="true"></span>             any motif, sized by --orn-w / --orn-ratio
@@ -28,7 +27,8 @@
 }
 .orn--chain {
   --orn: url('/print/orn/chain-link.svg');
-  --orn-ratio: 2 / 1;
+  --orn-ratio: 14.9 / 47.9; /* the hand-cut chain hangs: three links, upright */
+  --orn-w: 1.4rem;
 }
 .orn--fish {
   --orn: url('/print/orn/fish.svg');
@@ -120,4 +120,44 @@
     var(--acorn) 0 100% / 1.8rem 2.4rem no-repeat,
     var(--acorn) 100% 100% / 1.8rem 2.4rem no-repeat;
   pointer-events: none;
+}
+
+/* pencil line: ONE hand-drawn line under ONE statement (template 7). It draws itself (dash offset 1 -> 0)
+   between entry 40% and cover 45% of its own view timeline, only with motion allowed and support; the drawn
+   line is the default. Drawn from the reading start (the right in RTL: the path runs right to left).
+   <svg class="pencil" viewBox="0 0 400 20" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="…"/></svg> */
+.pencil {
+  display: block;
+  inline-size: 100%;
+  block-size: 0.9rem;
+  overflow: visible;
+}
+/* the line is nearly horizontal, so its drawn weight follows the vertical scale (viewBox 20 units in 0.9rem):
+   3 units = about 2.2px. No non-scaling-stroke: it would make the dash pattern ignore pathLength. */
+.pencil path {
+  fill: none;
+  stroke: var(--key);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .pencil {
+      view-timeline-name: --pencil;
+      view-timeline-axis: block;
+    }
+    .pencil path {
+      stroke-dasharray: 1 1;
+      stroke-dashoffset: 1;
+      animation: pencil-draw linear both;
+      animation-timeline: --pencil;
+      animation-range: entry 40% cover 45%;
+    }
+  }
+}
+@keyframes pencil-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
 }

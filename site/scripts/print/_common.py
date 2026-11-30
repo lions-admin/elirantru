@@ -18,7 +18,7 @@ PUBLIC_PRINT = os.path.join(ROOT, 'site', 'public', 'print')
 
 # the palette (src/print/styles/tokens.css)
 PAPER = (0xEE, 0xE8, 0xDC)
-INKS = {  # name -> nominal hex; the generated files are clustered against these, then snapped back to them
+INKS = {  # name -> palette hex; the separated layers are written in these colours
     'dark': (0x1B, 0x18, 0x15),
     'ember': (0xCC, 0x6A, 0x2E),
     'oak': (0x18, 0x32, 0x22),
@@ -89,49 +89,6 @@ def estimate_sheet(rgb, work=640, sigma_frac=0.045, thr=16.0):
     sheet = cv2.resize(est.astype(np.float32), (w, h), interpolation=cv2.INTER_CUBIC)
     mask_full = cv2.resize(mask.astype(np.uint8), (w, h), interpolation=cv2.INTER_NEAREST).astype(bool)
     return sheet, gpaper, mask_full
-
-
-def cluster_inks(rgb, sheet, names=('dark', 'ember', 'oak'), min_frac=0.003, de_min=22.0, max_drift=16.0, iters=12):
-    """Find the colours of the inks as actually printed: Lloyd iterations in Lab seeded with the nominal
-    hexes, on the pixels that are clearly ink (far from the sheet) and not edge blends. A cluster that
-    drifts further than `max_drift` from its nominal, or has under `min_frac` of the ink pixels, keeps the
-    nominal value (and is reported absent). Returns {name: (rgb, found)}."""
-    lab = to_lab(rgb)
-    slab = to_lab(sheet)
-    dist = de(lab, slab)
-    far = dist > de_min
-    idx = np.nonzero(far.reshape(-1))[0]
-    if len(idx) > 400_000:
-        idx = np.random.default_rng(1).choice(idx, 400_000, replace=False)
-    pts = lab.reshape(-1, 3)[idx]
-    pd = dist.reshape(-1)[idx]
-    nominal = np.array([INKS[n] for n in names], np.float32)
-    nlab = to_lab(nominal)
-    cen = nlab.copy()
-    if len(pts) < 50:
-        return {n: (tuple(INKS[n]), False) for n in names}
-    for _ in range(iters):
-        d = ((pts[:, None, :] - cen[None]) ** 2).sum(-1)
-        lab_id = d.argmin(1)
-        for k in range(len(names)):
-            sel = lab_id == k
-            if sel.sum() >= 30:
-                # the pure ink is the most distant from the sheet; edge blends pull a plain median toward paper
-                p = pts[sel]
-                cut = np.percentile(pd[sel], 60)
-                cen[k] = np.median(p[pd[sel] >= cut], 0)
-    d = ((pts[:, None, :] - cen[None]) ** 2).sum(-1)
-    lab_id = d.argmin(1)
-    out = {}
-    for k, n in enumerate(names):
-        share = (lab_id == k).mean()
-        drift = float(np.sqrt(((cen[k] - nlab[k]) ** 2).sum()))
-        found = share >= min_frac and drift <= max_drift
-        if n == 'oak' and cen[k][1] > -3:  # oak is a green ink: a brownish cluster is only dark/ember blends
-            found = False
-        rgbc = cv2.cvtColor(cen[k].reshape(1, 1, 3).astype(np.float32), cv2.COLOR_Lab2RGB).reshape(3) * 255.0
-        out[n] = (tuple(float(v) for v in (rgbc if found else nominal[k])), bool(found))
-    return out
 
 
 def unmix(rgb, sheet, ink_rgbs):
@@ -253,12 +210,25 @@ def separate_inks(rgb, green_gap=7.0, green_min=0.004, label_sigma=None, green_s
         gap = max(dark_a - float(green_lab[1]), green_gap)
         g = np.clip((dark_a - A) / gap, -0.5, 1.5)  # 0 = dark ink, 1 = green ink
         gs, den = _norm_blur(g, np.clip(D, 0, 1) ** 2, label_sigma)
-        G = (gs > 0.5) & (D > 0.02)
+        # hysteresis: clearly green seeds grow through connected ink that is at least somewhat green (a green
+        # printed heavier, e.g. a branch, sits between the two inks; it must not split into patches)
+        seeds = (gs > 0.55) & (D > 0.02)
+        cand = (gs > 0.22) & (D > 0.02)
+        lab_c, nc = ndi.label(cand, structure=np.ones((3, 3)))
+        keep = np.unique(lab_c[seeds])
+        G = np.isin(lab_c, keep[keep > 0])
         G = _drop_small(G, green_speck)  # specks of "green" in a dark field are dark
         # pinholes of "dark" inside a green field are green, unless they are real dark cuts (large enough)
-        notg = ~G & (D > 0.3)
-        small_dark = notg & ~_drop_small(notg, max(4, green_speck // 3))
-        G = G | (small_dark & ndi.binary_dilation(G, iterations=2))
+        notg = ~G & (D > 0.15)
+        small_dark = notg & ~_drop_small(notg, max(4, green_speck))
+        # a small dark island counts as a pinhole only when green surrounds most of it
+        lab_s, ns = ndi.label(small_dark, structure=np.ones((3, 3)))
+        if ns:
+            ring = ndi.binary_dilation(small_dark, iterations=2) & ~small_dark
+            g_ring = ndi.sum(G & ring, lab_s_ring := ndi.grey_dilation(lab_s, size=5) * ring, index=np.arange(1, ns + 1))
+            n_ring = ndi.sum(ring, lab_s_ring, index=np.arange(1, ns + 1))
+            fill = np.nonzero(g_ring >= 0.6 * np.maximum(n_ring, 1))[0] + 1
+            G = G | np.isin(lab_s, fill)
         Gs = cv2.GaussianBlur(G.astype(np.float32), (0, 0), 0.6 * max(scale, 0.5))
     else:
         Gs = np.zeros_like(D)
@@ -321,7 +291,7 @@ def resize_area(a, w, h):
     return cv2.resize(a, (w, h), interpolation=cv2.INTER_AREA if a.shape[1] > w else cv2.INTER_CUBIC)
 
 
-LAYER_ENCODING = dict(levels=24, lossless=True)
+LAYER_ENCODING = dict(levels=10, lossless=True)
 
 
 def save_layer(path, ink_rgb, alpha_f, levels=None, lossless=None):
@@ -342,14 +312,6 @@ def save_layer(path, ink_rgb, alpha_f, levels=None, lossless=None):
         im.save(path, lossless=True, quality=100, method=6, exact=False)
     else:
         im.save(path, quality=60, method=6, alpha_quality=100)
-    return os.path.getsize(path)
-
-
-def save_webp_rgba(path, rgb_u8, alpha_f, quality):
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    a = np.clip(alpha_f * 255 + 0.5, 0, 255).astype(np.uint8)
-    rgba = np.dstack([rgb_u8, a])
-    Image.fromarray(rgba, 'RGBA').save(path, quality=quality, method=6, alpha_quality=80)
     return os.path.getsize(path)
 
 

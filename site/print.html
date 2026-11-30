@@ -59,38 +59,30 @@
               <a class="btn btn--secondary" href="#sequence">לרצף הערב</a>
             </div>
           </div>
-          <div class="hero__pic">
-            <!-- STAND-IN until the editorial print E1 arrives: a real photograph as a plate. -->
-            <figure class="plate plate--alt hero__plate">
-              <div class="plate__frame"><picture>
-                <source type="image/avif" sizes="(min-width: 60rem) 25rem, (min-width: 40rem) 22rem, 68vw" srcset="/img/527817-720.avif 720w, /img/527817-1200.avif 1200w">
-                <source type="image/webp" sizes="(min-width: 60rem) 25rem, (min-width: 40rem) 22rem, 68vw" srcset="/img/527817-720.webp 720w, /img/527817-1200.webp 1200w">
-                <img src="/img/527817-720.webp" width="2136" height="3203" alt="אלירן עומד מאחורי חצובת ברזל עמוסה, מחייך אל המצלמה; תירס, גזר, בצלים ודג ברשת תלויים על שרשראות מעל להבות" loading="eager" fetchpriority="high" decoding="async">
-              </picture></div>
-              <figcaption class="plate__caption">אלירן מאחורי החצובה. על השרשראות: תירס, גזר ובצלים, מעל האש.</figcaption>
-            </figure>
-            <!-- E1 · when site/public/print/art/e1-tripod-tall.webp and e1-tripod-wide.webp arrive, replace the
-                 <figure class="plate … hero__plate"> above with the markup below (set width/height to the real
-                 files; page.css already styles .hero__art). Ink on transparent, so no plate frame; the drawn
-                 ground line rests on the oak band. Do not mirror it if it shows hands or lettering.
-            <figure class="hero__art">
-              <picture>
-                <source media="(max-aspect-ratio: 10/11)" srcset="/print/art/e1-tripod-wide.webp" width="1536" height="1024">
-                <img src="/print/art/e1-tripod-tall.webp" width="1024" height="1536" alt="איור: חצובת ברזל מעל אש, בהדפס עץ" loading="eager" fetchpriority="high" decoding="async">
-              </picture>
-              <figcaption class="hero__art-caption">איור</figcaption>
-            </figure>
-            -->
+          <!-- E1 · editorial print, ink on transparent (template 6.2). Wide screens: the tall version at the
+               inline end, flush with the viewport edge, its drawn ground line on the oak band's top edge.
+               Tall or narrow screens: the wide version as a band above the headline, on a charcoal ground
+               line. Mirrored in RTL (no hands, no lettering) so the oak branch runs off the viewport edge. -->
+          <figure class="hero__art">
+            <picture>
+              <source media="(max-aspect-ratio: 10/11), (max-width: 47.99rem)" sizes="calc(100vw - clamp(1rem, 5vw, 5rem))" srcset="/print/art/e1-tripod-wide-960.webp 960w, /print/art/e1-tripod-wide.webp 1536w" width="1536" height="1024">
+              <img src="/print/art/e1-tripod-tall-640.webp" srcset="/print/art/e1-tripod-tall-640.webp 640w, /print/art/e1-tripod-tall.webp 1024w" sizes="min(46rem, 50vw, calc((100svh - 11rem) / 1.37))" width="1024" height="1536" alt="איור: חצובת ברזל מעל מדורה. על השרשראות תלויים ירקות, נקניקים ונתחי בשר, ומעליה ענף אלון." loading="eager" fetchpriority="high" decoding="async">
+            </picture>
             <span class="seal hero__seal" aria-hidden="true"></span>
-          </div>
+          </figure>
         </div>
-        <div class="band band--snug band--flat-bottom ground-oak hero__ground" aria-hidden="true"></div>
+        <div class="band band--snug band--flat-bottom ground-oak hero__ground">
+          <div class="container hero__ground-inner"><p class="hero__note">ההדפסים בדף הם איורים בסגנון חיתוך עץ.</p></div>
+        </div>
       </section>
 
       <!-- 2 · STATEMENT on paper: what this is. A big statement high at the start, the paragraph lower at the end. -->
       <section class="section statement" aria-labelledby="statement-t">
         <div class="container statement__grid">
-          <h2 class="t-statement statement__title" id="statement-t">קודם, האש.</h2>
+          <div class="statement__head">
+            <h2 class="t-statement statement__title" id="statement-t">קודם, האש.</h2>
+            <svg class="pencil" viewBox="0 0 400 20" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path pathLength="1" d="M397 9.6c-14 .9-31 1.6-52 2.3-27 .8-49-.4-76 .3-31 .9-55 2.4-87 2.1-29-.3-50-1.6-79-1.2-24 .3-46 1.4-70 2.6-11 .5-20 .6-29 .3"/></svg>
+          </div>
           <div class="statement__body">
             <p class="t-lead statement__lead">בישול על אש חיה: חצובת ברזל, שרשראות וגחלים. דגים ופירות ים, בשר וירקות על האש.</p>
             <p class="t-body statement__line">ארוחות פרטיות, אירועים אישיים וסדנאות בטבע.</p>
@@ -103,77 +95,77 @@
         <div class="container">
           <div class="seq-head">
             <h2 class="seq-head__title" id="sequence-t"><span>ארוחה שנבנית על האש.</span> <span>ארוחה שנפרסת מול העיניים.</span> <span>ארוחה שעוברת מיד ליד.</span></h2>
-            <p class="seq-head__note">ליד כל תצלום, הדפס שנגזר ממנו.</p>
+            <p class="seq-head__note">ליד כל תצלום, איור בסגנון חיתוך עץ שנעשה ממנו.</p>
           </div>
           <ol class="sequence" aria-labelledby="sequence-t">
             <li class="seq-unit">
               <div class="seq-unit__row">
-                <figure class="plate"><div class="plate__frame"><img src="/print/plates/01-0934-640.webp" srcset="/print/plates/01-0934-640.webp 640w, /print/plates/01-0934-1280.webp 1280w" sizes="(min-width: 90rem) 16rem, (min-width: 60rem) 17vw, (min-width: 40rem) 15rem, 36vw" width="640" height="960" alt="אלירן כורע מתחת לחצובה בתוך עשן סמיך, ולהבות בבסיס האש" loading="lazy" decoding="async"></div><figcaption class="plate__caption">אלירן כורע מתחת לחצובה, בתוך העשן.</figcaption></figure>
-                <div class="print print--pull" role="img" aria-label="הדפס שנגזר מהתצלום של שלב 1, להדליק"><picture><source media="(min-width: 48rem)" srcset="/print/prints/01-tone-640.webp"><img class="print__layer print__layer--tone" src="/print/prints/01-tone-320.webp" alt="" width="320" height="480" loading="lazy" decoding="async"></picture><picture><source media="(min-width: 48rem)" srcset="/print/prints/01-colour-640.webp"><img class="print__layer print__layer--colour" src="/print/prints/01-colour-320.webp" alt="" width="320" height="480" loading="lazy" decoding="async"></picture><picture><source media="(min-width: 48rem)" srcset="/print/prints/01-key-640.webp"><img class="print__layer print__layer--key" src="/print/prints/01-key-320.webp" alt="" width="320" height="480" loading="lazy" decoding="async"></picture></div>
+                <figure class="plate"><div class="plate__frame"><img src="/print/plates/01-0934-640.webp" srcset="/print/plates/01-0934-320.webp 320w, /print/plates/01-0934-480.webp 480w, /print/plates/01-0934-640.webp 640w, /print/plates/01-0934-1280.webp 1280w" sizes="(min-width: 90rem) 16rem, (min-width: 60rem) 17vw, (min-width: 40rem) 15rem, 36vw" width="640" height="960" alt="אלירן כורע מתחת לחצובה בתוך עשן סמיך, ולהבות בבסיס האש" loading="lazy" decoding="async"></div><figcaption class="plate__caption">אלירן כורע מתחת לחצובה, בתוך העשן.</figcaption></figure>
+                <div class="print print--pull" role="img" aria-label="איור: חיתוך עץ שנעשה מהתצלום של שלב 1, להדליק"><picture><source media="(min-width: 48rem)" srcset="/print/prints/01-tone-640.webp"><img class="print__layer print__layer--tone" src="/print/prints/01-tone-320.webp" alt="" width="320" height="480" loading="lazy" decoding="async"></picture><picture><source media="(min-width: 48rem)" srcset="/print/prints/01-colour-640.webp"><img class="print__layer print__layer--colour" src="/print/prints/01-colour-320.webp" alt="" width="320" height="480" loading="lazy" decoding="async"></picture><picture><source media="(min-width: 48rem)" srcset="/print/prints/01-key-640.webp"><img class="print__layer print__layer--key" src="/print/prints/01-key-320.webp" alt="" width="320" height="480" loading="lazy" decoding="async"></picture></div>
                 <span class="numeral" aria-hidden="true" data-n="01">01</span>
               </div>
               <h3 class="seq-unit__title"><span class="vh">שלב 1: </span>להדליק</h3>
             </li>
             <li class="seq-unit">
               <div class="seq-unit__row">
-                <figure class="plate"><div class="plate__frame"><img src="/print/plates/02-527760-640.webp" srcset="/print/plates/02-527760-640.webp 640w, /print/plates/02-527760-1280.webp 1280w" sizes="(min-width: 90rem) 16rem, (min-width: 60rem) 17vw, (min-width: 40rem) 15rem, 36vw" width="640" height="960" alt="מבעד לשרשראות: אלירן, מזיע, קושר בכפפות חוט בין שיפודי סלק מפויחים" loading="lazy" decoding="async"></div><figcaption class="plate__caption">אלירן קושר חוט בין שיפודי סלק, דרך השרשראות.</figcaption></figure>
-                <div class="print print--pull" role="img" aria-label="הדפס שנגזר מהתצלום של שלב 2, לחכות"><picture><source media="(min-width: 48rem)" srcset="/print/prints/02-tone-640.webp"><img class="print__layer print__layer--tone" src="/print/prints/02-tone-320.webp" alt="" width="320" height="480" loading="lazy" decoding="async"></picture><picture><source media="(min-width: 48rem)" srcset="/print/prints/02-key-640.webp"><img class="print__layer print__layer--key" src="/print/prints/02-key-320.webp" alt="" width="320" height="480" loading="lazy" decoding="async"></picture></div>
+                <figure class="plate"><div class="plate__frame"><img src="/print/plates/02-527760-640.webp" srcset="/print/plates/02-527760-320.webp 320w, /print/plates/02-527760-480.webp 480w, /print/plates/02-527760-640.webp 640w, /print/plates/02-527760-1280.webp 1280w" sizes="(min-width: 90rem) 16rem, (min-width: 60rem) 17vw, (min-width: 40rem) 15rem, 36vw" width="640" height="960" alt="מבעד לשרשראות: אלירן, מזיע, קושר בכפפות חוט בין שיפודי סלק מפויחים" loading="lazy" decoding="async"></div><figcaption class="plate__caption">אלירן קושר חוט בין שיפודי סלק, דרך השרשראות.</figcaption></figure>
+                <div class="print print--pull" role="img" aria-label="איור: חיתוך עץ שנעשה מהתצלום של שלב 2, לחכות"><picture><source media="(min-width: 48rem)" srcset="/print/prints/02-tone-640.webp"><img class="print__layer print__layer--tone" src="/print/prints/02-tone-320.webp" alt="" width="320" height="480" loading="lazy" decoding="async"></picture><picture><source media="(min-width: 48rem)" srcset="/print/prints/02-colour-640.webp"><img class="print__layer print__layer--colour" src="/print/prints/02-colour-320.webp" alt="" width="320" height="480" loading="lazy" decoding="async"></picture><picture><source media="(min-width: 48rem)" srcset="/print/prints/02-key-640.webp"><img class="print__layer print__layer--key" src="/print/prints/02-key-320.webp" alt="" width="320" height="480" loading="lazy" decoding="async"></picture></div>
                 <span class="numeral" aria-hidden="true" data-n="02">02</span>
               </div>
               <h3 class="seq-unit__title"><span class="vh">שלב 2: </span>לחכות</h3>
             </li>
             <li class="seq-unit">
               <div class="seq-unit__row">
-                <figure class="plate"><div class="plate__frame"><img src="/print/plates/03-528358-640.webp" srcset="/print/plates/03-528358-640.webp 640w, /print/plates/03-528358-1280.webp 1280w" sizes="(min-width: 90rem) 16rem, (min-width: 60rem) 17vw, (min-width: 40rem) 15rem, 36vw" width="640" height="960" alt="דג שלם, פתוח לאורכו, תלוי על שרשרת פלדה" loading="lazy" decoding="async"></div><figcaption class="plate__caption">דג פתוח תלוי על שרשרת, בין שרשראות אחרות.</figcaption></figure>
-                <div class="print print--pull" role="img" aria-label="הדפס שנגזר מהתצלום של שלב 3, לתלות"><picture><source media="(min-width: 48rem)" srcset="/print/prints/03-tone-640.webp"><img class="print__layer print__layer--tone" src="/print/prints/03-tone-320.webp" alt="" width="320" height="480" loading="lazy" decoding="async"></picture><picture><source media="(min-width: 48rem)" srcset="/print/prints/03-key-640.webp"><img class="print__layer print__layer--key" src="/print/prints/03-key-320.webp" alt="" width="320" height="480" loading="lazy" decoding="async"></picture></div>
+                <figure class="plate"><div class="plate__frame"><img src="/print/plates/03-528358-640.webp" srcset="/print/plates/03-528358-320.webp 320w, /print/plates/03-528358-480.webp 480w, /print/plates/03-528358-640.webp 640w, /print/plates/03-528358-1280.webp 1280w" sizes="(min-width: 90rem) 16rem, (min-width: 60rem) 17vw, (min-width: 40rem) 15rem, 36vw" width="640" height="960" alt="דג שלם, פתוח לאורכו, תלוי על שרשרת פלדה" loading="lazy" decoding="async"></div><figcaption class="plate__caption">דג פתוח תלוי על שרשרת, בין שרשראות אחרות.</figcaption></figure>
+                <div class="print print--pull" role="img" aria-label="איור: חיתוך עץ שנעשה מהתצלום של שלב 3, לתלות"><picture><source media="(min-width: 48rem)" srcset="/print/prints/03-tone-640.webp"><img class="print__layer print__layer--tone" src="/print/prints/03-tone-320.webp" alt="" width="320" height="480" loading="lazy" decoding="async"></picture><picture><source media="(min-width: 48rem)" srcset="/print/prints/03-colour-640.webp"><img class="print__layer print__layer--colour" src="/print/prints/03-colour-320.webp" alt="" width="320" height="480" loading="lazy" decoding="async"></picture><picture><source media="(min-width: 48rem)" srcset="/print/prints/03-key-640.webp"><img class="print__layer print__layer--key" src="/print/prints/03-key-320.webp" alt="" width="320" height="480" loading="lazy" decoding="async"></picture></div>
                 <span class="numeral" aria-hidden="true" data-n="03">03</span>
               </div>
               <h3 class="seq-unit__title"><span class="vh">שלב 3: </span>לתלות</h3>
             </li>
             <li class="seq-unit">
               <div class="seq-unit__row">
-                <figure class="plate"><div class="plate__frame"><img src="/print/plates/04-528383-640.webp" srcset="/print/plates/04-528383-640.webp 640w, /print/plates/04-528383-1280.webp 1280w" sizes="(min-width: 90rem) 16rem, (min-width: 60rem) 17vw, (min-width: 40rem) 15rem, 36vw" width="640" height="960" alt="אלירן פורס נקניק צלוי על קרש עץ חרוך, לצד קלחי תירס חרוכים" loading="lazy" decoding="async"></div><figcaption class="plate__caption">ידיים מפויחות פורסות נקניק על קרש חרוך, ליד קלחי תירס.</figcaption></figure>
-                <div class="print print--pull" role="img" aria-label="הדפס שנגזר מהתצלום של שלב 4, לפרוס"><picture><source media="(min-width: 48rem)" srcset="/print/prints/04-tone-640.webp"><img class="print__layer print__layer--tone" src="/print/prints/04-tone-320.webp" alt="" width="320" height="480" loading="lazy" decoding="async"></picture><picture><source media="(min-width: 48rem)" srcset="/print/prints/04-colour-640.webp"><img class="print__layer print__layer--colour" src="/print/prints/04-colour-320.webp" alt="" width="320" height="480" loading="lazy" decoding="async"></picture><picture><source media="(min-width: 48rem)" srcset="/print/prints/04-key-640.webp"><img class="print__layer print__layer--key" src="/print/prints/04-key-320.webp" alt="" width="320" height="480" loading="lazy" decoding="async"></picture></div>
+                <figure class="plate"><div class="plate__frame"><img src="/print/plates/04-528383-640.webp" srcset="/print/plates/04-528383-320.webp 320w, /print/plates/04-528383-480.webp 480w, /print/plates/04-528383-640.webp 640w, /print/plates/04-528383-1280.webp 1280w" sizes="(min-width: 90rem) 16rem, (min-width: 60rem) 17vw, (min-width: 40rem) 15rem, 36vw" width="640" height="960" alt="אלירן פורס נקניק צלוי על קרש עץ חרוך, לצד קלחי תירס חרוכים" loading="lazy" decoding="async"></div><figcaption class="plate__caption">ידיים מפויחות פורסות נקניק על קרש חרוך, ליד קלחי תירס.</figcaption></figure>
+                <div class="print print--pull" role="img" aria-label="איור: חיתוך עץ שנעשה מהתצלום של שלב 4, לפרוס"><picture><source media="(min-width: 48rem)" srcset="/print/prints/04-tone-640.webp"><img class="print__layer print__layer--tone" src="/print/prints/04-tone-320.webp" alt="" width="320" height="480" loading="lazy" decoding="async"></picture><picture><source media="(min-width: 48rem)" srcset="/print/prints/04-colour-640.webp"><img class="print__layer print__layer--colour" src="/print/prints/04-colour-320.webp" alt="" width="320" height="480" loading="lazy" decoding="async"></picture><picture><source media="(min-width: 48rem)" srcset="/print/prints/04-key-640.webp"><img class="print__layer print__layer--key" src="/print/prints/04-key-320.webp" alt="" width="320" height="480" loading="lazy" decoding="async"></picture></div>
                 <span class="numeral" aria-hidden="true" data-n="04">04</span>
               </div>
               <h3 class="seq-unit__title"><span class="vh">שלב 4: </span>לפרוס</h3>
             </li>
             <li class="seq-unit">
               <div class="seq-unit__row">
-                <figure class="plate"><div class="plate__frame"><img src="/print/plates/05-528042-640.webp" srcset="/print/plates/05-528042-640.webp 640w, /print/plates/05-528042-1280.webp 1280w" sizes="(min-width: 90rem) 16rem, (min-width: 60rem) 17vw, (min-width: 40rem) 15rem, 36vw" width="640" height="960" alt="אלירן מזלף מכף זרם דק של רוטב אדום על פרוסות דג נא בצלחות לבנות" loading="lazy" decoding="async"></div><figcaption class="plate__caption">אלירן מזלף רוטב אדום מכף על צלחות של דג נא.</figcaption></figure>
-                <div class="print print--pull" role="img" aria-label="הדפס שנגזר מהתצלום של שלב 5, לזלף"><picture><source media="(min-width: 48rem)" srcset="/print/prints/05-tone-640.webp"><img class="print__layer print__layer--tone" src="/print/prints/05-tone-320.webp" alt="" width="320" height="480" loading="lazy" decoding="async"></picture><picture><source media="(min-width: 48rem)" srcset="/print/prints/05-colour-640.webp"><img class="print__layer print__layer--colour" src="/print/prints/05-colour-320.webp" alt="" width="320" height="480" loading="lazy" decoding="async"></picture><picture><source media="(min-width: 48rem)" srcset="/print/prints/05-key-640.webp"><img class="print__layer print__layer--key" src="/print/prints/05-key-320.webp" alt="" width="320" height="480" loading="lazy" decoding="async"></picture></div>
+                <figure class="plate"><div class="plate__frame"><img src="/print/plates/05-528042-640.webp" srcset="/print/plates/05-528042-320.webp 320w, /print/plates/05-528042-480.webp 480w, /print/plates/05-528042-640.webp 640w, /print/plates/05-528042-1280.webp 1280w" sizes="(min-width: 90rem) 16rem, (min-width: 60rem) 17vw, (min-width: 40rem) 15rem, 36vw" width="640" height="960" alt="אלירן מזלף מכף זרם דק של רוטב אדום על פרוסות דג נא בצלחות לבנות" loading="lazy" decoding="async"></div><figcaption class="plate__caption">אלירן מזלף רוטב אדום מכף על צלחות של דג נא.</figcaption></figure>
+                <div class="print print--pull" role="img" aria-label="איור: חיתוך עץ שנעשה מהתצלום של שלב 5, לזלף"><picture><source media="(min-width: 48rem)" srcset="/print/prints/05-tone-640.webp"><img class="print__layer print__layer--tone" src="/print/prints/05-tone-320.webp" alt="" width="320" height="480" loading="lazy" decoding="async"></picture><picture><source media="(min-width: 48rem)" srcset="/print/prints/05-colour-640.webp"><img class="print__layer print__layer--colour" src="/print/prints/05-colour-320.webp" alt="" width="320" height="480" loading="lazy" decoding="async"></picture><picture><source media="(min-width: 48rem)" srcset="/print/prints/05-key-640.webp"><img class="print__layer print__layer--key" src="/print/prints/05-key-320.webp" alt="" width="320" height="480" loading="lazy" decoding="async"></picture></div>
                 <span class="numeral" aria-hidden="true" data-n="05">05</span>
               </div>
               <h3 class="seq-unit__title"><span class="vh">שלב 5: </span>לזלף</h3>
             </li>
             <li class="seq-unit">
               <div class="seq-unit__row">
-                <figure class="plate"><div class="plate__frame"><img src="/print/plates/06-528002-640.webp" srcset="/print/plates/06-528002-640.webp 640w, /print/plates/06-528002-1280.webp 1280w" sizes="(min-width: 90rem) 16rem, (min-width: 60rem) 17vw, (min-width: 40rem) 15rem, 36vw" width="640" height="960" alt="ידיו של אלירן מסדרות פרוסות דג נא על צלחת לבנה, על מפת משבצות" loading="lazy" decoding="async"></div><figcaption class="plate__caption">ידיים מסדרות פרוסות דג נא על צלחת.</figcaption></figure>
-                <div class="print print--pull" role="img" aria-label="הדפס שנגזר מהתצלום של שלב 6, להגיש"><picture><source media="(min-width: 48rem)" srcset="/print/prints/06-tone-640.webp"><img class="print__layer print__layer--tone" src="/print/prints/06-tone-320.webp" alt="" width="320" height="480" loading="lazy" decoding="async"></picture><picture><source media="(min-width: 48rem)" srcset="/print/prints/06-key-640.webp"><img class="print__layer print__layer--key" src="/print/prints/06-key-320.webp" alt="" width="320" height="480" loading="lazy" decoding="async"></picture></div>
+                <figure class="plate"><div class="plate__frame"><img src="/print/plates/06-528002-640.webp" srcset="/print/plates/06-528002-320.webp 320w, /print/plates/06-528002-480.webp 480w, /print/plates/06-528002-640.webp 640w, /print/plates/06-528002-1280.webp 1280w" sizes="(min-width: 90rem) 16rem, (min-width: 60rem) 17vw, (min-width: 40rem) 15rem, 36vw" width="640" height="960" alt="ידיו של אלירן מסדרות פרוסות דג נא על צלחת לבנה, על מפת משבצות" loading="lazy" decoding="async"></div><figcaption class="plate__caption">ידיים מסדרות פרוסות דג נא על צלחת.</figcaption></figure>
+                <div class="print print--pull" role="img" aria-label="איור: חיתוך עץ שנעשה מהתצלום של שלב 6, להגיש"><picture><source media="(min-width: 48rem)" srcset="/print/prints/06-tone-640.webp"><img class="print__layer print__layer--tone" src="/print/prints/06-tone-320.webp" alt="" width="320" height="480" loading="lazy" decoding="async"></picture><picture><source media="(min-width: 48rem)" srcset="/print/prints/06-key-640.webp"><img class="print__layer print__layer--key" src="/print/prints/06-key-320.webp" alt="" width="320" height="480" loading="lazy" decoding="async"></picture></div>
                 <span class="numeral" aria-hidden="true" data-n="06">06</span>
               </div>
               <h3 class="seq-unit__title"><span class="vh">שלב 6: </span>להגיש</h3>
             </li>
             <li class="seq-unit">
               <div class="seq-unit__row">
-                <figure class="plate"><div class="plate__frame"><img src="/print/plates/07-528257-640.webp" srcset="/print/plates/07-528257-640.webp 640w, /print/plates/07-528257-1280.webp 1280w" sizes="(min-width: 90rem) 16rem, (min-width: 60rem) 17vw, (min-width: 40rem) 15rem, 36vw" width="640" height="960" alt="צלחות מוכנות על מפת משבצות, מלמעלה: בצל, דלעת וכרוב חרוכים על מחית כתומה" loading="lazy" decoding="async"></div><figcaption class="plate__caption">צלחות מוכנות, מלמעלה: ירקות חרוכים על מחית כתומה.</figcaption></figure>
-                <div class="print print--pull" role="img" aria-label="הדפס שנגזר מהתצלום של שלב 7, לטעום"><picture><source media="(min-width: 48rem)" srcset="/print/prints/07-tone-640.webp"><img class="print__layer print__layer--tone" src="/print/prints/07-tone-320.webp" alt="" width="320" height="480" loading="lazy" decoding="async"></picture><picture><source media="(min-width: 48rem)" srcset="/print/prints/07-key-640.webp"><img class="print__layer print__layer--key" src="/print/prints/07-key-320.webp" alt="" width="320" height="480" loading="lazy" decoding="async"></picture></div>
+                <figure class="plate"><div class="plate__frame"><img src="/print/plates/07-528257-640.webp" srcset="/print/plates/07-528257-320.webp 320w, /print/plates/07-528257-480.webp 480w, /print/plates/07-528257-640.webp 640w, /print/plates/07-528257-1280.webp 1280w" sizes="(min-width: 90rem) 16rem, (min-width: 60rem) 17vw, (min-width: 40rem) 15rem, 36vw" width="640" height="960" alt="צלחות מוכנות על מפת משבצות, מלמעלה: בצל, דלעת וכרוב חרוכים על מחית כתומה" loading="lazy" decoding="async"></div><figcaption class="plate__caption">צלחות מוכנות, מלמעלה: ירקות חרוכים על מחית כתומה.</figcaption></figure>
+                <div class="print print--pull" role="img" aria-label="איור: חיתוך עץ שנעשה מהתצלום של שלב 7, לטעום"><picture><source media="(min-width: 48rem)" srcset="/print/prints/07-tone-640.webp"><img class="print__layer print__layer--tone" src="/print/prints/07-tone-320.webp" alt="" width="320" height="480" loading="lazy" decoding="async"></picture><picture><source media="(min-width: 48rem)" srcset="/print/prints/07-key-640.webp"><img class="print__layer print__layer--key" src="/print/prints/07-key-320.webp" alt="" width="320" height="480" loading="lazy" decoding="async"></picture></div>
                 <span class="numeral" aria-hidden="true" data-n="07">07</span>
               </div>
               <h3 class="seq-unit__title"><span class="vh">שלב 7: </span>לטעום</h3>
             </li>
             <li class="seq-unit">
               <div class="seq-unit__row">
-                <figure class="plate"><div class="plate__frame"><img src="/print/plates/08-0660-640.webp" srcset="/print/plates/08-0660-640.webp 640w, /print/plates/08-0660-1280.webp 1280w" sizes="(min-width: 90rem) 16rem, (min-width: 60rem) 17vw, (min-width: 40rem) 15rem, 36vw" width="640" height="960" alt="שישה אורחים מחייכים סביב שולחן לבן תחת ענפי אלון, חלקם מרימים כוסות" loading="lazy" decoding="async"></div><figcaption class="plate__caption">שישה אורחים סביב שולחן לבן, תחת ענפי האלון, כוסות בידיים.</figcaption></figure>
-                <div class="print print--pull" role="img" aria-label="הדפס שנגזר מהתצלום של שלב 8, להרים כוס"><picture><source media="(min-width: 48rem)" srcset="/print/prints/08-tone-640.webp"><img class="print__layer print__layer--tone" src="/print/prints/08-tone-320.webp" alt="" width="320" height="480" loading="lazy" decoding="async"></picture><picture><source media="(min-width: 48rem)" srcset="/print/prints/08-colour-640.webp"><img class="print__layer print__layer--colour" src="/print/prints/08-colour-320.webp" alt="" width="320" height="480" loading="lazy" decoding="async"></picture><picture><source media="(min-width: 48rem)" srcset="/print/prints/08-key-640.webp"><img class="print__layer print__layer--key" src="/print/prints/08-key-320.webp" alt="" width="320" height="480" loading="lazy" decoding="async"></picture></div>
+                <figure class="plate"><div class="plate__frame"><img src="/print/plates/08-0660-640.webp" srcset="/print/plates/08-0660-320.webp 320w, /print/plates/08-0660-480.webp 480w, /print/plates/08-0660-640.webp 640w, /print/plates/08-0660-1280.webp 1280w" sizes="(min-width: 90rem) 16rem, (min-width: 60rem) 17vw, (min-width: 40rem) 15rem, 36vw" width="640" height="960" alt="שישה אורחים מחייכים סביב שולחן לבן תחת ענפי אלון, חלקם מרימים כוסות" loading="lazy" decoding="async"></div><figcaption class="plate__caption">שישה אורחים סביב שולחן לבן, תחת ענפי האלון, כוסות בידיים.</figcaption></figure>
+                <div class="print print--pull" role="img" aria-label="איור: חיתוך עץ שנעשה מהתצלום של שלב 8, להרים כוס"><picture><source media="(min-width: 48rem)" srcset="/print/prints/08-tone-640.webp"><img class="print__layer print__layer--tone" src="/print/prints/08-tone-320.webp" alt="" width="320" height="480" loading="lazy" decoding="async"></picture><picture><source media="(min-width: 48rem)" srcset="/print/prints/08-colour-640.webp"><img class="print__layer print__layer--colour" src="/print/prints/08-colour-320.webp" alt="" width="320" height="480" loading="lazy" decoding="async"></picture><picture><source media="(min-width: 48rem)" srcset="/print/prints/08-key-640.webp"><img class="print__layer print__layer--key" src="/print/prints/08-key-320.webp" alt="" width="320" height="480" loading="lazy" decoding="async"></picture></div>
                 <span class="numeral" aria-hidden="true" data-n="08">08</span>
               </div>
               <h3 class="seq-unit__title"><span class="vh">שלב 8: </span>להרים כוס</h3>
             </li>
             <li class="seq-unit">
               <div class="seq-unit__row">
-                <figure class="plate"><div class="plate__frame"><img src="/print/plates/09-528572-640.webp" srcset="/print/plates/09-528572-640.webp 640w, /print/plates/09-528572-1280.webp 1280w" sizes="(min-width: 90rem) 16rem, (min-width: 60rem) 17vw, (min-width: 40rem) 15rem, 36vw" width="640" height="960" alt="אלירן רוקד בין העצים, שתי ידיו מורמות" loading="lazy" decoding="async"></div><figcaption class="plate__caption">אלירן רוקד בין העצים, ידיים למעלה.</figcaption></figure>
-                <div class="print print--pull" role="img" aria-label="הדפס שנגזר מהתצלום של שלב 9, לרקוד"><picture><source media="(min-width: 48rem)" srcset="/print/prints/09-tone-640.webp"><img class="print__layer print__layer--tone" src="/print/prints/09-tone-320.webp" alt="" width="320" height="480" loading="lazy" decoding="async"></picture><picture><source media="(min-width: 48rem)" srcset="/print/prints/09-colour-640.webp"><img class="print__layer print__layer--colour" src="/print/prints/09-colour-320.webp" alt="" width="320" height="480" loading="lazy" decoding="async"></picture><picture><source media="(min-width: 48rem)" srcset="/print/prints/09-key-640.webp"><img class="print__layer print__layer--key" src="/print/prints/09-key-320.webp" alt="" width="320" height="480" loading="lazy" decoding="async"></picture></div>
+                <figure class="plate"><div class="plate__frame"><img src="/print/plates/09-528572-640.webp" srcset="/print/plates/09-528572-320.webp 320w, /print/plates/09-528572-480.webp 480w, /print/plates/09-528572-640.webp 640w, /print/plates/09-528572-1280.webp 1280w" sizes="(min-width: 90rem) 16rem, (min-width: 60rem) 17vw, (min-width: 40rem) 15rem, 36vw" width="640" height="960" alt="אלירן רוקד בין העצים, שתי ידיו מורמות" loading="lazy" decoding="async"></div><figcaption class="plate__caption">אלירן רוקד בין העצים, ידיים למעלה.</figcaption></figure>
+                <div class="print print--pull" role="img" aria-label="איור: חיתוך עץ שנעשה מהתצלום של שלב 9, לרקוד"><picture><source media="(min-width: 48rem)" srcset="/print/prints/09-tone-640.webp"><img class="print__layer print__layer--tone" src="/print/prints/09-tone-320.webp" alt="" width="320" height="480" loading="lazy" decoding="async"></picture><picture><source media="(min-width: 48rem)" srcset="/print/prints/09-colour-640.webp"><img class="print__layer print__layer--colour" src="/print/prints/09-colour-320.webp" alt="" width="320" height="480" loading="lazy" decoding="async"></picture><picture><source media="(min-width: 48rem)" srcset="/print/prints/09-key-640.webp"><img class="print__layer print__layer--key" src="/print/prints/09-key-320.webp" alt="" width="320" height="480" loading="lazy" decoding="async"></picture></div>
                 <span class="numeral" aria-hidden="true" data-n="09">09</span>
               </div>
               <h3 class="seq-unit__title"><span class="vh">שלב 9: </span>לרקוד</h3>
@@ -183,8 +175,8 @@
         </div>
       </section>
 
-      <!-- 4 · THE INDEX on oak: what can be booked. Flat bottom: the charcoal band follows directly. -->
-      <section class="band band--flat-bottom ground-oak index-band" id="index" aria-labelledby="index-t">
+      <!-- 4 · THE INDEX on oak: what can be booked. -->
+      <section class="band ground-oak index-band" id="index" aria-labelledby="index-t">
         <div class="container">
           <div class="index-band__head">
             <h2 class="t-statement-sm" id="index-t">מה אפשר להזמין.</h2>
@@ -206,10 +198,20 @@
         </div>
       </section>
 
-      <!-- 5 · THE TABLE on charcoal: real photographs as plates. Flat top: it meets the oak band. -->
-      <section class="band band--flat-top ground-charcoal table-band" id="table" aria-labelledby="table-t">
+      <!-- 5 · THE TABLE: its head on paper between the oak and the charcoal bands: the statement, and E3 (the table
+           under the oak, an illustration) mirrored so its trunk runs off the viewport edge, its canopy hanging from
+           under the oak band and (from 60rem) its leaf-strewn ground resting on the charcoal band's rough edge.
+           Then the real photographs as plates on the charcoal band. -->
+      <section class="section section--tight table-head" id="table" aria-labelledby="table-t">
+        <div class="container table-head__grid">
+          <h2 class="t-statement-sm table-head__title" id="table-t">ובסוף, כולם סביב שולחן אחד.</h2>
+          <figure class="table-head__art">
+            <img src="/print/art/e3-table-wide-960.webp" srcset="/print/art/e3-table-wide-960.webp 960w, /print/art/e3-table-wide.webp 1536w" sizes="(min-width: 60rem) min(62rem, 66vw), calc(100vw - clamp(1rem, 5vw, 5rem))" width="1536" height="1024" alt="איור: שולחן ארוך עם מפה לבנה, כוסות ובקבוקים, וכיסאות מתקפלים סביבו, בצל עץ אלון גדול." loading="lazy" decoding="async">
+          </figure>
+        </div>
+      </section>
+      <section class="band ground-charcoal table-band" aria-label="תצלומים מהשולחן">
         <div class="container table-band__grid">
-          <h2 class="t-statement-sm table-band__title" id="table-t">ובסוף, כולם סביב שולחן אחד.</h2>
           <figure class="plate table-band__a">
             <div class="plate__frame"><picture>
               <source type="image/avif" sizes="(min-width: 90rem) 46rem, (min-width: 60rem) 52vw, calc(100vw - 2.5rem)" srcset="/img/528330-800.avif 800w, /img/528330-1600.avif 1600w">
@@ -247,11 +249,11 @@
           </div>
           <figure class="plate who__plate">
             <div class="plate__frame"><picture>
-              <source type="image/avif" sizes="(min-width: 60rem) 24rem, 72vw" srcset="/img/527930-720.avif 720w, /img/527930-1200.avif 1200w">
-              <source type="image/webp" sizes="(min-width: 60rem) 24rem, 72vw" srcset="/img/527930-720.webp 720w, /img/527930-1200.webp 1200w">
-              <img src="/img/527930-720.webp" width="2136" height="3203" alt="אלירן, חצי חיוך ועיניים מושפלות, מעביר סכין מתחת לעור של דג בשתי ידיים" loading="lazy" decoding="async">
+              <source type="image/avif" sizes="(min-width: 60rem) 24rem, 72vw" srcset="/img/527817-720.avif 720w, /img/527817-1200.avif 1200w">
+              <source type="image/webp" sizes="(min-width: 60rem) 24rem, 72vw" srcset="/img/527817-720.webp 720w, /img/527817-1200.webp 1200w">
+              <img src="/img/527817-720.webp" width="2136" height="3203" alt="אלירן עומד מאחורי חצובת ברזל עמוסה, מחייך אל המצלמה; תירס, גזר, בצלים ודג ברשת תלויים על שרשראות מעל להבות" loading="lazy" decoding="async">
             </picture></div>
-            <figcaption class="plate__caption">אלירן מעביר סכין מתחת לעור של דג.</figcaption>
+            <figcaption class="plate__caption">אלירן מאחורי החצובה. על השרשראות: תירס, גזר ובצלים, מעל האש.</figcaption>
           </figure>
         </div>
       </section>
@@ -312,7 +314,7 @@
             </ul>
           </div>
         </div>
-        <p class="colophon__legal">© 2026 אלירן סמראי · ההדפסים בדף נגזרו מהתצלומים שלצדם.</p>
+        <p class="colophon__legal">© 2026 אלירן סמראי · ההדפסים בדף הם איורים בסגנון חיתוך עץ; אלה שבתוך הרצף נעשו מהתצלומים שלצדם.</p>
       </div>
     </footer>
   </body>

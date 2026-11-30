@@ -33,8 +33,8 @@ The AI chat: `main.ts` imports `initChatLauncher` from `src/chat/launcher.ts`; e
 | `styles/base.css` | reset, focus ring, type classes, layout primitives, reduced motion |
 | `styles/surface.css` | `.band` rough edges, `@media print` |
 | `styles/components/*.css` | one file per component (header markup in the comment at the top of each) |
-| `ui/header.ts` `ui/print.ts` `ui/forms.ts` | the only behaviour |
-| `public/print/orn/*.svg`, `public/print/marks/*.svg` | ornaments (placeholders, names stable) and UI marks; `scripts/print-ornaments.py` regenerates them |
+| `ui/header.ts` `ui/print.ts` `ui/numerals.ts` `ui/forms.ts` | the only behaviour |
+| `public/print/orn/*.svg`, `public/print/num/*.svg`, `public/print/marks/*.svg` | hand-cut ornaments and digits (traced, `scripts/print/`) and UI marks |
 
 ## Role variables (what components read; each ground re-declares them)
 
@@ -112,11 +112,11 @@ screen, label "לתאם ערב", `href="#contact"`.
 ```
 Tilt 1.4° (mirrored in RTL), `.plate--alt` leans the other way; neighbours alternate. `<picture>` inside
 the frame is fine. Always width/height; `loading="eager" fetchpriority="high"` only for the hero picture.
-Sequence plates: `/print/plates/NN-ID-{640,1280}.webp` (G2, 640×960, identical framing).
+Sequence plates: `/print/plates/NN-ID-{320,480,640,1280}.webp` (2:3, identical framing).
 
 **Print** (paper only)
 ```html
-<div class="print [print--pull]" role="img" aria-label="הדפס שנגזר מהתצלום: …">
+<div class="print [print--pull]" role="img" aria-label="איור: חיתוך עץ שנעשה מהתצלום של …">
   <picture><source media="(min-width: 48rem)" srcset="/print/prints/01-tone-640.webp">
     <img class="print__layer print__layer--tone" src="/print/prints/01-tone-320.webp" alt="" width="320" height="480" loading="lazy" decoding="async"></picture>
   … --colour (optional) … --key (last) …
@@ -132,8 +132,10 @@ load, `ui/print.ts` hides the print. Not mirrored in RTL.
 The plate's frame and the print share a foot line (subgrid); the caption hangs below.
 
 **Cut numerals** `<span class="numeral" aria-hidden="true" data-n="01">01</span>` (`data-n` must equal the
-text: it draws the offset outline copy). `.numeral--index` for index rows. Hand-cut later:
-`.numeral--cut` with `style="--cut: url('/print/num/01.svg')"`. Repeat the number as `.vh` text in the heading.
+text: it draws the offset outline copy). `.numeral--index` for index rows. That type-set numeral is the markup and
+the fallback; `ui/numerals.ts` (call `initNumerals()`) switches each to `.numeral--cut` once its hand-cut digits
+(`/print/num/D.svg` + `line-D.svg`) have loaded: an ember block masked by the two digits, their outline in `--key`
+out of register behind. Repeat the number as `.vh` text in the heading.
 Colour from `--numeral` (ember; charcoal on ember). Only on a real sequence.
 
 **Sequence** `ol.sequence` > `li.seq-unit` > `.seq-unit__row` (plate, print, numeral) + `h3.seq-unit__title`
@@ -153,7 +155,8 @@ on the footer.
 **Ornaments** (aria-hidden, one per screen): `span.orn.orn--tripod|--chain|--fish|--leaf|--acorn`
 (`--orn-w` sizes it; `.orn--action` for ember), `div.divider` (with an `.orn` inside), `div.strip` (chain
 links, once per page), `span.seal` (one per screen; `--seal-size`), `div.frame` (one diagram or notice per
-page; never around a form). Files in `/print/orn/` are placeholders; hand-cut replacements keep the names.
+page; never around a form). `svg.pencil` (one per page): a hand-drawn line under one statement that draws itself
+on scroll (motion allowed + scroll-driven animation support only; drawn by default).
 
 **Forms** `form.form[data-validate]` (JS: summary + live clearing; without JS the browser validates).
 `.field` > `label.field__label` + `.field__input` (input/select/textarea; `dir="ltr"` for tel/email) +
@@ -177,5 +180,5 @@ with `h2.colophon__heading` + `ul.colophon__list`), `p.colophon__legal`.
 
 One filled primary per screen; one ornament and one seal per screen; ember never text on paper; pomegranate
 only for the seal and errors; full prints on paper only; every photograph once on the site and never `0856`;
-illustrations' alt text starts "איור:"; prints derived from a photograph are captioned as such; no invented
-facts. Plates near controls: `.plate--flat`.
+illustrations' alt text starts "איור:" (the sequence prints too: they are generated illustrations made from
+the photographs, and the page says so); editorial prints stand on paper only; no invented facts. Plates near controls: `.plate--flat`.
