@@ -168,6 +168,119 @@ def unmix(rgb, sheet, ink_rgbs):
     return wts.reshape(h, w, K), best.reshape(h, w)
 
 
+def _norm_blur(v, wt, sigma):
+    """Normalised (weighted) Gaussian blur: the mean of v around each pixel, counting only where wt > 0."""
+    num = cv2.GaussianBlur((v * wt).astype(np.float32), (0, 0), sigma)
+    den = cv2.GaussianBlur(wt.astype(np.float32), (0, 0), sigma)
+    return num / np.maximum(den, 1e-6), den
+
+
+def _drop_small(mask, min_area):
+    lab, n = ndi.label(mask, structure=np.ones((3, 3)))
+    if not n:
+        return mask
+    areas = ndi.sum(mask, lab, index=np.arange(1, n + 1))
+    return np.isin(lab, np.nonzero(areas >= min_area)[0] + 1)
+
+
+def separate_inks(rgb, green_gap=7.0, green_min=0.004, label_sigma=None, green_speck=None, soft=(0.12, 0.88),
+                  denoise=True):
+    """Un-mix a flat-ink print on a paper sheet into ember, oak and dark coverage (H,W,3 in that order).
+
+    The dark ink and the oak green of the generated prints are close in Lab (both L ~16-30) and differ mainly in
+    hue: the dark ink sits at a* ~ -0.5..-3.5 (a slightly cool black), the green at a* ~ -12..-17. A colour
+    cluster seeded with the palette hexes drifts between them, so the decision is made in two steps instead:
+
+    1. Coverage. Every ink pixel is un-mixed against the local sheet with ember and ONE dark-family ink; the
+       dark-family coverage D is what the dark and the green inks share (both are near-black in lightness).
+    2. Which dark-family ink. Per pixel, greenness g = how far a* sits below the dark ink's own a*, in units of
+       the green-dark gap. It is only trusted where the pixel is solid ink, so it is averaged over the
+       neighbourhood weighted by D^2 (edge pixels, half paper, take the label of the solid ink beside them),
+       thresholded at the midpoint, cleaned of small islands both ways, and given a sub-pixel soft edge.
+       Oak exists only when a real green population exists: at least `green_min` of the canvas of solid ink
+       whose a* lies `green_gap` or more below the dark ink's.
+
+    Returns (w float32 H,W,3 [ember, oak, dark], info dict with the measured ink colours, coverage and a
+    'model' image = the separation re-printed on the estimated sheet with the measured inks, for review).
+    """
+    h, wd = rgb.shape[:2]
+    scale = max(h, wd) / 1536.0
+    if label_sigma is None:
+        label_sigma = 1.6 * scale
+    if green_speck is None:
+        green_speck = int(60 * scale * scale)
+    rgbd = cv2.bilateralFilter(rgb, 5, 18, 2.0) if denoise else rgb
+    sheet, gpaper, _ = estimate_sheet(rgbd)
+    lab = to_lab(rgbd)
+    slab = to_lab(sheet)
+    dist = de(lab, slab)
+    L, A, B = lab[..., 0], lab[..., 1], lab[..., 2]
+    solid = dist > 35
+
+    # --- the inks as printed
+    ember_core = solid & (A > 14) & (B > 20)
+    dark_core = solid & (L < 45) & (A < 8)
+    if ember_core.sum() > 200:
+        pd = dist[ember_core]
+        ember_lab = np.median(lab[ember_core][pd >= np.percentile(pd, 50)], 0)
+    else:
+        ember_lab = to_lab(np.array(INKS['ember'], np.float32).reshape(1, 1, 3))[0, 0]
+    a_dark_core = A[dark_core]
+    # the dark ink's own a*: the mode of the near-neutral part of the dark-family pixels
+    neutral = a_dark_core[a_dark_core > -9]
+    if len(neutral) > 200:
+        hist, edges = np.histogram(neutral, bins=np.arange(-9, 6.01, 0.5))
+        dark_a = float(edges[hist.argmax()] + 0.25)
+    else:
+        dark_a = -2.0
+    green_cand = dark_core & (A < dark_a - green_gap)
+    green_share = float(green_cand.mean())
+    has_green = green_share >= green_min
+    dsel = dark_core & (A > dark_a - green_gap / 2)
+    dark_lab = np.median(lab[dsel][dist[dsel] >= np.percentile(dist[dsel], 50)], 0) if dsel.sum() > 200 else \
+        to_lab(np.array(INKS['dark'], np.float32).reshape(1, 1, 3))[0, 0]
+    green_lab = np.median(lab[green_cand], 0) if has_green else None
+
+    # --- coverage: sheet + ember + dark family
+    ink_list = [ember_lab, dark_lab] + ([green_lab] if has_green else [])
+    ink_rgb = [cv2.cvtColor(np.float32(c).reshape(1, 1, 3), cv2.COLOR_Lab2RGB).reshape(3) * 255 for c in ink_list]
+    wts, resid = unmix(rgbd, sheet, ink_rgb)
+    E = wts[..., 0]
+    D = wts[..., 1] + (wts[..., 2] if has_green else 0)
+
+    # --- which dark-family ink
+    if has_green:
+        gap = max(dark_a - float(green_lab[1]), green_gap)
+        g = np.clip((dark_a - A) / gap, -0.5, 1.5)  # 0 = dark ink, 1 = green ink
+        gs, den = _norm_blur(g, np.clip(D, 0, 1) ** 2, label_sigma)
+        G = (gs > 0.5) & (D > 0.02)
+        G = _drop_small(G, green_speck)  # specks of "green" in a dark field are dark
+        # pinholes of "dark" inside a green field are green, unless they are real dark cuts (large enough)
+        notg = ~G & (D > 0.3)
+        small_dark = notg & ~_drop_small(notg, max(4, green_speck // 3))
+        G = G | (small_dark & ndi.binary_dilation(G, iterations=2))
+        Gs = cv2.GaussianBlur(G.astype(np.float32), (0, 0), 0.6 * max(scale, 0.5))
+    else:
+        Gs = np.zeros_like(D)
+    w = np.stack([E, D * Gs, D * (1 - Gs)], -1)
+    w = crisp(w, *soft)
+    tot = w.sum(-1, keepdims=True)
+    w = w / np.maximum(tot, 1.0)
+    cover = {n: float(w[..., i].mean()) for i, n in enumerate(('ember', 'oak', 'dark'))}
+
+    # model: the separation printed with the measured inks on the estimated sheet (what the source should equal)
+    lab2rgb = lambda c: cv2.cvtColor(np.float32(c).reshape(1, 1, 3), cv2.COLOR_Lab2RGB).reshape(3) * 255
+    cols = [lab2rgb(ember_lab), lab2rgb(green_lab) if has_green else lab2rgb(dark_lab), lab2rgb(dark_lab)]
+    model = sheet * (1 - w.sum(-1, keepdims=True))
+    for i in range(3):
+        model = model + w[..., i:i + 1] * cols[i]
+    info = dict(paper=gpaper, sheet=sheet, has_green=has_green, green_share=green_share, dark_a=dark_a,
+                inks={'ember': tuple(int(v) for v in cols[0]), 'oak': tuple(int(v) for v in cols[1]) if has_green else None,
+                      'dark': tuple(int(v) for v in cols[2])},
+                cover=cover, model=model, resid=float(np.percentile(resid, 99)))
+    return w.astype(np.float32), info
+
+
 def crisp(a, lo=0.12, hi=0.88):
     """A gentle S-curve on soft coverage: edges stay anti-aliased but lose the halo and the noise floor."""
     return smoothstep(a, lo, hi)
@@ -206,6 +319,30 @@ def fit_cover(rgb, aspect_w, aspect_h):
 
 def resize_area(a, w, h):
     return cv2.resize(a, (w, h), interpolation=cv2.INTER_AREA if a.shape[1] > w else cv2.INTER_CUBIC)
+
+
+LAYER_ENCODING = dict(levels=24, lossless=True)
+
+
+def save_layer(path, ink_rgb, alpha_f, levels=None, lossless=None):
+    """A single-colour layer: constant RGB (the ink) + alpha. All the information is in the alpha, so the
+    alpha is quantised to `levels` steps (solid ink and bare paper stay exact; only the anti-aliased cut edge
+    and the paper grain inside the ink are stepped) and the file is written as lossless WebP, which codes a
+    constant colour plane for nearly nothing. Returns the byte size."""
+    levels = LAYER_ENCODING['levels'] if levels is None else levels
+    lossless = LAYER_ENCODING['lossless'] if lossless is None else lossless
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    a = np.clip(alpha_f, 0, 1)
+    if levels:
+        a = np.round(a * (levels - 1)) / (levels - 1)
+    a8 = np.clip(a * 255 + 0.5, 0, 255).astype(np.uint8)
+    rgb = np.broadcast_to(np.array(ink_rgb, np.uint8), a8.shape + (3,))
+    im = Image.fromarray(np.dstack([rgb, a8]), 'RGBA')
+    if lossless:
+        im.save(path, lossless=True, quality=100, method=6, exact=False)
+    else:
+        im.save(path, quality=60, method=6, alpha_quality=100)
+    return os.path.getsize(path)
 
 
 def save_webp_rgba(path, rgb_u8, alpha_f, quality):
