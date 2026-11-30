@@ -2,8 +2,9 @@
 
 The relief-print ("woodcut on warm paper") system for the rebuilt site. Source of truth: `PRINT-BRIEF.md`
 (wins on conflicts), then `media-src/spec/BLOCK-AND-PRINT.md` and `PRINT-RESTYLE-PROMPT.md`.
-`site/print.html` is the specimen: every component on every ground, with real copy and photographs. Open it
-(`npm run build && npx vite preview`, then `/print.html`) before composing a band.
+`site/specimen.html` is the specimen: every component on every ground, with real copy and photographs. Open it
+(`npm run build && npx vite preview`, then `/specimen.html`) before composing a band. `site/print.html` is the real
+page composed from this system (entry `main.ts`, page layout in `styles/page.css`).
 
 ## Wiring a page
 
@@ -11,15 +12,16 @@ The relief-print ("woodcut on warm paper") system for the rebuilt site. Source o
 <html lang="he" dir="rtl">
 <head>
   <script>document.documentElement.classList.add('js')</script>  <!-- first, before paint -->
-  <script type="module" src="/src/print/main.ts"></script>          <!-- CSS + header/print/form JS -->
+  <script type="module" src="/src/print/main.ts"></script>          <!-- CSS + header/print JS + chat launcher -->
 </head>
 <body class="ground-paper"> <a class="skip-link" href="#main">דלג לתוכן</a> <header …> <main id="main" tabindex="-1"> …
 ```
 
-`main.ts` imports `styles/index.css` and runs `initHeader()`, `initPrints()`, `initForms()`. Everything renders
+`main.ts` (the real page) imports `styles/index.css` + `styles/page.css` and runs `initHeader()`, `initPrints()` and the
+chat launcher; a page with a form also calls `initForms()` (as `specimen.ts` does). Everything renders
 without JS. Do not import `specimen.ts` / `styles/specimen.css` on real pages. The Vite config builds
-`index.html` and `print.html` with per-entry CSS (`cssCodeSplit: true`), so the old film's CSS never mixes in.
-The AI chat is not wired here: import `initChatLauncher` from `src/chat/launcher.ts` on the real page.
+`index.html`, `print.html` and `specimen.html` with per-entry CSS (`cssCodeSplit: true`), so the old film's CSS never mixes in.
+The AI chat: `main.ts` imports `initChatLauncher` from `src/chat/launcher.ts`; every `a[href="#contact"]` opens it.
 
 ## Files
 

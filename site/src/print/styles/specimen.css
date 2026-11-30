@@ -1,4 +1,4 @@
-/* Specimen page only (site/print.html). Not part of the design system: do not import on real pages. */
+/* Specimen page only (site/specimen.html). Not part of the design system: do not import on real pages. */
 .spec {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

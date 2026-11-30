@@ -82,7 +82,9 @@
   --strong-on-dark: rgb(238 232 220 / 0.55);
   --outline-on-light: rgb(27 24 21 / 0.5); /* plate inner outline */
   --outline-on-dark: rgb(238 232 220 / 0.5);
-  --grain-veil: rgb(238 232 220 / 0.72); /* paper veil over the grain tile (template .58; G2's tile is denser, tuned by eye) */
+  --grain-veil: rgb(238 232 220 / 0.55); /* paper veil over the grain tile (template .58). G3: the tile was regenerated finer
+     (512px, fibres 3–11px, a soft pulp speckle) because the 256px tile with long fibres read as a repeating
+     "twig" wallpaper on large empty areas; tuned by eye at 320/390/1440 */
   --error-tint: rgb(142 36 51 / 0.07); /* the error summary's faint wash */
   --scrim-none: rgb(0 0 0 / 0); /* transparent, as a token */
   --mask-solid: #000; /* mask layers only (alpha), never painted */
@@ -92,7 +94,7 @@
   --tex-mottle: url('/print/mottle.webp');
   --edge-top-img: url('/print/edge-top.svg');
   --edge-bottom-img: url('/print/edge-bottom.svg');
-  --grain-size: 256px;
+  --grain-size: 512px;
   --mottle-size: 384px;
   /* texture strengths, tuned by eye against G2's tiles (template: .2 / .24 / .5; ours are lower because
      G2's mottle has large patches, which read as camouflage at template strength) */
