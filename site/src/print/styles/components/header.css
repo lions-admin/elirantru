@@ -65,6 +65,8 @@
 
 .logo {
   display: inline-flex;
+  flex: 0 1 auto;
+  min-inline-size: 0;
   align-items: center;
   gap: var(--s-2);
   min-block-size: var(--target);
@@ -117,6 +119,7 @@
 
 .menu-button {
   display: none;
+  flex: none;
   align-items: center;
   gap: var(--s-2);
   min-block-size: var(--target);
@@ -131,6 +134,7 @@
   cursor: pointer;
 }
 .menu-button__icon {
+  flex: none;
   inline-size: 1.25rem;
   block-size: 1.25rem;
   background-color: currentColor;
@@ -215,8 +219,9 @@
     display: block;
   }
 }
-/* below 21rem the menu button shows the icon only (its label stays for assistive technology) */
-@media (max-width: 20.99rem) {
+/* below 26rem the menu button shows the icon only (its label stays for assistive technology). The
+   template says 21rem; with a Hebrew wordmark and the header action beside it, 26rem is where they fit. */
+@media (max-width: 25.99rem) {
   .menu-button__label {
     position: absolute;
     inline-size: 1px;

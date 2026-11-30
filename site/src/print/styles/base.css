@@ -130,6 +130,10 @@ textarea {
 :focus:not(:focus-visible) {
   outline: none;
 }
+/* skip-link targets (main) are focused by script, not interactive: no ring */
+main[tabindex='-1']:focus {
+  outline: none;
+}
 
 ::selection {
   background-color: var(--fg);

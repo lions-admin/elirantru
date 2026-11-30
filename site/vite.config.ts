@@ -10,8 +10,8 @@ export default defineConfig({
     reportCompressedSize: true,
     rollupOptions: {
       input: {
-        main: resolve(__dirname, 'index.html'),
-        print: resolve(__dirname, 'print.html'),
+        main: resolve(import.meta.dirname, 'index.html'),
+        print: resolve(import.meta.dirname, 'print.html'),
       },
     },
   },

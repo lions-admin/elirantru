@@ -93,7 +93,7 @@
 /* frame: around ONE diagram or notice per page. Never around a form. */
 .frame {
   position: relative;
-  padding: calc(8px + var(--s-6));
+  padding: calc(8px + clamp(1rem, 4vw, 2rem));
   border: 2px solid var(--key);
 }
 .frame::before {
