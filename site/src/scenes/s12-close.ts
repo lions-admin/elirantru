@@ -1,7 +1,4 @@
-import './s12-close.css';
-import { gsap } from 'gsap';
 import { art } from '../data/art';
-import { CONFIG } from '../data/config';
 import { bus } from '../engine/bus';
 import { clamp, easeInOut, lerp, place, refLen, smooth } from '../engine/geom';
 import type { ComposeCtx, EngineApi, FrameEvent, SceneModule } from '../engine/module';
@@ -12,15 +9,16 @@ import { breakLines } from './s10-table';
 import { mTop } from './m-safe';
 
 /**
- * 12 · סגירה — a mirror of the opening.
+ * 12 · סגירה — a mirror of the opening, and the hand-over to the paper page.
  *
- *   00  point → sentence          12·3  button ← point
- *   01  point → lens (G01) → photo in the lens → open to full
+ *   00  point → sentence          01  point → lens (G01) → photo in the lens → open to full
  *   12·2  full photo → contracts into the lens → G01 in the lens → lens closes, glow dims → point
+ *   12·3  the point opens onto the paper page: its first screen (header and hero), held in place over the stage,
+ *         is revealed by a circle that grows from the point (src/ui/seam.ts). The point stays lit until the
+ *         circle covers it.
  *
- * 12·1 is drawn from the data (ext on charcoal / full); this module adds the sentence,
- * composes 12·2 (scrubbed by the scroll, starting exactly from 12·1's last picture) and
- * turns the ember point into the button in 12·3.
+ * 12·1 is drawn from the data (ext on charcoal / full); this module adds the sentence and composes 12·2
+ * (scrubbed by the scroll, starting exactly from 12·1's last picture).
  */
 
 /** The lens closes on his laughing face. */
@@ -33,11 +31,6 @@ export default (): SceneModule & { assets: (bp: Bp) => string[] } => {
   let api: EngineApi;
   let b: TextBlock | null = null;
   let textOn = false;
-  let btn: HTMLAnchorElement;
-  let tl: gsap.core.Timeline | null = null;
-  /** ember multiplier owned by the button morph in 12·3 (1 = the point, 0 = the button's own dot) */
-  const morph = { ember: 1 };
-  let inEnd = false;
 
   const range = () => api.scene('12');
   const shot = (i: number): ShotDef => {
@@ -52,19 +45,6 @@ export default (): SceneModule & { assets: (bp: Bp) => string[] } => {
     const { w, h } = api.vp();
     return { x: w / 2, y: h / 2, d: dotD() };
   };
-  /** The button's dot (its ::before), in stage px. */
-  const btnDot = () => {
-    const r = btn.querySelector('i')!.getBoundingClientRect();
-    const s = api.stage.getBoundingClientRect();
-    return { x: r.left - s.left + r.width / 2, y: r.top - s.top + r.height / 2, d: r.width };
-  };
-  /** The button grows out of its own dot: tell the CSS where the dot is. */
-  const markDot = () => {
-    const r = btn.getBoundingClientRect();
-    const d = btn.querySelector('i')!.getBoundingClientRect();
-    btn.style.setProperty('--dr', `${(r.right - d.left - d.width / 2).toFixed(1)}px`);
-  };
-
   /* ---------- 12·1 sentence ---------- */
   const buildSentence = () => {
     b?.el.remove();
@@ -143,8 +123,8 @@ export default (): SceneModule & { assets: (bp: Bp) => string[] } => {
     return { L0, C, r, a, g, c, op: lerp(1, 0.62, c), mid: cen, r1, point: -1 };
   };
 
-  const progress12_2 = (ctx: ComposeCtx) => {
-    const f = range().frames[1];
+  const progress = (ctx: ComposeCtx, i: number) => {
+    const f = range().frames[i];
     return clamp((ctx.local - f.start) / (f.end - f.start), 0, 1);
   };
 
@@ -156,18 +136,9 @@ export default (): SceneModule & { assets: (bp: Bp) => string[] } => {
     mount(a) {
       api = a;
       buildSentence();
-      btn = document.createElement('a');
-      btn.className = 's12-btn';
-      btn.href = CONFIG.cta.href;
-      btn.innerHTML = '<i aria-hidden="true"></i><span></span>';
-      btn.querySelector('span')!.textContent = CONFIG.cta.label;
-      btn.dataset.cta = 'closing';
-      a.stage.appendChild(btn);
-      markDot();
     },
 
     resize() {
-      markDot();
       buildSentence();
       if (textOn && b) showNow(b, api.reduced);
     },
@@ -186,38 +157,13 @@ export default (): SceneModule & { assets: (bp: Bp) => string[] } => {
           } else exit(b, { reduced: api.reduced });
         }
       }
-      // the point and the button
-      if (e.to === 1 && e.from !== 2) ember.go(centre);
-      if (e.to === 2) {
-        inEnd = true;
-        markDot();
-        tl?.kill();
-        if (e.instant) {
-          morph.ember = 0;
-          btn.classList.add('on');
-          ember.go(btnDot);
-        } else {
-          morph.ember = 1;
-          ember.go(centre);
-          const red = api.reduced;
-          tl = gsap.timeline({ delay: red ? 0.1 : 0.35 });
-          if (!red) tl.call(() => ember.go(btnDot, 0.75, 'power3.inOut'));
-          tl.call(() => btn.classList.add('on'), undefined, red ? 0 : 0.45);
-          tl.to(morph, { ember: 0, duration: red ? 0.5 : 0.6, ease: 'power1.inOut' }, red ? 0.1 : 0.95);
-          api.invalidate(2200);
-        }
-      } else if (inEnd) {
-        inEnd = false;
-        tl?.kill();
-        btn.classList.remove('on');
-        morph.ember = 1;
-        if (e.to === 1) ember.go(centre, e.instant || api.reduced ? 0 : 0.6, 'power3.inOut');
-      }
+      // the point: centred as the lens closes on it (12·2), where 12·3 opens the paper page
+      if (e.to === 1 || (e.to === 2 && e.from !== 1)) ember.go(centre);
     },
 
     compose(ctx, layers) {
       if (ctx.frame !== 1) return;
-      const u = progress12_2(ctx);
+      const u = progress(ctx, 1);
       const s = lensAt(ctx, u);
       if (!s) return;
       const { vw, vh } = ctx;
@@ -258,21 +204,15 @@ export default (): SceneModule & { assets: (bp: Bp) => string[] } => {
 
     update(ctx) {
       const ember = api.ember;
-      // fixed CTAs step aside while the closing button is on screen
-      const sb = api.stage.getBoundingClientRect().bottom;
-      // as the footer pushes the stage up, the button fades before it reaches the logotype;
-      // the fixed CTA comes back once the button is half gone
-      const leave = smooth(ctx.vh * 0.5, ctx.vh * 0.75, sb);
-      btn.style.setProperty('--leave', leave.toFixed(3));
-      api.chrome.inFrameCta('12', ctx.frame === 2 && leave > 0.5);
       if (ctx.frame === 1) {
-        const s = lensAt(ctx, progress12_2(ctx));
+        const s = lensAt(ctx, progress(ctx, 1));
         if (!s) return;
         // the point comes back as the lens becomes smaller than it (01·1 in reverse)
         const d = ember.last.d || dotD();
         ember.fade = s.point >= 0 ? s.point : 1 - smooth(d * 0.45, d * 1.8, s.r);
       } else if (ctx.frame === 2) {
-        ember.fade = morph.ember;
+        // 12·3: the point stays lit; the paper page opening over the stage covers it
+        ember.fade = 1;
       }
     },
   };

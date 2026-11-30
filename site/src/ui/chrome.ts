@@ -1,14 +1,19 @@
 import { bus } from '../engine/bus';
 
 /**
- * Persistent chrome: logotype (the name after scene 03), the CTA "לתאם ערב"
- * (desktop: top bar; mobile: fixed bottom bar ≥ 56px), the skip link and the
- * scroll hint, and the slot of the sound toggle (src/sound/toggle.ts, mounted from main.ts).
+ * The film's fixed chrome, in the paper page's visual language (src/print tokens and buttons):
+ * the logotype (the name after scene 03; in the corner it takes the paper header's logo form),
+ * «לתאם ערב» (desktop: a print button in the top row; mobile: a paper bar at the bottom holding
+ * the button), the skip link, the scroll hint, the progress line and the sound toggle's slot
+ * (src/sound/toggle.ts, mounted from main.ts). It all leaves when the paper page arrives
+ * (html.film-out), where the paper page's own header takes over.
  */
 export class Chrome {
   root: HTMLElement;
   logo: HTMLAnchorElement;
   cta: HTMLAnchorElement;
+  /** the mobile bar (the element that slides in) and the button inside it */
+  bar: HTMLElement;
   ctaBar: HTMLAnchorElement;
   skip: HTMLAnchorElement;
   hint: HTMLElement;
@@ -23,7 +28,8 @@ export class Chrome {
     this.root = document.getElementById('chrome')!;
     this.logo = document.getElementById('logo') as HTMLAnchorElement;
     this.cta = document.getElementById('cta') as HTMLAnchorElement;
-    this.ctaBar = document.getElementById('cta-bar') as HTMLAnchorElement;
+    this.bar = document.getElementById('cta-bar')!;
+    this.ctaBar = document.getElementById('cta-bar-btn') as HTMLAnchorElement;
     this.skip = document.getElementById('skip') as HTMLAnchorElement;
     this.hint = document.getElementById('hint')!;
     let slot = this.root.querySelector<HTMLElement>('[data-slot="sound"]');
@@ -59,8 +65,8 @@ export class Chrome {
   }
 
   /**
-   * A scene's own «לתאם ערב» (06·4, 11, 12·3) is on screen: the fixed CTAs (desktop pill,
-   * mobile bottom bar) step aside so there is one call to action at a time.
+   * A scene's own «לתאם ערב» (06·4) is on screen: the fixed CTAs (desktop button, mobile bar) step aside so
+   * there is one filled button at a time.
    */
   inFrameCta(key: string, on: boolean) {
     if (on === this.inFrame.has(key)) return;

@@ -5,7 +5,9 @@
 //   node scripts/text-stress.cjs [port] [rounds] [seed] [query] [reduced]
 //
 // A visible text element (.tx in the stage) must carry data-frame / data-frames naming the
-// shot(s) it belongs to, and one of them must be the current shot. Exits 1 on any violation.
+// shot(s) it belongs to, and one of them must be the current shot. Over the paper page (after the
+// film), nothing of the film may show: no stage text, and none of the film's fixed chrome (logotype,
+// «לתאם ערב», the mobile bar, sound, hint, progress, grain). Exits 1 on any violation.
 // Touch input goes through CDP Input.dispatchTouchEvent (real touchstart/move/end + native
 // scrolling in Chromium); Input.synthesizeScrollGesture does not work in this headless build.
 const { chromium, devices } = require('playwright');
@@ -57,6 +59,14 @@ function audit() {
     const text = parts.map((w) => w.textContent).join(' ');
     if (!own.length) out.push({ kind: 'untagged', text, cur });
     else if (!own.includes(cur)) out.push({ kind: 'stuck', text, own: own.join(' '), cur });
+  }
+  // over the paper page: none of the film's fixed chrome
+  const paper = document.getElementById('paper');
+  if (paper && paper.getBoundingClientRect().top < vh * 0.5) {
+    for (const el of document.querySelectorAll('#logo, #cta, #cta-bar, #sound, #hint, #progress, #grain')) {
+      const cs = getComputedStyle(el);
+      if (cs.display !== 'none' && cs.visibility !== 'hidden' && +cs.opacity > 0.05) out.push({ kind: 'film chrome over the paper page', text: el.id, cur });
+    }
   }
   return { cur, p: +st.p.toFixed(1), bad: out, warn };
 }

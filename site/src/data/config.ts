@@ -1,7 +1,7 @@
 /** Site-level settings other modules may change. */
 export const CONFIG = {
-  /** Where "דלג לתוכן" lands: the start or the end of a scene. Scene 11 is the readable "how it works". */
-  skip: { scene: '11', at: 'start' as 'start' | 'end' },
+  /** Where "דלג לתוכן" lands: the id of the paper page's main (its top, after the film), which takes the focus. */
+  skip: { target: 'main' },
   /** The persistent call to action. */
   cta: { href: '#contact', label: 'לתאם ערב' },
   /** Contact details supplied by the client. */

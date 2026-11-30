@@ -4,7 +4,6 @@ import s01 from '../scenes/s01-lens';
 import s03 from '../scenes/s03-name';
 import { SCENES_04_07 } from './scenes-04-07';
 import { SCENES_08_10 } from './scenes-08-10';
-import { SCENES_11 } from './scenes-11';
 import { SCENES_12 } from './scenes-12';
 
 /**
@@ -84,6 +83,11 @@ const mont = (
   ...extra,
 });
 
+// Mobile: the nine verbs in photographs that are NOT the paper page's (its sequence shows the same nine verbs
+// on 0934, 527760, 528358, 528383, 528042, 528002, 528257, 0660, 528572: a photograph appears once per
+// breakpoint). The -2x3 files are portrait crops of landscape originals (scripts/convert-images.py on crops).
+// Desktop keeps its own set; its last word, 528572, is the paper page's plate 09 as well: the only other dancing
+// photograph (528569) is scene 08·3, so this is a stated callback (PRINT-BRIEF.md).
 const scene02: SceneDef = {
   id: '02',
   title: 'מונטאז׳: תשעה פעלים',
@@ -94,20 +98,25 @@ const scene02: SceneDef = {
     // roast: right-aligned, under her face and right of the filming guest's face, in paper ink
     // (no difference: the backdrop is mixed, paper reads on all of it). Size fixed at the largest
     // that clears both faces with the push-in (≈208px at 1440; the other words are 245).
-    mont(1, 17, 'להדליק.', { img: '527834', text: { ...word('להדליק.', ['r']), blend: false, size: 0.85 } }, { img: '0934' }),
-    mont(2, 16, 'לחכות.', { img: '527841' }, { img: '527760' }),
-    mont(3, 16, 'לתלות.', { img: '528388' }, { img: '528358' }),
-    // mobile: tight on hands, knife and food (bottom of 528383), face out of frame
-    mont(4, 15, 'לפרוס.', { img: '527960' }, { img: '528383', focal: [0.48, 0.74], zoom: 1.45, subject: [0.28, 0.55, 0.72, 0.95] }),
+    // mobile: crouched at the fire inside the tripod
+    mont(1, 17, 'להדליק.', { img: '527834', text: { ...word('להדליק.', ['r']), blend: false, size: 0.85 } }, { img: '528331' }),
+    // mobile: ash-crusted vegetables on the stones, flames under the hanging roast
+    mont(2, 16, 'לחכות.', { img: '527841' }, { img: '527841-2x3' }),
+    // mobile: sausage, meats and onions on the chains
+    mont(3, 16, 'לתלות.', { img: '528388' }, { img: '527836-2x3' }),
+    // mobile: the knife along the fillet, the board and the copper pan
+    mont(4, 15, 'לפרוס.', { img: '527960' }, { img: '527960-2x3' }),
     // the peak: radial zoom + the site's single pomegranate flash
-    // mobile: the spoon, the pomegranate stream and the plates, face out of frame
-    mont(5, 14, 'לזלף.', { img: '528047' }, { img: '528042', focal: [0.55, 0.76], zoom: 1.7, subject: [0.36, 0.62, 0.74, 0.96] }, { cut: 'radial', cutMs: 340, flash: POM, cue: { accent: 'peak' } }),
-    // mobile: white plates under the word; difference blend washes out, so dark ink
-    mont(6, 14, 'להגיש.', { img: '527999' }, { img: '528002', text: { ...word('להגיש.', M_AT), blend: false, ink: 'char' } }),
-    mont(7, 13, 'לטעום.', { img: '528327' }, { img: '528257' }),
-    mont(8, 13, 'להרים כוס.', { img: '528023' }, { img: '0660' }),
-    // mobile: 528572 cropped to 9:16 around the dancing chef
-    mont(9, 12, 'לרקוד.', { img: '528572' }, { img: '528572', focal: [0.665, 0.45] }),
+    // mobile: the spoon and the pomegranate dressing over the plates, face high in the frame
+    mont(5, 14, 'לזלף.', { img: '528047' }, { img: '528044' }, { cut: 'radial', cutMs: 340, flash: POM, cue: { accent: 'peak' } }),
+    // mobile: he carries the plates toward the camera
+    mont(6, 14, 'להגיש.', { img: '527999' }, { img: '528311-2x3' }),
+    // mobile: a guest laughs over his plate
+    mont(7, 13, 'לטעום.', { img: '528327' }, { img: '528475' }),
+    // mobile: the glasses meet over the table
+    mont(8, 13, 'להרים כוס.', { img: '528023' }, { img: '528023-2x3' }),
+    // mobile: he dances (the guest he dances with is out of this crop)
+    mont(9, 12, 'לרקוד.', { img: '528572' }, { img: '528569-2x3' }),
     { id: '02.10', len: 10, cut: 'hard', d: { layout: 'black' }, cue: { accent: 'none' } },
   ],
 };
@@ -146,5 +155,5 @@ const scene03: SceneDef = {
 
 export const SCENES: SceneDef[] = [
   scene00, scene01, scene02, scene03,
-  ...SCENES_04_07, ...SCENES_08_10, ...SCENES_11, ...SCENES_12,
+  ...SCENES_04_07, ...SCENES_08_10, ...SCENES_12,
 ];

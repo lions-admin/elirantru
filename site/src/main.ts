@@ -1,3 +1,10 @@
+/**
+ * index.html: the film, then the paper page (src/print/page.html, injected at build time) on the same page.
+ * The paper page's design system loads first; the film's stylesheet follows and borrows its tokens, fonts and
+ * buttons for the film's chrome.
+ */
+import './print/styles/index.css';
+import './print/styles/page.css';
 import './styles/main.css';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -12,12 +19,15 @@ import { GLRenderer } from './render/gl';
 import type { Renderer } from './render/types';
 import { Chrome } from './ui/chrome';
 import { Ember } from './ui/ember';
-import { mountFooter } from './ui/footer';
 import { mountGrain } from './ui/grain';
+import { mountSeam } from './ui/seam';
 import { CONFIG } from './data/config';
 import { SCENES } from './data/scenes';
 import { initChatLauncher } from './chat/launcher';
 import { mountSoundToggle } from './sound/toggle';
+import { initHeader } from './print/ui/header';
+import { initPrints } from './print/ui/print';
+import { initNumerals } from './print/ui/numerals';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -29,10 +39,10 @@ declare global {
       seek: (p: number) => void;
       state: () => ReturnType<Director['state']>;
       config: typeof CONFIG;
-      /** Pause/resume the smooth scroll (used by the chat window). */
-      scroll: { pause: () => void; resume: () => void };
+      /** Pause/resume the smooth scroll (used by the chat window); jump to a scroll position (tests). */
+      scroll: { pause: () => void; resume: () => void; to: (y: number) => void };
       /** Beat-by-beat navigation (touch) and the timed opening. */
-      nav: { busy: () => boolean; step: (dir: 1 | -1) => void; where: () => number; stations: StepNav['stations']; touch: boolean };
+      nav: { busy: () => boolean; step: (dir: 1 | -1) => void; where: () => number; stations: StepNav['stations']; touch: boolean; paperTop: () => number };
       /** The sound toggle (Tone.js loads only after the first press). */
       sound: ReturnType<typeof mountSoundToggle>;
     };
@@ -44,8 +54,11 @@ function boot() {
   window.scrollTo(0, 0);
   const root = document.documentElement;
   root.classList.add('js');
-  // Every a[href="#contact"] opens the AI chat (lazy chunk); see src/chat/launcher.ts.
+  // Every a[href="#contact"] opens the AI chat (lazy chunk); see src/chat/launcher.ts. Once, for the whole page.
   initChatLauncher();
+  // the paper page's behaviour: its header (transparent at its own top, the menu) and prints with a missing layer
+  initHeader();
+  initPrints();
   root.classList.toggle('reduced', env.reduced);
 
   initLoader();
@@ -79,10 +92,37 @@ function boot() {
   director.mount();
   director.init();
 
-  /* ---- touch: one swipe = one beat; everywhere: the opening plays on time ---- */
-  const footer = mountFooter();
-  const nav = new StepNav({ director, lenis, touch: env.touch, footer, free: [{ scene: CONFIG.skip.scene, tail: 24 }] });
+  /* ---- touch: one swipe = one beat through the film, native scrolling in the paper page; everywhere: the
+     opening plays on time ---- */
+  const nav = new StepNav({ director, lenis, touch: env.touch });
   nav.mount();
+
+  /* ---- the paper page, prepared while the film nears its end (not before: nothing of it may weigh on the
+     film's first screen). Its hero picture is lazy in this page; it is fetched from scene 10 on, as are the
+     hand-cut numerals. A jump straight to the paper page (skip link, a #hash) prepares it at once. ---- */
+  const paper = document.getElementById('paper')!;
+  // the seam: the paper page overlaps the film's last screen and the ember opens onto it (src/ui/seam.ts)
+  const seam = mountSeam({ director, paper, reduced: env.reduced });
+  const stageH = () => seam.resize(stage.getBoundingClientRect().height);
+  stageH();
+  bus.on('resize', stageH);
+  let paperReady = false;
+  const preparePaper = () => {
+    if (paperReady) return;
+    paperReady = true;
+    root.classList.add('paper-near');
+    const hero = paper.querySelector<HTMLImageElement>('img[data-hero-img]');
+    if (hero) {
+      hero.loading = 'eager';
+      hero.fetchPriority = 'high';
+      // decoded ahead, so it is painted the first time the ember opens onto it
+      requestAnimationFrame(() => void hero.decode().catch(() => {}));
+    }
+    initNumerals(paper);
+  };
+  const near = director.scenes.length - 3; // scene 10: the table
+  bus.on('scene:enter', (e) => e.index >= near && preparePaper());
+  if (location.hash.length > 1 && location.hash !== '#top') preparePaper();
 
   if (gl) {
     gl.onLost = () => {
@@ -102,25 +142,19 @@ function boot() {
   setBp();
   bus.on('resize', setBp);
 
-  /* ---- skip link «דלג לתוכן»: jumps to CONFIG.skip (scene 11, the readable section) ---- */
-  const skipP = () => {
-    const r = director.api.scene(CONFIG.skip.scene);
-    return CONFIG.skip.at === 'end' ? r.end - 0.01 : r.start + 0.5;
-  };
+  /* ---- skip link «דלג לתוכן»: to the top of the paper page, focus on its main ---- */
+  const main = document.getElementById(CONFIG.skip.target);
   chrome.skip.addEventListener('click', (e) => {
+    if (!main) return;
     e.preventDefault();
-    director.seek(skipP(), true);
-    requestAnimationFrame(() =>
-      requestAnimationFrame(() => {
-        // the scene's section (a focus target that is not itself a control); Tab continues inside it
-        const target = document.querySelector<HTMLElement>(`[data-scene="${CONFIG.skip.scene}"]`) ?? (director.bp === 'm' ? chrome.ctaBar : chrome.cta);
-        target.focus({ preventScroll: true });
-      }),
-    );
+    preparePaper();
+    nav.toPaper();
+    requestAnimationFrame(() => requestAnimationFrame(() => main.focus({ preventScroll: true })));
   });
-  // the CTAs open the chat (launcher.ts, capture phase); without it they jump to #contact in the footer
+  // the CTAs open the chat (launcher.ts, capture phase); without it they jump to #contact in the colophon
   chrome.cta.href = chrome.ctaBar.href = CONFIG.cta.href;
   chrome.cta.textContent = chrome.ctaBar.textContent = CONFIG.cta.label;
+  // the film's logotype: back to the start of the film (the paper header's logo leads to the paper page's top)
   chrome.logo.addEventListener('click', (e) => {
     e.preventDefault();
     if (env.touch) nav.home();
@@ -153,8 +187,10 @@ function boot() {
   bus.on('progress', (e) => {
     if (e.p > opened + 3) endHint();
     setBar(e.ratio);
-    root.classList.toggle('skip-off', e.p >= skipP() - 1);
   });
+  /* the hand-over: from the film's last shot (12·3, the ember opens the paper) on, the film's chrome leaves and
+     the paper page's header takes over */
+  const lastShot = director.frames[director.frames.length - 1];
 
   mountGrain(document.getElementById('grain')!, env.reduced);
 
@@ -172,9 +208,8 @@ function boot() {
     lenis?.raf(time * 1000);
     director.tick(performance.now());
     ember.apply();
-    const ft = footer.getBoundingClientRect().top;
-    chrome.overrideInk(ft < 64 ? 'light' : null);
-    bar?.classList.toggle('off', ft < window.innerHeight * 0.92);
+    seam.tick();
+    root.classList.toggle('film-out', director.p >= lastShot.start + 0.5);
   });
 
   document.fonts?.ready.then(() => ScrollTrigger.refresh());
@@ -196,8 +231,9 @@ function boot() {
         lenis?.start();
         nav.resume();
       },
+      to: (y: number) => (lenis ? lenis.scrollTo(y, { immediate: true, force: true }) : window.scrollTo(0, y)),
     },
-    nav: { busy: () => nav.busy(), step: (d) => nav.step(d), where: () => nav.where(), stations: nav.stations, touch: env.touch },
+    nav: { busy: () => nav.busy(), step: (d) => nav.step(d), where: () => nav.where(), stations: nav.stations, touch: env.touch, paperTop: () => nav.paperTop() },
     sound,
   };
 }

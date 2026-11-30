@@ -3,8 +3,17 @@
 The relief-print ("woodcut on warm paper") system for the rebuilt site. Source of truth: `PRINT-BRIEF.md`
 (wins on conflicts), then `media-src/spec/BLOCK-AND-PRINT.md` and `PRINT-RESTYLE-PROMPT.md`.
 `site/specimen.html` is the specimen: every component on every ground, with real copy and photographs. Open it
-(`npm run build && npx vite preview`, then `/specimen.html`) before composing a band. `site/print.html` is the real
-page composed from this system (entry `main.ts`, page layout in `styles/page.css`).
+(`npm run build && npx vite preview`, then `/specimen.html`) before composing a band.
+
+**The paper page's markup lives once, in `page.html`** (header, main, colophon, wrapped in
+`div.paper.ground-paper#paper`). The Vite plugin `paper-page` (`site/vite.config.ts`) injects it at build time (and in
+dev) where a page has the marker comment `<!-- paper-page -->`:
+- `site/index.html`, the site: the film (`src/main.ts`) and, directly after it, the paper page (marker
+  `<!-- paper-page film -->`: the hero picture becomes `loading="lazy"`; `src/main.ts` fetches and decodes it as the
+  film nears its end). The film's entry imports `styles/index.css` + `styles/page.css` before its own CSS and runs
+  `initHeader()`, `initPrints()`, `initNumerals()` (deferred) and the chat launcher once for the whole page.
+- `site/print.html`, the paper page alone (review), entry `main.ts`, page layout in `styles/page.css`.
+Edit `page.html`, never the built pages. The seam between film and paper page: `src/ui/seam.ts`.
 
 ## Wiring a page
 
@@ -17,10 +26,11 @@ page composed from this system (entry `main.ts`, page layout in `styles/page.css
 <body class="ground-paper"> <a class="skip-link" href="#main">דלג לתוכן</a> <header …> <main id="main" tabindex="-1"> …
 ```
 
-`main.ts` (the real page) imports `styles/index.css` + `styles/page.css` and runs `initHeader()`, `initPrints()` and the
+`main.ts` (print.html) imports `styles/index.css` + `styles/page.css` and runs `initHeader()`, `initPrints()` and the
 chat launcher; a page with a form also calls `initForms()` (as `specimen.ts` does). Everything renders
 without JS. Do not import `specimen.ts` / `styles/specimen.css` on real pages. The Vite config builds
-`index.html`, `print.html` and `specimen.html` with per-entry CSS (`cssCodeSplit: true`), so the old film's CSS never mixes in.
+`index.html`, `print.html` and `specimen.html` with per-entry CSS (`cssCodeSplit: true`): the film's own CSS
+(`src/styles/main.css`) is only in `index.html`, where it follows the system's CSS and borrows its tokens and buttons.
 The AI chat: `main.ts` imports `initChatLauncher` from `src/chat/launcher.ts`; every `a[href="#contact"]` opens it.
 
 ## Files
@@ -93,7 +103,8 @@ Every LTR value (phone, email, handle) in `<bdi dir="ltr">`. Letter-spacing is 0
   </div>
 </header>
 ```
-Opaque paper by default; JS adds `.is-top` at the very top (transparent). Below 75rem the nav collapses
+Opaque paper by default; JS adds `.is-top` while the header sits at its own place (transparent): the top of
+print.html, the top of the paper page in index.html (a sentinel just before the header). Below 75rem the nav collapses
 behind the menu button (full-screen list, page inert, Escape closes); without JS the nav shows open under the
 bar. Below 26rem the menu button is icon-only. The header action is a **secondary** button so the hero's
 primary is the only filled one on screen. Current page link: `aria-current="page"` (underlined).

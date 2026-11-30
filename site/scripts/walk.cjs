@@ -1,5 +1,6 @@
-// Whole-site QA walk: every frame, inside every scene boundary, positions in 11 and 12,
-// the footer, then the whole site backwards. Records the photo IDs drawn per frame.
+// Whole-film QA walk: every frame, inside every scene boundary, positions in 12 (the lens closing,
+// the ember opening onto the paper page), the seam into the paper page and the colophon, then the
+// whole film backwards. Records the photo IDs drawn per frame (and the paper page's photographs).
 // node scripts/walk.cjs <outdir> [d|m|both] [query] [reduced] [port] [fwd|back|both]
 const { chromium } = require('playwright');
 const fs = require('fs');
@@ -16,8 +17,7 @@ const EXTRA = {
   '01.1': [0.3, 0.9], '01.3': [0.1, 0.9], '03.1': [0.4, 0.9], '03.2': [0.3, 0.95],
   '04.1': [0.6], '04.2': [0.6], '04.3': [0.6],
   '06.3': [0.2, 0.8], '09.1': [0.1, 0.5, 0.9], '10.4': [0.3, 0.9],
-  '11.1': [0.02, 0.15, 0.3, 0.45, 0.6, 0.75, 0.9, 0.995],
-  '12.1': [0.3, 0.8], '12.2': [0.2, 0.5, 0.8, 0.97], '12.3': [0.4, 0.97],
+  '12.1': [0.3, 0.8], '12.2': [0.2, 0.5, 0.8, 0.97], '12.3': [0.15, 0.4, 0.7, 0.97],
 };
 
 (async () => {
@@ -69,7 +69,7 @@ const EXTRA = {
     const shot = async (name) => {
       await page.screenshot({ path: `${out}/${bp}-${name}.png`, clip: { x: 0, y: 0, ...vps[bp] } });
     };
-    /** visible stage text + DOM photos (scene 11) + chrome state */
+    /** visible stage text + the paper page's photographs on screen + chrome state */
     const probe = () =>
       page.evaluate(() => {
         const st = window.eliran.state();
@@ -84,15 +84,16 @@ const EXTRA = {
           const ws = el.classList.contains('tx') ? [...el.querySelectorAll('.w, .tx-sub')] : [];
           return !ws.length || ws.some((w) => +getComputedStyle(w).opacity > 0.05);
         };
-        const texts = [...document.querySelectorAll('#text-layer .tx, #text-layer .k47-cta, .s12-btn, .s11 h2, .s11 .s11-btn')]
+        const texts = [...document.querySelectorAll('#text-layer .tx, #text-layer .k47-cta')]
           .filter(vis)
           .map((el) => ({ frame: el.dataset.frame || el.className.split(' ').slice(0, 2).join('.'), text: el.textContent.trim().replace(/\s+/g, ' ') }));
-        const dom = [...document.querySelectorAll('.s11 img')].filter(vis).map((i) => (i.currentSrc.match(/img\/([^-]+)-/) || [])[1]).filter(Boolean);
+        const dom = [...document.querySelectorAll('#paper .plate img')].filter(vis).map((i) => (i.currentSrc.match(/(?:img|plates)\/(?:\d\d-)?([^-]+)-/) || [])[1]).filter(Boolean);
         const h = document.documentElement;
         return {
           ...st,
           ink: h.dataset.ink,
           cta: h.classList.contains('cta-on'),
+          filmOut: h.classList.contains('film-out'),
           inframe: h.classList.contains('cta-inframe'),
           texts,
           dom,
@@ -145,21 +146,18 @@ const EXTRA = {
           k++;
         }
       }
-      // 12 → footer seam and the footer
+      // past the film: the paper page's first screen in place, then down through the page to the colophon
       const H = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
-      const trackEnd = await page.evaluate(() => window.eliran.director.scrollY(window.eliran.director.total));
-      for (const [dy, tag] of [[0.35, 'seam1'], [0.7, 'seam2']]) {
-        const y = trackEnd + (H - trackEnd) * dy;
-        await page.evaluate((y) => window.scrollTo(0, y), y);
+      const top = await page.evaluate(() => window.eliran.nav.paperTop());
+      for (const [dy, tag] of [[0, 'paper-top'], [0.08, 'paper1'], [0.3, 'paper2'], [0.55, 'paper3'], [0.8, 'paper4'], [1, 'colophon']]) {
+        const y = top + (H - top) * dy;
+        await page.evaluate((y) => window.eliran.scroll.to(y), y);
         await sleep(1500);
         const pr = await probe();
         pr.name = `zz-${tag}`;
         report[bp].push(pr);
         await shot(`${String(k++).padStart(3, '0')}-zz-${tag}`);
       }
-      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-      await sleep(1800);
-      await shot(`${String(k++).padStart(3, '0')}-zz-footer`);
     }
     if (dirs !== 'fwd') {
       // backwards: from the end, step over each scene boundary in reverse

@@ -7,18 +7,47 @@ working. Where this brief and the template differ, this brief wins.
 
 ## What is being built
 
-The cinematic scroll film (full-bleed photos, text over pictures, WebGL, step navigation) is retired. The site
-becomes one normally scrolling page on warm paper, built band by band, plus a short optional opening film made
-of page elements. Hebrew only, right-to-left. Vite + TypeScript, no framework, no UI library.
+One page in two parts, Hebrew only, right-to-left, Vite + TypeScript, no framework, no UI library:
 
-Owner's decisions: paper page + short opening film; oak green as the ground ink; the sequence is the nine verbs
-of the evening; quality is not to be compromised.
+1. **The film** opens the site, as it was: the cinematic scroll-driven film of full-bleed real photographs with text
+   (scenes 00–10, then 12: «בואו נקבע ערב.», the lens closing onto the ember). Desktop scrolls through it freely;
+   on touch it moves beat by beat (one swipe = one shot). It is the stated exception to "no text over pictures".
+2. **The paper page** follows it on the same page: a normally scrolling page on warm paper, built band by band in
+   the relief-print language below (hero, statement, the sequence of nine verbs, the index of services, the table,
+   who, how to book, the ember call band, the colophon).
+
+**The seam.** The film's last shot (12·3) opens from the ember point onto the paper page itself: the paper page
+overlaps the film's last screen, is held in place and revealed through a circle that grows from the ember, and from
+the film's last frame on it scrolls like any page (`site/src/ui/seam.ts`). On touch, entering the paper page releases
+the film's beat-by-beat lock to native scrolling for the whole page; a swipe down at its top steps back into the
+film's last station; native scrolling that overshoots its top settles on that top. Reduced motion: the paper page
+fades in once in place. Without JavaScript there is no film: the page is the paper page alone.
+
+**One visual language for chrome and controls.** During the film its fixed chrome (logotype in the corner, «לתאם ערב»:
+the print button on desktop and a paper bar with the print button on phones, sound, hint, progress line, skip link)
+uses this system's tokens, IBM Plex Sans Hebrew and buttons; the logotype lands in the paper header's logo form.
+From the film's last shot on that chrome leaves and the paper page's own header takes over: no doubled logo, CTA or
+bar at any position. «דלג לתוכן» goes to the top of the paper page and focuses its main.
+
+**One source.** The paper page's markup lives once, in `site/src/print/page.html`, injected by a small Vite plugin
+into `site/index.html` (after the film) and `site/print.html` (the paper page alone, for review).
+`site/specimen.html` shows the system.
+
+**Every photograph once per breakpoint across the whole page.** On phones the film's montage (02) shows the nine
+verbs on photographs that are not the paper sequence's plates; the table band uses photographs the film does not.
+One stated callback: on desktop the montage's last word, «לרקוד.», is 528572, which is also plate 09 (the only other
+dancing photograph, 528569, is the film's 08·3).
+
+Owner's decisions: the film stays as the opening and the paper page follows it on the same page; one visual language
+for chrome and controls; his photographs remain the main thing; oak green as the ground ink; the sequence is the nine
+verbs of the evening; quality is not to be compromised.
 
 ## The block and the print
 
 - **The block:** the real photographs of Eliran's evenings (catalog in `research/catalog/*.jsonl`, renditions in
-  `site/public/img/`, manifest `site/src/data/assets.json`, originals in `media-src/src/`). Every photograph
-  appears as a plate, and each photograph appears once on the site.
+  `site/public/img/`, manifest `site/src/data/assets.json`, originals in `media-src/src/`). On the paper page every
+  photograph appears as a plate; across the whole page (film and paper page) each photograph appears once per
+  breakpoint.
 - **The print:** woodcut. Everything that is not a photograph is flat ink on paper.
 - **Ornament sources, and only these:** the cooking tripod, a chain link, a fish, an oak leaf and acorn.
   No borrowed decorative traditions.
@@ -39,7 +68,8 @@ Supporting tones are mixed from paper and dark ink only (raised paper, darker pa
 ## Type
 
 - Display: Frank Ruhl Libre (already self-hosted, variable). Statements at 800.
-- Text: IBM Plex Sans Hebrew 400/500/600, self-hosted and subset. Bellefair and Noto Sans Hebrew are dropped.
+- Text: IBM Plex Sans Hebrew 400/500/600, self-hosted and subset, also the film's UI text. Noto Sans Hebrew is
+  dropped; Bellefair remains only for the film's display of the name in scene 03 (it hands over to the logo form).
 - Hebrew rules from the template: letter-spacing 0 everywhere, body 1.125rem at line-height 1.7, display line
   heights about 0.1 looser. Logical CSS properties only. Left-to-right values (phone, email, handles) in
   `<bdi dir="ltr">`.
@@ -96,8 +126,10 @@ No FAQ, testimonials, prices or guest numbers until the owner supplies a real fa
 
 ## Retire (stays in git history)
 
-`site/src/engine/*`, `site/src/scenes/*`, `site/src/render/*`, the scene data files once their copy has been
-carried over, OGL, Lenis, GSAP if nothing needs it, the walk/touch test scripts for the film.
+Retired when the film and the paper page were joined: the film's old scene 11 ("how it works", `site/src/scenes/s11-how.ts`,
+`site/src/ui/s11.*`, `site/src/data/scenes-11.ts`, `art-11.ts`, `s11-content.ts`), the 12·3 closing button, the old
+footer (`site/src/ui/footer.*`), the Noto Sans Hebrew UI font and the scene-11 test scripts. The paper page replaces
+them. The film's engine, scenes, renderers, OGL, Lenis and GSAP stay: the film is the opening.
 
 ## Working rules for agents
 

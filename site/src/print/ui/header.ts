@@ -1,7 +1,8 @@
 /**
  * Header behaviour (styles/components/header.css).
- * - `.is-top` while the page sits at its very top: the header turns transparent over the first band.
- *   Without JS the class is never added, so the header stays opaque paper (the safe state).
+ * - `.is-top` while the header sits at its own place in the page (the top of print.html; in index.html, the top
+ *   of the paper page after the film): it is transparent over the first band. Without JS the class is never
+ *   added, so the header stays opaque paper (the safe state).
  * - Below 75rem the menu button opens a full-screen list. While open: the rest of the page is inert,
  *   the page does not scroll, Escape closes and returns focus to the button, choosing a link closes.
  *
@@ -12,11 +13,12 @@ export function initHeader(root: ParentNode = document): void {
   const header = root.querySelector<HTMLElement>('[data-header]');
   if (!header) return;
 
-  // transparent at the top: a 1px sentinel at the top of the document
+  // transparent at its own place: a 1px sentinel just before the header (absolutely positioned at its static
+  // position, so it takes no room)
   const sentinel = document.createElement('div');
   sentinel.setAttribute('aria-hidden', 'true');
-  sentinel.style.cssText = 'position:absolute;inset-block-start:0;inline-size:1px;block-size:1px;pointer-events:none';
-  document.body.prepend(sentinel);
+  sentinel.style.cssText = 'position:absolute;inline-size:1px;block-size:1px;pointer-events:none';
+  header.before(sentinel);
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(([e]) => header.classList.toggle('is-top', e.isIntersecting)).observe(sentinel);
   }
@@ -26,7 +28,14 @@ export function initHeader(root: ParentNode = document): void {
   if (!button || !nav) return;
   const wide = window.matchMedia('(min-width: 75rem)');
 
-  const others = () => Array.from(document.body.children).filter((el) => el !== header && !el.contains(header)) as HTMLElement[];
+  // everything but the header: its siblings at every level up to the body
+  const others = () => {
+    const out: HTMLElement[] = [];
+    for (let el: HTMLElement | null = header; el && el !== document.body; el = el.parentElement) {
+      for (const sib of Array.from(el.parentElement?.children ?? [])) if (sib !== el && sib instanceof HTMLElement) out.push(sib);
+    }
+    return out;
+  };
 
   const set = (open: boolean, restoreFocus = false) => {
     header.classList.toggle('is-open', open);

@@ -2,10 +2,11 @@ import type { SceneDef } from '../engine/types';
 import s12 from '../scenes/s12-close';
 
 /**
- * Scene 12 · סגירה (110vh) — the opening played backwards (00 + 01 reversed):
- * the picture contracts into the round lens, the lens closes onto the ember (G01) and
- * dims to the single ember point of scene 00, and the point becomes the button.
- * The module draws the lens (12·2), the text and the button (12·3).
+ * Scene 12 · סגירה (130vh) — the opening played backwards (00 + 01 reversed), then the hand-over:
+ * the picture contracts into the round lens, the lens closes onto the ember (G01) and dims to the
+ * single ember point of scene 00; then the point opens the paper (12·3): a circle of the paper page's
+ * paper grows out of it until the screen is paper, and the paper page rises under it as the first
+ * paper screen (its header, the hero). The module draws the lens (12·2) and the paper (12·3).
  */
 const scene12: SceneDef = {
   id: '12',
@@ -32,9 +33,10 @@ const scene12: SceneDef = {
       cue: { accent: 'lens-close' },
     },
     {
-      // black; the point becomes the button «לתאם ערב»
+      // the point opens the paper: the film's chrome leaves (main.ts), the sound closes with a click
+      // (sound/engine.ts), and the paper page follows
       id: '12.3',
-      len: 30,
+      len: 50,
       cut: 'hard',
       d: { layout: 'black' },
       cue: { accent: 'click' },

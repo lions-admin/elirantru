@@ -50,30 +50,12 @@
   clip-path: inset(0 0 0 100%);
 }
 
-/* 06·4: the first in-flow call to action — a paper button, distinct from the charcoal chrome CTA */
+/* 06·4: the first in-flow call to action — the paper page's primary print button, large (ember block, charcoal
+   text, a paper outline over the photograph; .film's role variables). The fixed CTAs step aside meanwhile. */
 .k47-cta {
   position: absolute;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 60px;
-  padding: 0 40px;
-  border-radius: 999px;
-  background: rgba(246, 242, 234, 0.96);
-  box-shadow: 0 12px 40px rgba(18, 17, 16, 0.32);
-  font: 500 19px/1 var(--ui);
-  color: var(--char);
-  text-decoration: none;
   white-space: nowrap;
   pointer-events: auto;
   opacity: 0;
   visibility: hidden;
-  transition: background-color 0.3s ease;
-}
-.k47-cta:hover {
-  background: rgba(238, 232, 220, 1);
-}
-.k47-cta:focus-visible {
-  outline-color: var(--paper);
-  outline-offset: 4px;
 }

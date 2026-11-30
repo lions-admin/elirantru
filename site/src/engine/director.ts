@@ -275,12 +275,11 @@ export class Director {
     const si = Math.max(0, this.curScene);
     loader.preload(this.sceneAssets(si), true);
     loader.preload(this.sceneAssets(si + 1));
-    // Charcoal masks and the footer emblem are not first-screen weight: fetched from scene 02 on
-    // (04–06 masks) and from the last two scenes (footer emblem); CSS keeps them hidden until ready.
+    // Charcoal masks are not first-screen weight: fetched from scene 02 on (04–06 masks); CSS keeps them
+    // hidden until ready.
     const root = document.documentElement;
     if (si >= 2 && !root.classList.contains('gfx-ready'))
       void loader.preloadGfx(['stroke-line', 'frame-triangle', 'frame-circle']).then(() => root.classList.add('gfx-ready'));
-    if (si >= this.scenes.length - 2) void loader.preloadGfx(['emblem']).then(() => root.classList.add('emblem-ready'));
   }
 
   /* ---------- text ---------- */

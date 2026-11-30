@@ -19,10 +19,13 @@ import type { Director } from './director';
  *    accelerate into the cut, settle into the rest. A forward input during a move is queued
  *    (one at most); during a timed group it skips the rest of the group; a backward input
  *    reverses. A move that would flash more than two shots jumps instead (a single cut).
- *  - The reading section (scene 11, CONFIG.skip.scene) and the footer scroll natively: the
- *    lock is released inside them and engaged again when the visitor leaves them (by a swipe
- *    at their edge, or when momentum carries the page out: it is stopped and settles on the
- *    nearest station).
+ *  - The film's last shot is the hand-over (12·3: the ember opens onto the paper page, src/ui/seam.ts)
+ *    and its station is the paper page's top: one move plays the hand-over and rests with the paper
+ *    page's first screen (its header and hero) in place. The whole paper page then scrolls natively: the lock is
+ *    released there. At its top a swipe down (or ArrowUp / PageUp) steps back into the film's
+ *    last station; native scrolling (momentum, a drag) that carries the page above the paper
+ *    page's top is stopped and settles on that top, so nothing pulls the visitor into the film
+ *    unasked and nothing holds them in the page.
  *
  * Desktop (fine pointer) keeps free wheel/trackpad scrolling; only the timed opening runs there
  * and any wheel, key or pointer input cancels it.
@@ -31,20 +34,17 @@ import type { Director } from './director';
 export interface StepNavOpts {
   director: Director;
   lenis: Lenis | null;
-  /** Scene ids that scroll natively (the reading section), with the vh at their end where the content rests. */
-  free: { scene: string; tail: number }[];
   /** Beat-by-beat touch navigation (else only the timed opening). */
   touch: boolean;
-  footer: HTMLElement;
 }
 
 interface Station {
   /** first and last (resting) frame index */
   first: number;
   last: number;
-  /** rest position, vh (Infinity = the end of the page: the footer) */
+  /** rest position, vh (the film's end for the paper page: its first screen is then in place) */
   p: number;
-  kind: 'shot' | 'opening' | 'lens' | 'timed' | 'free' | 'footer';
+  kind: 'shot' | 'opening' | 'lens' | 'timed' | 'paper';
   id: string;
 }
 
@@ -68,6 +68,10 @@ const REST = 0.62;
 const MONTAGE_SHOT = 1.15; // s per montage word (ART-DIRECTION: 1.0–1.4s)
 const MONTAGE_MAX_LEN = 20; // vh: shots this short were cut for the montage beat
 const EPS = 0.2;
+/** px of slack at the paper page's top */
+const TOP_SLACK = 2;
+/** s: the hand-over (the ember opens onto the paper page) */
+const HANDOVER = 1.3;
 
 export class StepNav {
   readonly stations: Station[] = [];
@@ -78,7 +82,7 @@ export class StepNav {
   private paused = false;
   private lastSeekByUs = 0;
   private extUntil = 0;
-  private zone: 'film' | 'free' = 'film';
+  private zone: 'film' | 'paper' = 'film';
   private gesture: { x: number; y: number; t: number; mode: 'nav' | 'free' | 'off' | null; multi: boolean; target: EventTarget | null } | null = null;
   /** station a running move started from, and its direction */
   private from = 0;
@@ -94,7 +98,7 @@ export class StepNav {
     this.d = o.director;
     this.build();
     o.director.onSeek = () => {
-      // an outside jump (skip link, scene 11 focus, tests): stop, stay where it lands
+      // an outside jump (logo, tests): stop, stay where it lands
       this.stop();
       this.extUntil = performance.now() + 600;
     };
@@ -125,11 +129,10 @@ export class StepNav {
   private build() {
     const d = this.d;
     const fs = d.frames;
-    const free = new Set(this.o.free.map((f) => f.scene));
     const st = this.stations;
-    for (let i = 0; i < fs.length; i++) {
+    // every shot but the last; the last is the hand-over to the paper page (below)
+    for (let i = 0; i < fs.length - 1; i++) {
       const f = fs[i];
-      const sid = d.scenes[f.scene].id;
       const cut = f.def.cut ?? 'hard';
       const prev = st[st.length - 1];
       if (f.scene === 0) {
@@ -137,11 +140,6 @@ export class StepNav {
           prev.last = i;
           prev.p = this.restOf(i, 0.6);
         } else st.push({ first: i, last: i, p: this.restOf(i), kind: 'opening', id: f.def.id });
-        continue;
-      }
-      if (free.has(sid)) {
-        if (prev?.kind === 'free' && d.frames[prev.first].scene === f.scene) prev.last = i;
-        else st.push({ first: i, last: i, p: f.start + 0.6, kind: 'free', id: sid });
         continue;
       }
       if (this.isSpacer(i)) continue; // passed through on the way to the next station
@@ -159,14 +157,13 @@ export class StepNav {
       }
       st.push({ first: i, last: i, p: this.restOf(i), kind: timed ? 'timed' : 'shot', id: f.def.id });
     }
-    st.push({ first: fs.length - 1, last: fs.length - 1, p: Infinity, kind: 'footer', id: 'footer' });
+    st.push({ first: fs.length - 1, last: fs.length - 1, p: d.total, kind: 'paper', id: 'paper' });
   }
 
   /** The station whose range holds position p (a range runs to the next station's first shot). */
   stationAt(p: number): number {
     const fs = this.d.frames;
-    if (p >= this.d.total) return this.stations.length - 1;
-    for (let k = this.stations.length - 2; k >= 0; k--) if (p >= fs[this.stations[k].first].start - 1e-6) return k;
+    for (let k = this.stations.length - 1; k >= 0; k--) if (p >= fs[this.stations[k].first].start - 1e-6) return k;
     return 0;
   }
 
@@ -179,7 +176,11 @@ export class StepNav {
     return Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
   }
   private yOf(p: number) {
-    return p === Infinity ? this.maxY() : Math.min(this.d.scrollY(p), this.maxY());
+    return Math.min(this.d.scrollY(p), this.maxY());
+  }
+  /** Scroll position (px) of the paper page's top: its header at the top of the screen (the film's end). */
+  paperTop() {
+    return this.yOf(this.d.total);
   }
   private curP() {
     const y = window.scrollY;
@@ -236,22 +237,31 @@ export class StepNav {
   private path(p0: number, k: number): Seg[] {
     const st = this.stations[k];
     const fs = this.d.frames;
+    const total = this.d.total;
     const segs: Seg[] = [];
-    if (st.kind === 'footer') {
-      const f0 = this.frameAt(p0);
-      if (this.between(f0, fs.length) > 2) segs.push({ p: this.d.total - EPS, dur: 0, ease: 'none', jump: true });
-      segs.push({ p: Infinity, dur: 0.9, ease: 'power2.inOut' });
-      return segs;
-    }
-    // back into a native-scrolling section: arrive at its end, where its content rests
-    const target = st.kind === 'free' && st.p < p0 ? fs[st.last].end - 1 : st.p;
+    const target = st.p;
     let p = p0;
     let f0 = this.frameAt(p0);
+    if (st.kind === 'paper') {
+      // the hand-over plays (the ember opens onto the paper page) and rests with its first screen in place
+      const f = fs[st.first];
+      if (p < f.start && this.between(f0, st.first) > 2) {
+        segs.push({ p: f.start + EPS, dur: 0, ease: 'none', jump: true });
+        p = f.start + EPS;
+      }
+      const share = Math.min(1, Math.max(0, (target - p) / (target - f.start)));
+      if (share > 0) segs.push({ p: target, dur: Math.max(0.25, HANDOVER * share), ease: share > 0.9 ? 'sine.inOut' : 'power2.out', frame: st.first });
+      return segs;
+    }
+    if (target < p0 && p0 > total + EPS) {
+      // back from inside the paper page (not from its top): to its top first, then the hand-over in reverse
+      segs.push({ p: total, dur: 0.5, ease: 'power2.inOut' });
+      f0 = fs.length - 1;
+    }
     if (target < p0) {
       // backwards: one tween (a lens group plays in reverse); jump when it would flash shots
       if (this.between(f0, st.last) > 2) {
-        p = fs[st.last].end - EPS;
-        segs.push({ p, dur: 0, ease: 'none', jump: true });
+        segs.push({ p: fs[st.last].end - EPS, dur: 0, ease: 'none', jump: true });
         f0 = st.last;
       }
       const n = this.between(f0, st.last) + (f0 !== st.last ? 1 : 0);
@@ -259,6 +269,7 @@ export class StepNav {
       return segs;
     }
     // forwards: accelerate into the station's first cut, then play its shots on their time
+    p = p0;
     const start = fs[st.first].start;
     if (p < start) {
       if (this.between(f0, st.first) > 2) {
@@ -321,25 +332,13 @@ export class StepNav {
     for (const s of segs) {
       if (env.reduced) {
         if (s.approach) continue;
-        const hold = s.frame !== undefined && s.p !== this.stations[k].p && s.p !== Infinity ? (fs[s.frame].start + fs[s.frame].end) / 2 : s.p;
+        const hold = s.frame !== undefined && s.p !== this.stations[k].p ? (fs[s.frame].start + fs[s.frame].end) / 2 : s.p;
         tl.call(() => put(hold));
         if (s.frame !== undefined && this.stations[k].kind === 'timed') tl.to({}, { duration: s.dur });
         continue;
       }
       if (s.jump || s.dur <= 0) {
         tl.call(() => put(s.p));
-        continue;
-      }
-      if (s.p === Infinity) {
-        // the footer: from the end of the film to the bottom of the page, in px
-        const y = { v: 0, a: 0 };
-        tl.to(y, {
-          v: 1,
-          duration: s.dur,
-          ease: s.ease,
-          onStart: () => void (y.a = window.scrollY),
-          onUpdate: () => this.setY(y.a + (this.maxY() - y.a) * y.v),
-        });
         continue;
       }
       tl.to(o, { p: s.p, duration: s.dur, ease: s.ease, onUpdate: () => this.setY(this.yOf(o.p)) });
@@ -375,7 +374,7 @@ export class StepNav {
     const k = this.stationAt(p);
     const st = this.stations[k];
     let to: number;
-    if (st.kind === 'free' || st.kind === 'footer' || Math.abs(p - st.p) <= 1) to = k + dir;
+    if (st.kind === 'paper' || Math.abs(p - st.p) <= 1) to = k + dir;
     else if (p < st.p) to = dir > 0 ? k : k - 1;
     else to = dir > 0 ? k + 1 : k;
     return Math.max(0, Math.min(n - 1, to));
@@ -470,15 +469,9 @@ export class StepNav {
     return (window.visualViewport?.scale ?? 1) > 1.02;
   }
 
-  private freeInfo(p: number) {
-    for (const f of this.o.free) {
-      const r = this.d.api.scene(f.scene);
-      if (p >= r.start && p < r.end) return { r, tail: f.tail };
-    }
-    return null;
-  }
-  private zoneOf(p: number): 'film' | 'free' {
-    return p >= this.d.total || this.freeInfo(p) ? 'free' : 'film';
+  /** The paper page (from its top on) scrolls natively; everything above it is the film. */
+  private zoneOf(p: number): 'film' | 'paper' {
+    return p >= this.d.total - TOP_SLACK / this.U() ? 'paper' : 'film';
   }
 
   private onStart = (e: TouchEvent) => {
@@ -509,19 +502,9 @@ export class StepNav {
     if (g.mode === 'nav' && e.cancelable) e.preventDefault();
   };
 
-  /** In a native-scrolling zone: a swipe that would leave it at its edge is a step instead. */
+  /** In the paper page: a swipe back (finger down) at its very top steps into the film instead. */
   private edgeTakeover(dy: number) {
-    const p = this.curP();
-    const y = window.scrollY;
-    const fi = this.freeInfo(p);
-    if (dy > 0) {
-      // finger down = back: at the top of the reading section, or the top of the footer
-      if (fi) return p <= fi.r.start + 1.5;
-      return y <= this.d.scrollY(this.d.total) + 2;
-    }
-    // finger up = forward: at the end of the reading section (its content rests there)
-    if (fi) return p >= fi.r.end - fi.tail - 1;
-    return false;
+    return dy > 0 && window.scrollY <= this.paperTop() + TOP_SLACK;
   }
 
   private onEnd = (e: TouchEvent) => {
@@ -564,12 +547,12 @@ export class StepNav {
       default:
         return;
     }
-    if (this.zone === 'free' && !this.edgeTakeover(dir > 0 ? -1 : 1)) return; // native scrolling
+    if (this.zone === 'paper' && !this.edgeTakeover(dir > 0 ? -1 : 1)) return; // native scrolling
     e.preventDefault();
     this.step(dir);
   };
 
-  /** Lock in the film, native scrolling in the free zones; momentum leaving a free zone is caught. */
+  /** Lock in the film, native scrolling in the paper page; native scrolling that leaves it upwards is caught. */
   private watch = () => {
     if (this.paused) return;
     const p = this.curP();
@@ -577,12 +560,11 @@ export class StepNav {
     if (z === this.zone) return;
     const was = this.zone;
     this.applyZone(z);
-    if (was === 'free' && z === 'film' && !this.tl && performance.now() > this.extUntil && performance.now() - this.lastSeekByUs > 100) {
-      // native scrolling (momentum) carried the page out of the reading section or the footer:
-      // stop it and settle on the station it reached
+    if (was === 'paper' && z === 'film' && !this.tl && performance.now() > this.extUntil && performance.now() - this.lastSeekByUs > 100) {
+      // native scrolling (momentum or a drag) carried the page above the paper page's top: stop it and settle
+      // on the station it reached (the paper page's top; a further swipe down enters the film)
       this.haltMomentum();
-      const k = this.stationAt(p);
-      this.go(k);
+      this.go(this.stationAt(p));
     }
   };
 
@@ -603,7 +585,15 @@ export class StepNav {
     requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.remove('nav-halt')));
   }
 
-  private applyZone(z: 'film' | 'free', force = false) {
+  /** The skip link: straight to the paper page's top (no film plays on the way). */
+  toPaper() {
+    this.stop();
+    this.extUntil = performance.now() + 600;
+    this.setY(this.paperTop());
+    if (this.o.touch) this.applyZone('paper');
+  }
+
+  private applyZone(z: 'film' | 'paper', force = false) {
     if (z === this.zone && !force) return;
     this.zone = z;
     document.documentElement.classList.toggle('nav-lock', z === 'film');

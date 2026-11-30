@@ -6,7 +6,7 @@
     <title>אלירן סמראי · שף פרטי</title>
     <meta name="description" content="אלירן סמראי, שף פרטי. בישול על אש פתוחה ועל חצובה, דגים ופירות ים, ארוחות פרטיות, אירועים אישיים וסדנאות בטבע." />
     <meta name="theme-color" content="#121110" />
-    <meta name="color-scheme" content="dark" />
+    <meta name="color-scheme" content="dark light" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="he_IL" />
     <meta property="og:site_name" content="אלירן סמראי" />
@@ -22,40 +22,37 @@
     <meta name="twitter:image" content="/og.jpg" />
     <link rel="icon" type="image/png" sizes="32x32" href="/icon-32.png" />
     <link rel="apple-touch-icon" href="/icon-180.png" />
+    <!-- first, before paint: with JS the film opens the page; without it the film is not rendered and the
+         page is the paper page alone -->
+    <script>document.documentElement.classList.add('js')</script>
   </head>
   <body>
-    <a class="skip" id="skip" href="#site-footer">דלג לתוכן</a>
+    <!-- The one skip link: during the film a quiet link at the bottom corner, otherwise shown on focus.
+         It lands on the top of the paper page (#main). -->
+    <a class="skip skip-link" id="skip" href="#main">דלג לתוכן</a>
 
-    <header class="chrome" id="chrome">
-      <a class="logo" id="logo" href="#top" aria-label="אלירן סמראי, לראש העמוד"><span class="logo-w" aria-hidden="true">אלירן</span><span class="logo-w" aria-hidden="true">סמראי</span></a>
-      <div class="chrome-slot" data-slot="sound"></div>
-      <a class="cta" id="cta" href="#contact">לתאם ערב</a>
-    </header>
-
-    <main id="top">
-      <h1 class="vh">אלירן סמראי · שף פרטי</h1>
+    <!-- THE FILM (src/main.ts): a scroll-driven film of full-bleed photographs. Its chrome (logotype, «לתאם ערב»,
+         sound, hint, progress) is fixed while it plays and leaves when the paper page arrives. -->
+    <div class="film" id="top" role="region" aria-label="הסרט: ערב של אש, מהגחלת ועד השולחן">
+      <div class="chrome" id="chrome">
+        <a class="film-logo" id="logo" href="#top" aria-label="אלירן סמראי, לתחילת הסרט"><span class="film-logo__name" aria-hidden="true"><span class="logo-w">אלירן</span><span class="logo-w">סמראי</span></span><span class="film-logo__corner" aria-hidden="true"><span class="film-logo__mark"></span><span>אלירן סמראי</span></span></a>
+        <div class="chrome-slot" data-slot="sound"></div>
+        <a class="cta btn btn--primary btn--sm" id="cta" href="#contact">לתאם ערב</a>
+      </div>
       <div class="track" id="track">
         <div class="stage" id="stage">
           <div class="text-layer" id="text-layer"></div>
-          <noscript><p class="noscript">לפני שיש אוכל, יש אש, זמן וידיים. אלירן סמראי, שף פרטי.</p></noscript>
         </div>
       </div>
-    </main>
+      <div class="cta-bar" id="cta-bar"><a class="btn btn--primary btn--sm" id="cta-bar-btn" href="#contact">לתאם ערב</a></div>
+      <div class="hint" id="hint" aria-hidden="true"><b class="hint-mark"><i></i></b><span>גללו</span></div>
+      <div class="progress" id="progress" aria-hidden="true"><i></i></div>
+      <div class="grain" id="grain" aria-hidden="true"></div>
+    </div>
 
-    <!-- The footer (src/ui/footer.ts fills it). Without JS, or if the chat fails to load,
-         every «לתאם ערב» link lands on #contact: WhatsApp and phone. -->
-    <footer class="site-footer" id="site-footer" aria-label="פרטי קשר">
-      <div class="ft-in">
-        <div class="ft-contact" id="contact" tabindex="-1">
-          <p>אלירן עונה בעצמו. <a href="https://wa.me/972542457300" rel="noopener">כתבו לו בוואטסאפ: <bdi>054-2457300</bdi></a></p>
-        </div>
-      </div>
-    </footer>
+    <!-- THE PAPER PAGE (single source: src/print/page.html, injected at build time; see vite.config.ts) -->
+    <!-- paper-page film -->
 
-    <a class="cta-bar" id="cta-bar" href="#contact">לתאם ערב</a>
-    <div class="hint" id="hint" aria-hidden="true"><b class="hint-mark"><i></i></b><span>גללו</span></div>
-    <div class="progress" id="progress" aria-hidden="true"><i></i></div>
-    <div class="grain" id="grain" aria-hidden="true"></div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

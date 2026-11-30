@@ -73,8 +73,18 @@ export default (): SceneModule & { assets: (bp: Bp) => string[] } => {
     return (api.vp().bp === 'm' && f.m) || f.d;
   };
 
+  /** The paper header's logo size (src/print/styles/components/header.css: 1.375rem, 1.125rem below 26rem). */
+  const cornerPx = () => (matchMedia('(max-width: 25.99rem)').matches ? 18 : 22);
   const measure = () => {
     const { w, h, bp } = api.vp();
+    measureCore(w, h, bp);
+    // the corner form, in em of the (unscaled) name, so that it lands at the header logo's size
+    logo.style.setProperty('--corner-em', (cornerPx() / geo.cornerFs).toFixed(4));
+    const corner = logo.querySelector<HTMLElement>('.film-logo__corner');
+    // its width on screen once in the corner: the sound toggle keeps clear of it (src/sound/toggle.ts)
+    if (corner) document.documentElement.style.setProperty('--logo-w', `${Math.round(corner.offsetWidth * (geo.cornerFs / geo.heroFs))}px`);
+  };
+  const measureCore = (w: number, h: number, bp: Bp) => {
     if (bp === 'm') {
       // full width, centred in the plate band above the lowered photo (mGeo); the glyphs end
       // well above the head (the glyph box runs ~0.1em past the element box at either end)
@@ -105,8 +115,11 @@ export default (): SceneModule & { assets: (bp: Bp) => string[] } => {
     }
   };
 
+  /** the corner form (the paper header's logo: emblem + Frank Ruhl Libre 700) fades in over the last of the morph */
+  const CORNER_FADE: [number, number] = [0.82, 1];
   const applyLogo = () => {
     const s = lerp(1, geo.cornerFs / geo.heroFs, m);
+    logo.style.setProperty('--k', clamp((m - CORNER_FADE[0]) / (CORNER_FADE[1] - CORNER_FADE[0]), 0, 1).toFixed(3));
     const right = lerp(geo.heroR, geo.cornerR, m);
     const top = lerp(geo.heroT, geo.cornerT, m);
     logo.style.transform = `translate3d(${(right - geo.W).toFixed(2)}px, ${top.toFixed(2)}px, 0) scale(${s.toFixed(4)})`;

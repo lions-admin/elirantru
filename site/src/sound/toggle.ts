@@ -11,17 +11,16 @@ import type { SoundEngine } from './engine';
 
 const KEY = 'eliran.sound';
 const CSS = `
-.snd{position:fixed;top:calc(13px + var(--sat));right:146px;z-index:22;display:inline-flex;align-items:center;gap:9px;min-height:44px;margin:0;padding:0 10px;border:0;border-radius:8px;background:none;color:var(--ink);font:400 13px/1 var(--ui);cursor:pointer;opacity:.9;-webkit-tap-highlight-color:transparent;text-shadow:0 0 8px rgba(18,17,16,.75),0 0 2px rgba(18,17,16,.6);transition:opacity .4s ease,color .5s ease,text-shadow .5s ease,visibility 0s}
-html[data-ink='dark'] .snd{text-shadow:0 0 6px rgba(246,242,234,.65),0 0 2px rgba(246,242,234,.55)}
+.snd{position:fixed;top:calc(16px + var(--sat));right:calc(30px + var(--logo-w,116px) + 18px);z-index:22;display:inline-flex;align-items:center;gap:9px;min-height:44px;margin:0;padding:0 10px;border:0;border-radius:var(--radius);background:none;color:var(--ink);font:400 .875rem/1 var(--font-sans);cursor:pointer;opacity:.9;-webkit-tap-highlight-color:transparent;text-shadow:0 0 8px var(--ink-halo),0 0 2px var(--ink-halo);transition:opacity .4s ease,color .5s ease,text-shadow .5s ease,visibility 0s}
 .snd:hover,.snd:focus-visible{opacity:1}
-.snd:focus-visible{outline:2px solid currentColor;outline-offset:0}
+.snd:focus-visible{outline:var(--focus-w) solid currentColor;outline-offset:0}
 .snd i{flex:none;width:9px;height:9px;border-radius:50%;box-shadow:inset 0 0 0 1.5px currentColor;transition:background-color .5s ease,box-shadow .5s ease}
-.snd[aria-pressed='true'] i{background:var(--ember);box-shadow:0 0 10px 1px rgba(200,100,46,.5)}
+.snd[aria-pressed='true'] i{background:var(--ember);box-shadow:none}
 .snd[aria-busy='true'] i,.snd.was-on[aria-pressed='false'] i{animation:snd-b 1.6s ease-in-out infinite alternate}
 @keyframes snd-b{to{opacity:.35}}
 .snd.yield{opacity:0;visibility:hidden;transition:opacity .25s ease,visibility 0s linear .25s}
 html.bp-m .snd{top:auto;bottom:calc(7px + var(--sab));right:calc(6px + env(safe-area-inset-right,0px));left:auto;opacity:.78;transition:opacity .4s ease,color .35s ease,text-shadow .35s ease,visibility 0s}
-html.bp-m.cta-on:not(.cta-inframe) .snd{color:var(--char);text-shadow:none}
+html.bp-m.cta-on:not(.cta-inframe) .snd{color:var(--charcoal);text-shadow:none;opacity:1}
 html.bp-m .snd::before{content:'';position:absolute;inset:-4px -6px}
 @media (prefers-reduced-motion:reduce){.snd i{animation:none!important}}
 `;
@@ -164,8 +163,8 @@ export function mountSoundToggle(slot: HTMLElement, host: SoundHostLite) {
     home();
   }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 
-  /* Desktop: the toggle shares the logotype's row, right of the CTA pill. Mobile: the bottom
-     right corner, in the band of the «לתאם ערב» bar (on the bar once it is shown, in char ink):
+  /* Desktop: the toggle shares the logotype's row, left of the logotype. Mobile: the bottom
+     right corner, in the band of the «לתאם ערב» bar (on the bar once it is shown, in charcoal ink):
      the top row stays the logotype's alone and scene text keeps clear of the bar's band anyway
      (scenes/m-safe.ts). */
   /* step aside while another piece of chrome (the logotype in flight, the CTAs) overlaps */
@@ -174,11 +173,9 @@ export function mountSoundToggle(slot: HTMLElement, host: SoundHostLite) {
     raf = 0;
     const me = btn.getBoundingClientRect();
     const mobile = document.documentElement.classList.contains('bp-m');
-    // mobile: the footer's content scrolls up through the bottom corner on its way in
-    const extra = mobile ? Array.from(document.querySelectorAll<HTMLElement>('.ft-id, .ft-contact li, .ft-social li, .ft-legal')) : [];
-    const hit = [...host.avoid(), ...extra].some((el) => {
-      // mobile: the toggle sits on the bar's right end on purpose
-      if (!el || (mobile && el.classList.contains('cta-bar'))) return false;
+    const hit = host.avoid().some((el) => {
+      // mobile: the toggle sits on the bar's start end on purpose (the bar's button keeps clear of it)
+      if (!el || (mobile && el.closest('.cta-bar'))) return false;
       const cs = getComputedStyle(el);
       if (cs.visibility === 'hidden' || cs.display === 'none' || parseFloat(cs.opacity) < 0.05) return false;
       const r = el.getBoundingClientRect();
@@ -192,7 +189,6 @@ export function mountSoundToggle(slot: HTMLElement, host: SoundHostLite) {
   };
   host.bus.on('progress', schedule);
   host.bus.on('resize', schedule);
-  // past the film (the footer) the director emits no progress
   addEventListener('scroll', schedule, { passive: true });
   host.bus.on('cta', () => setTimeout(schedule, 50));
   btn.addEventListener('focus', () => btn.classList.remove('yield'));

@@ -101,7 +101,7 @@ export default (): SceneModule & { assets: (bp: Bp) => string[] } => {
       ring.style.color = 'var(--cream)';
       a.textLayer.prepend(ring);
       cta = document.createElement('a');
-      cta.className = 'k47-cta';
+      cta.className = 'k47-cta btn btn--primary btn--lg';
       cta.href = CONFIG.cta.href;
       cta.dataset.cta = 'scene-06';
       cta.textContent = CONFIG.cta.label;
