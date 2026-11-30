@@ -1,0 +1,234 @@
+/*
+ * Header (template 6.1) · see README for the markup.
+ * Sticky. Opaque paper + grain + one hairline by default (also without JS and at every breakpoint);
+ * ui/header.ts adds .is-top while the page sits at its very top, which makes it transparent over the
+ * first band. Below 75rem the navigation collapses behind the menu button (JS); without JS the
+ * navigation is rendered open as a wrapped row under the bar. The skip link is the first focusable.
+ * The header action is a SECONDARY button: the hero / ember band own the one filled primary per screen.
+ */
+.skip-link {
+  position: absolute;
+  inset-block-start: var(--s-2);
+  inset-inline-start: var(--s-2);
+  z-index: 100;
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--target);
+  padding-inline: var(--s-4);
+  background-color: var(--paper);
+  color: var(--charcoal);
+  border: var(--rule) solid var(--charcoal);
+  border-radius: var(--radius);
+  font-weight: var(--fw-strong);
+  text-decoration: none;
+  translate: 0 calc(-100% - var(--s-4));
+}
+.skip-link:focus,
+.skip-link:focus-visible {
+  translate: 0 0;
+  outline: var(--focus-w) solid var(--charcoal);
+  outline-offset: var(--focus-offset);
+}
+
+.site-header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 50;
+  color: var(--fg);
+  border-block-end: var(--hair) solid var(--line);
+  transition: border-color var(--dur-header) var(--ease);
+}
+/* the opaque paper lives in a layer so it can fade (a background image cannot transition) */
+.site-header::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-color: var(--paper);
+  background-image: linear-gradient(var(--grain-veil), var(--grain-veil)), var(--tex-grain);
+  background-size: auto, var(--grain-size) var(--grain-size);
+  transition: opacity var(--dur-header) var(--ease);
+}
+.site-header.is-top:not(.is-open) {
+  border-block-end-color: var(--scrim-none);
+}
+.site-header.is-top:not(.is-open)::before {
+  opacity: 0;
+}
+
+.site-header__bar {
+  display: flex;
+  align-items: center;
+  gap: var(--s-5);
+  min-block-size: var(--header-h);
+}
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-block-size: var(--target);
+  color: inherit;
+  text-decoration: none;
+  font-family: var(--font-serif);
+  font-weight: var(--fw-display);
+  font-size: 1.375rem;
+  line-height: 1;
+  white-space: nowrap;
+}
+.logo__mark {
+  inline-size: 1.75rem;
+  aspect-ratio: 429 / 512;
+  background-color: currentColor;
+  -webkit-mask: url('/gfx/emblem.webp') center / contain no-repeat;
+  mask: url('/gfx/emblem.webp') center / contain no-repeat;
+  flex: none;
+}
+
+.site-nav {
+  margin-inline-start: auto;
+}
+.site-nav__list {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: var(--s-1) var(--s-5);
+}
+.site-nav__link {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--target);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-label);
+  text-decoration: none;
+}
+.site-nav__link:hover,
+.site-nav__link[aria-current] {
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+}
+.site-nav__link:hover[aria-current] {
+  text-decoration-thickness: 2px;
+}
+
+.site-header__action {
+  flex: none;
+}
+
+.menu-button {
+  display: none;
+  align-items: center;
+  gap: var(--s-2);
+  min-block-size: var(--target);
+  min-inline-size: var(--target);
+  padding-inline: var(--s-3);
+  border: var(--rule) solid var(--fg);
+  border-radius: var(--radius);
+  background: none;
+  color: var(--fg);
+  font-weight: var(--fw-label);
+  font-size: var(--fs-small);
+  cursor: pointer;
+}
+.menu-button__icon {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  background-color: currentColor;
+  -webkit-mask: url('/print/marks/menu.svg') center / contain no-repeat;
+  mask: url('/print/marks/menu.svg') center / contain no-repeat;
+}
+.menu-button[aria-expanded='true'] .menu-button__icon {
+  -webkit-mask-image: url('/print/marks/close.svg');
+  mask-image: url('/print/marks/close.svg');
+}
+
+@media (max-width: 74.99rem) {
+  /* with JS: the menu button opens a full-screen list of destinations */
+  .js .menu-button {
+    display: inline-flex;
+  }
+  .js .site-header__action {
+    margin-inline-start: auto;
+  }
+  .js .site-nav {
+    display: none;
+  }
+  .js .site-header.is-open .site-nav {
+    display: block;
+    position: fixed;
+    inset: var(--header-h) 0 0 0;
+    overflow-y: auto;
+    padding-block: var(--s-6) var(--s-8);
+    padding-inline: var(--gutter);
+    background-color: var(--paper);
+    background-image: linear-gradient(var(--grain-veil), var(--grain-veil)), var(--tex-grain);
+    background-size: auto, var(--grain-size) var(--grain-size);
+  }
+  .js .site-header.is-open .site-nav__list {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+  .js .site-header.is-open .site-nav__list > li {
+    border-block-end: var(--hair) solid var(--line);
+  }
+  .js .site-header.is-open .site-nav__link {
+    inline-size: 100%;
+    padding-block: var(--s-3);
+    font-family: var(--font-serif);
+    font-weight: var(--fw-display);
+    font-size: var(--fs-menu);
+    line-height: var(--lh-tight);
+  }
+  .js .site-header.is-open .site-nav__item--action {
+    border-block-end: 0;
+    padding-block-start: var(--s-6);
+  }
+
+  /* without JS: the navigation is open, a wrapped row under the bar; the header does not stick */
+  html:not(.js) .site-header {
+    position: relative;
+  }
+  html:not(.js) .site-header__bar {
+    flex-wrap: wrap;
+    padding-block: var(--s-2);
+  }
+  html:not(.js) .site-nav {
+    order: 3;
+    flex: 1 0 100%;
+    margin-inline-start: 0;
+  }
+  html:not(.js) .site-nav__list {
+    flex-wrap: wrap;
+    gap: 0 var(--s-5);
+  }
+  html:not(.js) .site-header__action {
+    margin-inline-start: auto;
+  }
+}
+/* the action repeated inside the open menu is only for the full-screen menu */
+.site-nav__item--action {
+  display: none;
+}
+@media (max-width: 74.99rem) {
+  .js .site-header.is-open .site-nav__item--action {
+    display: block;
+  }
+}
+/* below 21rem the menu button shows the icon only (its label stays for assistive technology) */
+@media (max-width: 20.99rem) {
+  .menu-button__label {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .site-header__bar {
+    gap: var(--s-3);
+  }
+  .logo {
+    font-size: 1.125rem;
+  }
+}

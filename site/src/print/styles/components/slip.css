@@ -1,0 +1,82 @@
+/*
+ * Summary slip (template 6.14): raised paper, 1px strong line, 3px dark top border; label/value rows
+ * between hairlines (values at the inline end); the total between two strong lines in the serif at 800.
+ * Always on raised paper, so its roles are re-declared as paper roles whatever ground it sits on.
+ *   <aside class="slip" aria-labelledby="slip-t">
+ *     <h2 class="slip__title" id="slip-t">…</h2>
+ *     <dl class="slip__rows"><div class="slip__row"><dt>…</dt><dd>…</dd></div> …</dl>
+ *     <div class="slip__total"><span>…</span><span class="slip__amount">…</span></div>
+ *   </aside>
+ * .slip--sticky sticks beside a form from 64rem.
+ */
+.slip {
+  --ground: var(--paper-raised);
+  --fg: var(--charcoal);
+  --fg-2: var(--ink-2);
+  --line: var(--hair-on-light);
+  --line-strong: var(--strong-on-light);
+  --key: var(--charcoal);
+  --focus: var(--charcoal);
+  --error: var(--pom);
+  --plate-outline: var(--outline-on-light);
+  --corner: var(--charcoal);
+  --plate-backing: var(--paper-2);
+  display: grid;
+  gap: var(--s-5);
+  padding: var(--s-6) var(--s-5);
+  background-color: var(--ground);
+  color: var(--fg);
+  border: var(--hair) solid var(--line-strong);
+  border-block-start: 3px solid var(--key);
+  max-inline-size: 26rem;
+}
+.slip__title {
+  font-family: var(--font-serif);
+  font-weight: var(--fw-display);
+  font-size: var(--fs-subtitle);
+  line-height: var(--lh-tight);
+}
+.slip__rows {
+  display: grid;
+}
+.slip__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--s-4);
+  padding-block: var(--s-3);
+  border-block-end: var(--hair) solid var(--line);
+  font-size: var(--fs-small);
+}
+.slip__row:first-child {
+  border-block-start: var(--hair) solid var(--line);
+}
+.slip__row dt {
+  color: var(--fg-2);
+}
+.slip__row dd {
+  text-align: end;
+  font-weight: var(--fw-label);
+}
+.slip__total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--s-4);
+  padding-block: var(--s-3);
+  border-block: var(--rule) solid var(--line-strong);
+}
+.slip__amount {
+  font-family: var(--font-serif);
+  font-weight: 800;
+  font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.5rem);
+  line-height: 1.1;
+  font-variant-numeric: lining-nums tabular-nums;
+  white-space: nowrap;
+}
+@media (min-width: 64rem) {
+  .slip--sticky {
+    position: sticky;
+    inset-block-start: calc(var(--header-h) + var(--s-5));
+  }
+}

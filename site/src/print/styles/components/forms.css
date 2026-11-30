@@ -1,0 +1,290 @@
+/*
+ * Fields, errors, notices, status pills (template 6.13). Calm: no ornament, texture, tilt or picture in
+ * or around a field. Error text is the only red text (--error = pomegranate on light, its tint on dark).
+ *
+ *   <div class="field">
+ *     <label class="field__label" for="f-name">שם</label>
+ *     <input class="field__input" id="f-name" name="name" autocomplete="name" aria-describedby="f-name-hint">
+ *     <p class="field__hint" id="f-name-hint">…</p>
+ *   </div>
+ *   Error: add .field--error, aria-invalid="true" on the input, and
+ *     <p class="field__error" id="f-name-err">…</p>  referenced from aria-describedby.
+ *   LTR values (email, tel): add dir="ltr" to the input; it stays right-aligned on an RTL page.
+ *   Select: <div class="field__select"><select class="field__input">…</select></div>
+ *   Checkbox row: <label class="check"><input type="checkbox"> <span>…</span></label>
+ *   Error summary: <div class="error-summary" tabindex="-1" role="alert"> <h2 class="error-summary__title">…</h2>
+ *     <ul class="error-summary__list"><li><a href="#f-name">…</a></li></ul> </div>
+ */
+.form {
+  display: grid;
+  gap: var(--s-6);
+  max-inline-size: 36rem;
+}
+
+.field {
+  display: grid;
+  gap: var(--s-2);
+}
+.field__label {
+  font-size: var(--fs-small);
+  font-weight: var(--fw-label);
+  line-height: 1.4;
+}
+.field__input {
+  inline-size: 100%;
+  min-block-size: var(--control-h);
+  padding-block: var(--s-2);
+  padding-inline: var(--s-4);
+  border: var(--hair) solid var(--field-border);
+  border-radius: var(--radius);
+  background-color: var(--field-bg);
+  color: var(--field-fg);
+  font-size: max(1rem, var(--fs-body)); /* never below 16px: no zoom on phones */
+  line-height: 1.4;
+  text-align: start;
+  transition: border-color var(--dur) var(--ease);
+  appearance: none;
+}
+textarea.field__input {
+  min-block-size: 8rem;
+  resize: vertical;
+}
+.field__input:hover,
+.field__input:focus {
+  border-color: var(--field-border-hover);
+}
+.field__input[dir='ltr'] {
+  direction: ltr;
+  text-align: end; /* LTR value, right-aligned on an RTL page */
+}
+:dir(ltr) .field__input[dir='ltr'] {
+  text-align: start;
+}
+.field__input::placeholder {
+  color: var(--graphite);
+  opacity: 1;
+}
+.field__hint {
+  font-size: var(--fs-small);
+  line-height: 1.5;
+  color: var(--fg-2);
+}
+
+.field__select {
+  position: relative;
+}
+.field__select::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: var(--s-4);
+  inline-size: 0.875rem;
+  background-color: var(--field-fg);
+  -webkit-mask: url('/print/marks/chevron.svg') center / contain no-repeat;
+  mask: url('/print/marks/chevron.svg') center / contain no-repeat;
+  pointer-events: none;
+}
+.field__select .field__input {
+  padding-inline-end: calc(var(--s-4) * 2 + 0.875rem);
+}
+
+/* error state */
+.field--error .field__label {
+  color: var(--error);
+}
+.field--error .field__input,
+.field__input[aria-invalid='true'] {
+  border-color: var(--error);
+  border-width: 2px;
+  padding-inline: calc(var(--s-4) - 1px);
+}
+.field__error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-2);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-strong);
+  line-height: 1.5;
+  color: var(--error);
+}
+.field__error::before,
+.notice::before,
+.error-summary__title::before,
+.pill::before {
+  content: '';
+  flex: none;
+  inline-size: 1em;
+  block-size: 1em;
+  margin-block-start: 0.22em;
+  background-color: currentColor;
+  -webkit-mask: var(--mark) center / contain no-repeat;
+  mask: var(--mark) center / contain no-repeat;
+}
+.field__error {
+  --mark: url('/print/marks/alert.svg');
+}
+.field__error[hidden] {
+  display: none;
+}
+
+/* checkbox rows: the whole row is the target; consent lists sit between hairlines */
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-3);
+  min-block-size: var(--target);
+  padding-block: var(--s-3);
+  cursor: pointer;
+}
+.check input {
+  flex: none;
+  inline-size: 1.375rem;
+  block-size: 1.375rem;
+  margin: 0.15em 0 0;
+  accent-color: var(--fg);
+}
+.check-list {
+  list-style: none;
+}
+.check-list > li {
+  border-block-end: var(--hair) solid var(--line);
+}
+.check-list > li:first-child {
+  border-block-start: var(--hair) solid var(--line);
+}
+
+/* error summary: receives focus after a failed submit; the bar thickens as its focus style */
+.error-summary {
+  display: grid;
+  gap: var(--s-3);
+  padding-block: var(--s-5);
+  padding-inline: var(--s-5);
+  border-inline-start: 3px solid var(--error);
+  background-color: var(--error-tint);
+}
+.error-summary:focus,
+.error-summary:focus-visible {
+  outline: none;
+  border-inline-start-width: 6px;
+  padding-inline-start: calc(var(--s-5) - 3px);
+}
+.error-summary__title {
+  display: flex;
+  gap: var(--s-2);
+  font-family: var(--font-sans);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-body);
+  color: var(--error);
+  --mark: url('/print/marks/box-cross.svg');
+}
+.error-summary__list {
+  list-style: none;
+  display: grid;
+  gap: var(--s-1);
+}
+.error-summary__list a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--target);
+  color: var(--error);
+  font-weight: var(--fw-strong);
+}
+
+/* notices: flat, a 2px bar at the inline start, and a mark. Only the error notice uses --error */
+.notice {
+  display: flex;
+  gap: var(--s-3);
+  padding-block: var(--s-3);
+  padding-inline: var(--s-4);
+  border-inline-start: 2px solid var(--notice-c, var(--fg));
+  color: var(--fg);
+  max-inline-size: var(--measure);
+  --mark: url('/print/marks/info.svg');
+}
+.notice::before {
+  color: var(--notice-c, var(--fg));
+}
+.notice--ok {
+  --notice-c: var(--st-ok);
+  --mark: url('/print/marks/tick.svg');
+}
+.notice--warn {
+  --notice-c: var(--st-warn);
+  --mark: url('/print/marks/triangle.svg');
+}
+.notice--error {
+  --notice-c: var(--error);
+  --mark: url('/print/marks/box-cross.svg');
+  color: var(--error);
+}
+
+/* status pills: outlined, 2px radius, a SHAPE as well as a colour. Text stays --fg; the mark carries the colour */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  min-block-size: 2rem;
+  padding-inline: 0.65em 0.75em;
+  border: var(--hair) solid var(--line-strong);
+  border-radius: var(--radius);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-label);
+  line-height: 1.2;
+  white-space: nowrap;
+  --mark: url('/print/marks/dash.svg');
+}
+.pill::before {
+  margin-block-start: 0;
+  color: var(--pill-c, var(--st-idle));
+}
+.pill--ok {
+  --pill-c: var(--st-ok);
+  --mark: url('/print/marks/tick.svg');
+}
+.pill--pending {
+  --pill-c: var(--fg);
+  --mark: url('/print/marks/pending.svg');
+}
+.pill--warn {
+  --pill-c: var(--st-warn);
+  --mark: url('/print/marks/triangle.svg');
+}
+.pill--error {
+  --pill-c: var(--st-err);
+  --mark: url('/print/marks/cross.svg');
+  color: var(--error);
+  border-color: var(--error);
+}
+
+/* flag: anything unconfirmed or placeholder. Neutral, never a brand colour */
+.flag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  padding-block: 0.1em;
+  padding-inline: 0.6em;
+  border: var(--hair) dashed var(--fg-2);
+  border-radius: var(--radius);
+  color: var(--fg-2);
+  font-size: var(--fs-micro);
+  font-weight: var(--fw-label);
+  white-space: nowrap;
+}
+.flag::before {
+  content: '';
+  inline-size: 0.6em;
+  block-size: 0.6em;
+  background-color: currentColor;
+  -webkit-mask: url('/print/marks/diamond.svg') center / contain no-repeat;
+  mask: url('/print/marks/diamond.svg') center / contain no-repeat;
+}
+
+/* note: honest small print with a strong line at the inline start */
+.note {
+  padding-inline-start: var(--s-4);
+  border-inline-start: var(--hair) solid var(--line-strong);
+  font-size: var(--fs-small);
+  line-height: 1.6;
+  color: var(--fg-2);
+  max-inline-size: var(--measure);
+}

@@ -1,0 +1,76 @@
+/*
+ * Index list · a contents page on the oak band (template 6.8)
+ *   <div class="index">
+ *     <ol class="index__col">
+ *       <li class="index__row">
+ *         <span class="numeral numeral--index" aria-hidden="true" data-n="01">01</span>
+ *         <div class="index__body">
+ *           <h3 class="index__title"><span class="vh">1. </span>ארוחה פרטית</h3>
+ *           <p class="index__line">שולחן אחד, אש אחת, האורחים שלכם.</p>
+ *         </div>
+ *       </li> …
+ *     </ol>
+ *     <ol class="index__col" start="3"> … </ol>      (the second column starts lower from 60rem)
+ *   </div>
+ * A special row: add <span class="tag">…</span> inside .index__title. Works on any ground; designed for oak.
+ * The numeral column is 1.3 × the numeral size and never wraps (pitfall 3).
+ */
+.index {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0 clamp(2rem, 5vw, 5rem);
+}
+@media (min-width: 60rem) {
+  .index {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .index__col + .index__col {
+    margin-block-start: clamp(2rem, 8svh, 5rem);
+  }
+}
+.index__col {
+  list-style: none;
+}
+.index__row {
+  --numeral-size: var(--fs-index-numeral);
+  display: grid;
+  grid-template-columns: calc(var(--numeral-size) * 1.3) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--s-4);
+  padding-block: var(--s-5);
+  border-block-end: var(--hair) solid var(--line);
+}
+.index__col:first-child .index__row:first-child,
+.index__col .index__row:first-child {
+  border-block-start: var(--hair) solid var(--line);
+}
+.index__row > .numeral {
+  justify-self: start;
+}
+.index__title {
+  font-family: var(--font-serif);
+  font-weight: var(--fw-heading);
+  font-size: var(--fs-subtitle);
+  line-height: var(--lh-tight);
+  padding-block-start: 0.15em;
+}
+.index__line {
+  margin-block-start: var(--s-2);
+  color: var(--fg-2);
+}
+
+/* tag · a small outlined label for a special row (not a status) */
+.tag {
+  display: inline-block;
+  margin-inline-start: var(--s-3);
+  padding-block: 0.1em;
+  padding-inline: 0.55em;
+  border: var(--hair) solid var(--fg);
+  border-radius: var(--radius);
+  font-family: var(--font-sans);
+  font-size: var(--fs-micro);
+  font-weight: var(--fw-label);
+  line-height: 1.5;
+  vertical-align: 0.35em;
+  white-space: nowrap;
+}

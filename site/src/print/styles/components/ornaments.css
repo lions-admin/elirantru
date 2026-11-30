@@ -1,0 +1,123 @@
+/*
+ * Ornaments · single-colour SVG masks filled with currentColor, hidden from assistive technology
+ * (template 6.11). Files: site/public/print/orn/ (placeholders now; hand-cut files will replace them
+ * under the same names): tripod.svg, chain-link.svg, fish.svg, oak-leaf.svg, acorn.svg, seal.svg,
+ * strip-chain.svg. AT MOST ONE ornament and ONE seal visible per screen.
+ *
+ *   <span class="orn orn--fish" aria-hidden="true"></span>             any motif, sized by --orn-w / --orn-ratio
+ *   <div class="divider" aria-hidden="true"><span class="orn orn--fish"></span></div>
+ *   <div class="strip" aria-hidden="true"></div>                       a 16px strip of chain links (once per page)
+ *   <span class="seal" aria-hidden="true"></span>                      pomegranate disc, tripod cut out, −8°
+ *   <div class="frame"> … one diagram or notice … </div>               2px rule, 1px rule 8px inside, acorn corners
+ * Colour: ornaments take --fg by default; .orn--action uses --action (ember on paper/charcoal/oak).
+ */
+.orn {
+  display: inline-block;
+  flex: none;
+  inline-size: var(--orn-w, 4.25rem);
+  aspect-ratio: var(--orn-ratio, 1);
+  background-color: currentColor;
+  -webkit-mask: var(--orn) center / contain no-repeat;
+  mask: var(--orn) center / contain no-repeat;
+}
+.orn--action {
+  color: var(--action);
+}
+.orn--tripod {
+  --orn: url('/print/orn/tripod.svg');
+}
+.orn--chain {
+  --orn: url('/print/orn/chain-link.svg');
+  --orn-ratio: 2 / 1;
+}
+.orn--fish {
+  --orn: url('/print/orn/fish.svg');
+  --orn-ratio: 2 / 1;
+}
+.orn--leaf {
+  --orn: url('/print/orn/oak-leaf.svg');
+  --orn-ratio: 1 / 2;
+  --orn-w: 2rem;
+}
+.orn--acorn {
+  --orn: url('/print/orn/acorn.svg');
+  --orn-ratio: 3 / 4;
+  --orn-w: 2.25rem;
+}
+/* the fish swims toward the reading direction */
+:dir(rtl) .orn--fish,
+[dir='rtl'] .orn--fish {
+  scale: -1 1;
+}
+
+/* divider: two hairlines with a small motif between */
+.divider {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  color: var(--fg);
+  margin-block: var(--s-7);
+}
+.divider::before,
+.divider::after {
+  content: '';
+  flex: 1 1 0;
+  border-block-start: var(--hair) solid var(--line-strong);
+}
+.divider > .orn {
+  --orn-w: 4.25rem;
+}
+
+/* strip: one row of chain links, 16px high, used once as a border */
+.strip {
+  block-size: 16px;
+  inline-size: 100%;
+  color: var(--action);
+  background-color: currentColor;
+  -webkit-mask: url('/print/orn/strip-chain.svg') 0 50% / 64px 16px repeat-x;
+  mask: url('/print/orn/strip-chain.svg') 0 50% / 64px 16px repeat-x;
+}
+
+/* seal: the only circle besides small status marks. One per screen. */
+.seal {
+  display: inline-block;
+  inline-size: var(--seal-size, 3.25rem);
+  aspect-ratio: 1;
+  background-color: var(--seal);
+  -webkit-mask: url('/print/orn/seal.svg') center / contain no-repeat;
+  mask: url('/print/orn/seal.svg') center / contain no-repeat;
+  rotate: -8deg;
+  flex: none;
+}
+
+/* frame: around ONE diagram or notice per page. Never around a form. */
+.frame {
+  position: relative;
+  padding: calc(8px + var(--s-6));
+  border: 2px solid var(--key);
+}
+.frame::before {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  border: 1px solid var(--key);
+  pointer-events: none;
+}
+.frame::after {
+  content: '';
+  position: absolute;
+  inset: -0.9rem;
+  background-color: var(--key);
+  --acorn: url('/print/orn/acorn.svg');
+  -webkit-mask:
+    var(--acorn) 0 0 / 1.8rem 2.4rem no-repeat,
+    var(--acorn) 100% 0 / 1.8rem 2.4rem no-repeat,
+    var(--acorn) 0 100% / 1.8rem 2.4rem no-repeat,
+    var(--acorn) 100% 100% / 1.8rem 2.4rem no-repeat;
+  mask:
+    var(--acorn) 0 0 / 1.8rem 2.4rem no-repeat,
+    var(--acorn) 100% 0 / 1.8rem 2.4rem no-repeat,
+    var(--acorn) 0 100% / 1.8rem 2.4rem no-repeat,
+    var(--acorn) 100% 100% / 1.8rem 2.4rem no-repeat;
+  pointer-events: none;
+}

@@ -1,0 +1,99 @@
+/*
+ * Closing band (template 6.10): the ONE ember band on the page. 8/4 split: a small statement, one line
+ * at lead size, the primary button (charcoal block, paper text on this ground) and an optional text link;
+ * at the inline end an optional key-only print or nothing.
+ *   <section class="band ground-ember closing" aria-labelledby="close-t">
+ *     <div class="container split split--8-4">
+ *       <div class="closing__body">
+ *         <h2 class="t-statement-sm" id="close-t">בואו נקבע ערב.</h2>
+ *         <p class="closing__line">…</p>
+ *         <div class="btn-group"><a class="btn btn--primary btn--lg" href="#contact">לתאם ערב</a> …</div>
+ *       </div>
+ *       <div class="closing__aside"> … optional … </div>
+ *     </div>
+ *   </section>
+ *
+ * Footer / colophon (template 6.19) on charcoal. See README for markup.
+ */
+.closing__body > * + * {
+  margin-block-start: var(--s-5);
+}
+.closing__body > .btn-group {
+  margin-block-start: var(--s-6);
+}
+.closing__line {
+  font-family: var(--font-serif);
+  font-size: var(--fs-lead);
+  line-height: var(--lh-lead);
+  max-inline-size: var(--measure-lead);
+}
+.closing__aside {
+  display: flex;
+  justify-content: center;
+}
+@media (min-width: 60rem) {
+  .closing__aside {
+    align-self: end;
+  }
+}
+
+/* ---------------------------------------------------------------- footer · colophon */
+.colophon {
+  padding-block: calc(var(--section-pad) * 0.8 + var(--edge-h)) calc(var(--s-7) + var(--edge-h));
+}
+.colophon__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--s-6);
+}
+.colophon__statement {
+  font-family: var(--font-serif);
+  font-weight: var(--fw-statement);
+  font-size: clamp(2rem, 1.2rem + 3.6vw, 4.5rem);
+  line-height: var(--lh-statement);
+  max-inline-size: 13em;
+  text-wrap: balance;
+}
+.colophon__logo {
+  font-size: 1.5rem;
+}
+.colophon__logo .logo__mark {
+  inline-size: 2.75rem;
+}
+.colophon > .container > .strip {
+  margin-block: var(--s-7);
+}
+.colophon__cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr));
+  gap: var(--s-6);
+}
+.colophon__heading {
+  font-family: var(--font-sans);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-label);
+  color: var(--fg-2);
+  margin-block-end: var(--s-2);
+}
+.colophon__list {
+  list-style: none;
+}
+.colophon__list a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--target);
+  font-size: var(--fs-small);
+  text-decoration-color: var(--line-strong);
+}
+.colophon__list a:hover {
+  text-decoration-color: currentColor;
+}
+.colophon__legal {
+  margin-block-start: var(--s-7);
+  padding-block-start: var(--s-4);
+  border-block-start: var(--hair) solid var(--line);
+  font-size: var(--fs-micro);
+  color: var(--fg-2);
+}

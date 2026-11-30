@@ -1,0 +1,81 @@
+/*
+ * Plate · the only way a photograph appears (template 6.3)
+ *   <figure class="plate" style="--plate-w: 18rem">
+ *     <div class="plate__frame">
+ *       <img src="…-640.webp" srcset="… 640w, … 1280w" sizes="…" width="640" height="960"
+ *            alt="real alt text" loading="lazy" decoding="async">
+ *     </div>
+ *     <figcaption class="plate__caption">factual caption</figcaption>
+ *   </figure>
+ * Lean: default leans one way; .plate--alt leans the other (neighbours alternate). .plate--flat: no tilt
+ * (near controls). Tilt and corners mirror in RTL. Corners: --corner; outline: --plate-outline;
+ * backing while loading: --plate-backing. Width: --plate-w (default 100% of its column).
+ */
+.plate {
+  --lean: 1;
+  inline-size: var(--plate-w, 100%);
+  max-inline-size: 100%;
+  rotate: calc(var(--tilt) * var(--lean) * var(--inline-sign) * -1);
+}
+.plate--alt {
+  --lean: -1;
+}
+.plate--flat {
+  rotate: none;
+}
+.plate--tilt-sm {
+  --tilt: 1deg;
+}
+.plate--tilt-lg {
+  --tilt: 2deg;
+}
+
+.plate__frame {
+  position: relative;
+  background-color: var(--plate-backing);
+}
+.plate__frame img,
+.plate__frame picture {
+  inline-size: 100%;
+  block-size: auto;
+}
+.plate__frame img {
+  outline: var(--hair) solid var(--plate-outline);
+  outline-offset: calc(var(--hair) * -1);
+}
+/* two solid triangular photo corners, overhanging by 3px: top inline-start, bottom inline-end */
+.plate__frame::before,
+.plate__frame::after {
+  content: '';
+  position: absolute;
+  inline-size: clamp(0.9rem, 9%, 1.6rem);
+  aspect-ratio: 1;
+  background-color: var(--corner);
+  pointer-events: none;
+}
+.plate__frame::before {
+  inset-block-start: calc(var(--register) * -1);
+  inset-inline-start: calc(var(--register) * -1);
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+.plate__frame::after {
+  inset-block-end: calc(var(--register) * -1);
+  inset-inline-end: calc(var(--register) * -1);
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+}
+:dir(rtl) .plate__frame::before,
+[dir='rtl'] .plate__frame::before {
+  clip-path: polygon(0 0, 100% 0, 100% 100%);
+}
+:dir(rtl) .plate__frame::after,
+[dir='rtl'] .plate__frame::after {
+  clip-path: polygon(0 0, 100% 100%, 0 100%);
+}
+
+.plate__caption {
+  margin-block-start: var(--s-3);
+  max-inline-size: 26rem;
+  font-size: var(--fs-micro);
+  line-height: 1.5;
+  color: var(--fg-2);
+}

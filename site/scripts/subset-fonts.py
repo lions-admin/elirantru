@@ -9,6 +9,11 @@ SRC_DIR holds the upstream Google Fonts files (OFL):
 Output: site/src/fonts/*.woff2 (one file per family, variable wght kept for
 Frank Ruhl Libre 300-900 and Noto Sans Hebrew 400-500; Noto's wdth axis pinned
 to 100). Requires: pip install fonttools brotli
+
+Print site (site/print.html): IBM Plex Sans Hebrew 400/500/600 (OFL) from npm:
+  npm pack @ibm/plex-sans-hebrew@1.1.0 && tar xzf ibm-plex-sans-hebrew-1.1.0.tgz
+  python3 site/scripts/subset-fonts.py --plex package/fonts/complete/woff2
+Output: site/src/fonts/plex-sans-hebrew-{400,500,600}.woff2 (Hebrew + basic Latin).
 """
 import sys
 from pathlib import Path
@@ -43,7 +48,15 @@ def run(src, out, axes=None):
     f.save(out)
     print(out.name, out.stat().st_size)
 
+def plex(src):
+    OUT.mkdir(parents=True, exist_ok=True)
+    for w, name in ((400, "Regular"), (500, "Medium"), (600, "SemiBold")):
+        run(src / f"IBMPlexSansHebrew-{name}.woff2", OUT / f"plex-sans-hebrew-{w}.woff2")
+
 def main():
+    if sys.argv[1] == "--plex":
+        plex(Path(sys.argv[2]))
+        return
     src = Path(sys.argv[1])
     OUT.mkdir(parents=True, exist_ok=True)
     run(src / "FrankRuhlLibre[wght].ttf", OUT / "frank-ruhl-libre-var.woff2", {"wght": (300, 900)})

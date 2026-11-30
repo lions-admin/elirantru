@@ -1,0 +1,194 @@
+/*
+ * Tokens · "the block and the print" (PRINT-BRIEF.md, template sections 2–7).
+ * Every colour in the print stylesheets is one of these custom properties. Components never read the
+ * palette directly: they read the ROLE variables (--ground, --fg, --fg-2, --line, …) that each ground
+ * class in grounds.css re-declares.
+ *
+ * PALETTE · five roles (fixed by the brief)
+ *   --paper     #EEE8DC  page ground; text on dark bands
+ *   --charcoal  #1B1815  dark (key) ink: all text on paper, outlines, the dark band, the footer
+ *   --ember     #CC6A2E  action ink: the primary button fill, large numerals, ONE band per page. NEVER text on paper
+ *   --oak       #183222  ground ink: whole flat bands only (the index of services) and inside prints
+ *   --pom       #8E2433  seal ink: the one seal per screen, and errors. Nothing else
+ *
+ * SUPPORTING TONES · mixed only from paper and dark ink (t = share of the other ink, sRGB mix)
+ *   --paper-raised  #F9F2E6  paper pushed 5% AWAY from charcoal (the only "lighter than paper" tone;
+ *                            no white was mixed in): fields, the summary slip
+ *   --paper-2       #D9D3C8  paper + 10% charcoal: plate backing while loading, placeholder mats
+ *   --charcoal-2    #302D29  charcoal + 10% paper: secondary dark surface; button hover on ember
+ *   --ink-2         #4E4A45  charcoal + 24% paper: secondary text on light grounds
+ *   --graphite      #69655F  charcoal + 37% paper: quiet marks, small notes on paper
+ *   --field-line    #8F8A82  charcoal + 55% paper: form field border (non-text, >= 3:1 on raised paper)
+ *   --paper-ink-2   #C4BEB4  paper + 20% charcoal: secondary text on charcoal and oak
+ *   --ember-hover   #D38654  ember + 22% paper: primary block on hover (lightens, still ember)
+ *   --pom-on-ink    #CA9E9C  pomegranate + 62% paper: error text on dark grounds (a tint of the seal ink)
+ *   hairline: charcoal / paper at 22% · strong line: the same at 55%
+ *
+ * CONTRAST (WCAG 2.x, computed from the hex values above; scratch script contrast.py)
+ *   pair                              ratio   allowed for
+ *   charcoal on paper                 14.49   all text
+ *   charcoal on paper-raised          15.88   all text (fields, slip)
+ *   charcoal on paper-2               11.87   all text
+ *   ink-2 on paper                     7.20   secondary text
+ *   ink-2 on paper-raised              7.90   secondary text, hints
+ *   ink-2 on paper-2                   5.90   secondary text on a placeholder mat
+ *   graphite on paper                  4.74   small quiet text (captions at micro size are ink-2, not graphite)
+ *   graphite on paper-raised           5.20   small quiet text
+ *   oak on paper                      11.34   status "ok" mark and text
+ *   pom on paper                       7.02   error text, error borders
+ *   pom on paper-raised                7.70   error text inside the slip / fields
+ *   paper on charcoal                 14.49   all text on the dark band and footer
+ *   paper on charcoal-2               11.23   button text on ember-band hover
+ *   paper-ink-2 on charcoal            9.57   secondary text on the dark band
+ *   ember on charcoal                  4.77   focus ring; numerals; (text allowed, but keep for marks)
+ *   pom-on-ink on charcoal             7.48   error text on the dark band
+ *   paper on oak                      11.34   all text on the oak band
+ *   paper-ink-2 on oak                 7.49   secondary text on the oak band
+ *   ember on oak                       3.73   LARGE numerals only (>= 3:1), never text
+ *   pom-on-ink on oak                  5.85   error text on the oak band
+ *   charcoal on ember                  4.77   all text on the ember band and the primary button
+ *   charcoal on ember-hover            6.15   primary button text on hover
+ *   NOT ALLOWED AS TEXT
+ *   ember on paper                     3.04   fills, numerals, graphic marks (>= 3:1) only. Never text
+ *   paper on ember                     3.04   outline of the primary button on the ember band only
+ *   pom on ember                       2.31   never; on the ember band errors use charcoal + the cross mark
+ *   field-line on paper-raised         3.08   field border (non-text UI, >= 3:1)
+ *   strong line (55%): paper 3.70 · charcoal 5.16 · oak 4.52 · ember 2.45 (decorative rules only)
+ */
+
+:root {
+  /* palette roles */
+  --paper: #eee8dc;
+  --charcoal: #1b1815;
+  --ember: #cc6a2e;
+  --oak: #183222;
+  --pom: #8e2433;
+
+  /* supporting tones */
+  --paper-raised: #f9f2e6;
+  --paper-2: #d9d3c8;
+  --charcoal-2: #302d29;
+  --ink-2: #4e4a45;
+  --graphite: #69655f;
+  --field-line: #8f8a82;
+  --paper-ink-2: #c4beb4;
+  --ember-hover: #d38654;
+  --pom-on-ink: #ca9e9c;
+
+  /* lines and veils (the only alpha colours) */
+  --hair-on-light: rgb(27 24 21 / 0.22);
+  --strong-on-light: rgb(27 24 21 / 0.55);
+  --hair-on-dark: rgb(238 232 220 / 0.22);
+  --strong-on-dark: rgb(238 232 220 / 0.55);
+  --outline-on-light: rgb(27 24 21 / 0.5); /* plate inner outline */
+  --outline-on-dark: rgb(238 232 220 / 0.5);
+  --grain-veil: rgb(238 232 220 / 0.72); /* paper veil over the grain tile (template .58; G2's tile is denser, tuned by eye) */
+  --error-tint: rgb(142 36 51 / 0.07); /* the error summary's faint wash */
+  --scrim-none: rgb(0 0 0 / 0); /* transparent, as a token */
+  --mask-solid: #000; /* mask layers only (alpha), never painted */
+
+  /* textures (G2: site/public/print/) */
+  --tex-grain: url('/print/grain.webp');
+  --tex-mottle: url('/print/mottle.webp');
+  --edge-top-img: url('/print/edge-top.svg');
+  --edge-bottom-img: url('/print/edge-bottom.svg');
+  --grain-size: 256px;
+  --mottle-size: 384px;
+  /* texture strengths, tuned by eye against G2's tiles (template: .2 / .24 / .5; ours are lower because
+     G2's mottle has large patches, which read as camouflage at template strength) */
+  --mottle-charcoal: 0.1;
+  --mottle-oak: 0.12;
+  --mottle-ember: 0.3;
+  --edge-h: 16px; /* strip height; the ragged line wanders about the middle */
+
+  /* type · families */
+  --font-serif: 'Frank Ruhl Libre', 'Frank Ruhl Fallback', 'Times New Roman', serif;
+  --font-sans: 'IBM Plex Sans Hebrew', 'Plex Hebrew Fallback', 'Arial Hebrew', Arial, sans-serif;
+
+  /* type · scale (Hebrew: body one step larger than the Latin template) */
+  --fs-statement: clamp(3.1rem, 1.5rem + 8.6vw, 13.5rem);
+  --fs-statement-sm: clamp(2.5rem, 1.2rem + 5.6vw, 8.5rem);
+  --fs-hero: min(7.25rem, 7.4vw, 13vh);
+  --fs-hero-narrow: min(13.5vw, 8vh); /* below 44rem */
+  --fs-display: clamp(3rem, 1rem + 7vw, 8.25rem);
+  --fs-page-display: clamp(2.75rem, 1.2rem + 4.8vw, 6rem);
+  --fs-title: clamp(2.1rem, 1.2rem + 3.2vw, 4.25rem);
+  --fs-subtitle: clamp(1.375rem, 1.2rem + 0.8vw, 1.875rem);
+  --fs-lead: clamp(1.1875rem, 1.1rem + 0.45vw, 1.5rem);
+  --fs-body: 1.125rem;
+  --fs-small: 1rem;
+  --fs-micro: 0.875rem;
+  --fs-numeral: clamp(3.25rem, 2rem + 6vw, 6.5rem);
+  --fs-index-numeral: clamp(2.5rem, 2rem + 2.4vw, 4.25rem);
+  --fs-menu: clamp(2rem, 1.2rem + 4vw, 3.25rem);
+  --fs-working-title: clamp(2.25rem, 1.4rem + 3.4vw, 4.25rem);
+  --fs-quote: clamp(1.5rem, 1rem + 1.7vw, 2.75rem);
+
+  /* type · leading (Hebrew: about 0.1 looser than Latin on display) and weights */
+  --lh-statement: 1.02;
+  --lh-hero: 1.04;
+  --lh-display: 1.04;
+  --lh-tight: 1.14;
+  --lh-snug: 1.4;
+  --lh-lead: 1.55;
+  --lh-body: 1.7;
+  --lh-numeral: 0.8;
+  --fw-statement: 800;
+  --fw-display: 700;
+  --fw-heading: 600;
+  --fw-body: 400;
+  --fw-label: 500;
+  --fw-strong: 600;
+  --tracking: 0; /* Hebrew is never tracked */
+  --measure: 68ch;
+  --measure-lead: 34em;
+
+  /* space · 4px base */
+  --s-1: 0.25rem;
+  --s-2: 0.5rem;
+  --s-3: 0.75rem;
+  --s-4: 1rem;
+  --s-5: 1.5rem;
+  --s-6: 2rem;
+  --s-7: 3rem;
+  --s-8: 4rem;
+  --s-9: 6rem;
+  --s-10: 8rem;
+  --gutter: clamp(1rem, 5vw, 5rem);
+  --section-pad: clamp(5rem, 10vw, 10rem);
+  --section-pad-tight: calc(var(--section-pad) * 0.6); /* second section on the same ground */
+  --container: 84rem;
+  --container-narrow: 44rem;
+  --header-h: 4.75rem;
+
+  /* shape */
+  --radius: 2px; /* controls and labels; 0 elsewhere */
+  --rule: 1.5px;
+  --hair: 1px;
+  --register: 3px; /* misregistration offset: buttons, type-set numerals */
+  --tilt: 1.4deg; /* plates: between 1 and 2 degrees */
+  --control-h: 50px;
+  --control-h-lg: 60px;
+  --target: 44px;
+  --focus-w: 3px;
+  --focus-offset: 3px;
+
+  /* motion */
+  --dur: 160ms;
+  --dur-header: 200ms;
+  --dur-open: 400ms;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-cut: cubic-bezier(0.7, 0, 0.2, 1);
+
+  /* direction: +1 in LTR, -1 in RTL (offsets toward the inline end, tilt mirroring) */
+  --inline-sign: 1;
+}
+
+:root:dir(rtl),
+[dir='rtl'] {
+  --inline-sign: -1;
+}
+[dir='ltr'] {
+  --inline-sign: 1;
+}

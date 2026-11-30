@@ -1,0 +1,51 @@
+/*
+ * Cut numerals · only on a real sequence (template 6.6)
+ *   <span class="numeral" aria-hidden="true" data-n="01">01</span>
+ * Type-set (default): the serif at 800 in --numeral, with a copy drawn as a 1.25px --key outline offset
+ * by --register (toward the inline end and down), so it reads as two inks out of register.
+ * Hand-cut (later): add .numeral--cut and point --cut at a traced SVG of the two digits; the figure
+ * becomes a block of --numeral ink masked by that file (irregular edges) and the type copy is hidden:
+ *   <span class="numeral numeral--cut" aria-hidden="true" data-n="01" style="--cut: url('/print/num/01.svg')">01</span>
+ * Sizes: default --fs-numeral; .numeral--index for the index rows. A sub-group can take --numeral: var(--oak).
+ * Digits stay left-to-right in RTL. Repeat the number as visually hidden text in the item's heading.
+ */
+.numeral {
+  position: relative;
+  display: inline-block;
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-family: var(--font-serif);
+  font-weight: 800;
+  font-size: var(--numeral-size, var(--fs-numeral));
+  line-height: var(--lh-numeral);
+  font-variant-numeric: lining-nums tabular-nums;
+  white-space: nowrap;
+  color: var(--numeral);
+  padding-block-start: 0.08em; /* the serif's figures sit high; keep the outline copy inside the box */
+  -webkit-user-select: none;
+  user-select: none;
+}
+.numeral::after {
+  content: attr(data-n);
+  position: absolute;
+  inset: 0;
+  padding-block-start: inherit;
+  color: var(--scrim-none);
+  -webkit-text-stroke: 1.25px var(--key);
+  translate: calc(var(--register) * var(--inline-sign)) var(--register);
+  pointer-events: none;
+}
+.numeral--index {
+  --numeral-size: var(--fs-index-numeral);
+}
+
+/* hand-cut variant: a block of ink masked by the traced digits */
+.numeral--cut {
+  color: var(--scrim-none);
+  background-color: var(--numeral);
+  -webkit-mask: var(--cut) center / contain no-repeat;
+  mask: var(--cut) center / contain no-repeat;
+}
+.numeral--cut::after {
+  content: none;
+}

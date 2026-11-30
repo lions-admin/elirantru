@@ -1,0 +1,165 @@
+/*
+ * Buttons (template 6.12)
+ *   <a class="btn btn--primary" href="#contact">לתאם ערב</a>       ONE per screen
+ *   <a class="btn btn--secondary" href="#sequence">…</a>            the outline alone
+ *   <a class="btn btn--ghost" href="…">…</a>                         an underlined word
+ *   sizes: .btn--sm (44px) · default (50px) · .btn--lg (60px)
+ *   group: <div class="btn-group"> … </div>  (stacks full width below 48rem)
+ *
+ * The primary is a two-layer print: ::after is the 1.5px key outline (transparent face), ::before the
+ * block of action ink offset by --register toward the inline end and down. Hover / focus / press slide
+ * the block into register and lighten it. The text always sits on the block (charcoal on ember 4.77:1).
+ * Colours come from the ground: --action, --action-hover, --action-text, --action-outline, --fg.
+ */
+.btn {
+  position: relative;
+  z-index: 0; /* own stacking context, so the block (z -1) stays above the ground and below the text */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  min-block-size: var(--control-h);
+  min-inline-size: var(--target);
+  padding-block: var(--s-2);
+  padding-inline: var(--s-5);
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-strong);
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: var(--scrim-none);
+  touch-action: manipulation;
+}
+.btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: var(--rule) solid var(--btn-outline, var(--fg));
+  border-radius: var(--radius);
+  pointer-events: none;
+  transition: border-color var(--dur) var(--ease);
+}
+
+/* primary · the block of action ink, out of register until touched */
+.btn--primary {
+  --btn-outline: var(--action-outline);
+  color: var(--action-text);
+}
+.btn--primary::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: var(--radius);
+  background-color: var(--action);
+  translate: calc(var(--register) * var(--inline-sign)) var(--register);
+  transition:
+    translate var(--dur) var(--ease),
+    background-color var(--dur) var(--ease);
+}
+.btn--primary:hover::before,
+.btn--primary:focus-visible::before,
+.btn--primary:active::before {
+  translate: 0 0;
+  background-color: var(--action-hover);
+}
+
+/* secondary · the outline alone; fills with the text colour on hover */
+.btn--secondary {
+  --btn-outline: var(--fg);
+  font-weight: var(--fw-label);
+  transition:
+    background-color var(--dur) var(--ease),
+    color var(--dur) var(--ease);
+}
+.btn--secondary:hover,
+.btn--secondary:active {
+  background-color: var(--fg);
+  color: var(--ground);
+}
+
+/* ghost · an underlined word */
+.btn--ghost {
+  min-inline-size: 0;
+  padding-inline: var(--s-1);
+  font-weight: var(--fw-label);
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+  transition: text-decoration-thickness var(--dur) var(--ease);
+}
+.btn--ghost::after {
+  content: none;
+}
+.btn--ghost:hover {
+  text-decoration-thickness: 2px;
+}
+
+.btn--sm {
+  min-block-size: var(--target);
+  padding-inline: var(--s-4);
+  font-size: var(--fs-small);
+}
+.btn--lg {
+  min-block-size: var(--control-h-lg);
+  padding-inline: var(--s-6);
+  font-size: var(--fs-lead);
+}
+
+.btn:disabled,
+.btn[aria-disabled='true'] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.btn:disabled::before,
+.btn[aria-disabled='true']::before {
+  translate: calc(var(--register) * var(--inline-sign)) var(--register);
+  background-color: var(--action);
+}
+
+.btn__icon {
+  inline-size: 1.25em;
+  block-size: 1.25em;
+  flex: none;
+  background-color: currentColor;
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
+}
+
+/* groups */
+.btn-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-4) var(--s-5);
+}
+@media (max-width: 47.99rem) {
+  .btn-group {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .btn-group > .btn {
+    inline-size: 100%;
+  }
+  /* a full-width primary is narrower by the offset, so its block never causes sideways scroll */
+  .btn-group > .btn--primary,
+  .btn--block.btn--primary {
+    inline-size: calc(100% - var(--register));
+  }
+  .btn-group > .btn--ghost {
+    align-self: flex-start;
+  }
+}
+.btn--block {
+  display: flex;
+  inline-size: 100%;
+}
+.btn--block.btn--primary {
+  inline-size: calc(100% - var(--register));
+}
