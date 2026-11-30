@@ -9,6 +9,7 @@ import { composeShot, gradeFor } from '../engine/shots';
 import { buildText, enter, exit, hideNow, placeText, showNow, type TextBlock } from '../engine/text';
 import type { Bp, Rect, ShotDef, Vec2 } from '../engine/types';
 import { breakLines } from './s10-table';
+import { mTop } from './m-safe';
 
 /**
  * 12 · סגירה — a mirror of the opening.
@@ -71,6 +72,7 @@ export default (): SceneModule & { assets: (bp: Bp) => string[] } => {
     const bp = api.vp().bp;
     b = buildText({ ...def, role: 'heading', size: bp === 'm' ? 1.22 : 1.06 }, 's12');
     breakLines(b, [2]);
+    b.el.dataset.frame = range().def.frames[0].id;
     api.textLayer.appendChild(b.el);
     hideNow(b);
     placeSentence();
@@ -81,6 +83,35 @@ export default (): SceneModule & { assets: (bp: Bp) => string[] } => {
     const outs = [0, 1].map((t) => composeShot(shot(0), { vw: w, vh: h, t, lb: 0, reduced: api.reduced, key: 's12' }));
     placeText(b, outs, w, h);
     b.el.style.textAlign = 'right';
+    if (api.vp().bp === 'm') fitAboveHead(outs.flatMap((o) => o.faces));
+  };
+  /**
+   * Mobile: «בואו נקבע» / «ערב.» under the logotype row; the first line ends above his head,
+   * the short second line sits right of it (the head is in the middle of the frame).
+   */
+  const fitAboveHead = (faces: Rect[]) => {
+    if (!b || !faces.length) return;
+    const el = b.el;
+    const top = mTop();
+    const headTop = Math.min(...faces.map((f) => f.y));
+    el.style.top = `${Math.round(top)}px`;
+    const headR = Math.max(...faces.map((f) => f.x + f.w));
+    const right = api.vp().w * 0.94;
+    const line1 = b.words[0];
+    const last = b.words[b.words.length - 1];
+    const fs = parseFloat(el.style.fontSize);
+    // glyph-box bottoms of the two lines and the second line's width, per px of font size
+    const k1 = (line1.offsetTop + line1.offsetHeight) / fs;
+    const k2 = (last.offsetTop + last.offsetHeight) / fs;
+    const kw = last.offsetWidth / fs;
+    // line 1 always ends above the head; line 2 either ends above it too, or sits right of it
+    const f1 = (headTop - 16 - top) / k1;
+    const f2 = (headTop - 16 - top) / k2;
+    const fBeside = (right - (headR + 18)) / kw;
+    const fit = Math.min(fs, f1, Math.max(f2, fBeside));
+    el.style.fontSize = `${fit}px`;
+    // keep the right edge where the placer put it
+    el.style.left = `${Math.round(right - el.offsetWidth)}px`;
   };
 
   /* ---------- 12·2 lens ---------- */

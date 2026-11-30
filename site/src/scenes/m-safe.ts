@@ -1,0 +1,43 @@
+/**
+ * The mobile text-safe frame: what scene text must stay clear of on a phone at rest.
+ *
+ *   top     the logotype in the corner (fixed, safe-area top + 16px, ~24px tall)
+ *   bottom  the «לתאם ערב» bar (58px + safe-area bottom), the sound toggle that sits in the
+ *           bar's band (right end) and, until scene 11, the skip link just above the bar's
+ *           left end (44px tall, 8px above the bar)
+ *
+ * Values are CSS px from the top of the stage. Scene modules place their mobile text with these
+ * instead of viewport fractions, so a short Safari viewport (≈390×660) keeps the same gaps.
+ */
+
+let probe: HTMLDivElement | null = null;
+
+/** env(safe-area-inset-*) in px (0 where unsupported). */
+export function safeInsets(): { top: number; bottom: number } {
+  if (!probe) {
+    probe = document.createElement('div');
+    probe.setAttribute('aria-hidden', 'true');
+    probe.style.cssText =
+      'position:fixed;left:0;top:0;width:0;visibility:hidden;pointer-events:none;' +
+      'padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)';
+    document.body.appendChild(probe);
+  }
+  const cs = getComputedStyle(probe);
+  return { top: parseFloat(cs.paddingTop) || 0, bottom: parseFloat(cs.paddingBottom) || 0 };
+}
+
+/** Top of a scene text block under the logotype row (line box; the glyphs start lower). */
+export const mTop = () => safeInsets().top + 60;
+
+/**
+ * Lowest bottom edge of a scene text block.
+ *  - 'full'   the block may reach the left third: clear of the skip link above the bar
+ *  - 'right'  the block stays in the right half: clear of the bar only
+ *  - 'nobar'  before the bar is shown (scenes 00–03): clear of the skip link / sound toggle row
+ */
+export function mBottom(vh: number, kind: 'full' | 'right' | 'nobar' = 'full'): number {
+  const sab = safeInsets().bottom;
+  if (kind === 'nobar') return vh - sab - 72;
+  if (kind === 'right') return vh - sab - 58 - 18;
+  return vh - sab - 58 - 8 - 44 - 22;
+}

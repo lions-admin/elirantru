@@ -2,6 +2,7 @@ import { gsap } from 'gsap';
 import type { EngineApi, SceneModule } from '../engine/module';
 import type { TextBlock } from '../engine/text';
 import { charcoal, TextRunner, type TextSpec } from './s04-07-kit';
+import { mTop } from './m-safe';
 
 /**
  * 04 · ארוחה ש… — one sentence whose ending swaps on each hard cut:
@@ -12,18 +13,20 @@ import { charcoal, TextRunner, type TextSpec } from './s04-07-kit';
  */
 
 const TAILS = ['שנבנית על האש.', 'שנפרסת מול העיניים.', 'שעוברת מיד ליד.'];
+/** Mobile sets the sentence in three lines: «ארוחה» / the verb / the underlined phrase. */
+const M_LINES = ['ארוחה', ...TAILS.flatMap((t) => [t.split(' ')[0], t.split(' ').slice(1).join(' ')])];
 
-// One size for all three frames: fitted to the longest tail inside `maxW`.
+// One size for all three frames: fitted to the longest line inside `maxW`.
 let fsCache = { key: '', fs: 0 };
-function fitSize(vw: number, vh: number, maxW: number, cap: number): number {
-  const key = `${vw}x${vh}`;
+function fitSize(vw: number, vh: number, maxW: number, cap: number, lines = TAILS): number {
+  const key = `${vw}x${vh}:${lines.length}`;
   if (fsCache.key === key) return fsCache.fs;
   const probe = document.createElement('span');
   probe.className = 'tx k47';
   probe.style.cssText = 'position:absolute;visibility:hidden;font-size:100px;white-space:nowrap;--wg:420';
   document.body.appendChild(probe);
   let w = 0;
-  for (const t of TAILS) {
+  for (const t of lines) {
     probe.textContent = t;
     w = Math.max(w, probe.offsetWidth);
   }
@@ -42,12 +45,14 @@ const D: TextSpec = {
   scrim: { side: 't', extent: 0.48, op: 0.6 },
 };
 const M: TextSpec = {
-  // top, under the logotype; small enough to end above the head in 0747
+  // top right, under the logotype row (m-safe), three short lines in a narrow column right of
+  // the heads (0747: head left of centre; 527926: head centre; 0920: head right, but low)
   x: 0.94,
-  y: 0.047,
-  fs: (vw, vh) => fitSize(vw, vh, 0.86, vw * 0.094),
-  br: 1,
-  scrim: { side: 't', extent: 0.3, op: 0.6 },
+  y: 0,
+  yPx: () => mTop(),
+  fs: (vw, vh) => fitSize(vw, vh, 0.4, Math.min(vw * 0.1, vh * 0.058), M_LINES),
+  br: [1, 2],
+  scrim: { side: 't', extent: 0.36, op: 0.6 },
 };
 
 export default (): SceneModule => {

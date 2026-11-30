@@ -64,7 +64,9 @@ const scene01: SceneDef = {
 /* ---------- 02 · מונטאז׳: תשעה פעלים ---------- */
 const word = (text: string, at: TextDef['at']): TextDef => ({ text, kind: 'word', blend: true, at, role: 'item' });
 const D_AT: TextDef['at'] = ['r', 'l', 'c', 'br', 'bl', 'tr', 'tl'];
-const M_AT: TextDef['at'] = ['b', 't', 'c'];
+// mobile: every word in the same place, low on the start side (one rhythm across the nine cuts;
+// the top would sit on the heads in 02·2 and 02·9). The crops keep that band clear of faces.
+const M_AT: TextDef['at'] = ['b'];
 const mont = (
   n: number,
   len: number,
@@ -132,7 +134,11 @@ const scene03: SceneDef = {
         layout: 'ext', img: '527930', plate: 'X01', push: [1.012, 1.016], ink: 'dark',
         text: { text: 'שף פרטי.', sub: 'אש, דגים ושולחן ארוך בטבע.', kind: 'line', ink: 'char' },
       },
-      m: { layout: 'full', img: '527930', focal: [0.5, 0.3], push: [1.025, 1.032], ink: 'dark', text: { text: 'שף פרטי.', kind: 'line', ink: 'char' } },
+      // mobile: the photo is lowered under a band of X01 and the title and sub-line sit there (s03-name.ts)
+      m: {
+        layout: 'full', img: '527930', focal: [0.5, 0.3], push: [1.025, 1.032], ink: 'dark',
+        text: { text: 'שף פרטי.', sub: 'אש, דגים ושולחן ארוך בטבע.', kind: 'line', ink: 'char' },
+      },
     },
   ],
 };

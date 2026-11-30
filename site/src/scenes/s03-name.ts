@@ -1,9 +1,13 @@
+import './s03-name.css';
 import { gsap } from 'gsap';
-import { clamp, easeInOut, lerp } from '../engine/geom';
+import { info } from '../engine/assets';
+import { clamp, easeInOut, lerp, place } from '../engine/geom';
 import type { EngineApi, FrameEvent, SceneModule } from '../engine/module';
-import { composeShot } from '../engine/shots';
+import { composeShot, gradeFor } from '../engine/shots';
 import { buildText, enter, exit, hideNow, placeText, showNow, type TextBlock } from '../engine/text';
-import type { ShotDef } from '../engine/types';
+import type { Bp, Layer, Rect, ShotDef, Vec2 } from '../engine/types';
+import { mTop, safeInsets } from './m-safe';
+import { scrimLayer } from './s04-07-kit';
 
 /**
  * 03 · השם — the first slow moment. The name (Bellefair) lands on the calm side,
@@ -15,7 +19,40 @@ import type { ShotDef } from '../engine/types';
  */
 const MORPH = 22; // vh of frame 03.2 over which the name travels to the corner
 
-export default (): SceneModule => {
+/**
+ * Mobile composition of 527930. Full-bleed, the photo has no room above the head (its top is at
+ * 11% of the frame), so the title would sit on his head. The photo is lowered instead: the head
+ * starts ~26% down the screen, the photo's top edge dissolves into X01 (the oak bokeh generated as
+ * this photo's extension, the desktop plate), and the name and «שף פרטי.» own that band. Only the
+ * tablecloth under the board is lost at the bottom; the hands stay above the «לתאם ערב» bar.
+ */
+const PHOTO = '527930';
+const PLATE = 'X01';
+/** top of the head, and the point the push-in moves toward (fractions of the photo) */
+const HEAD_TOP = 0.112;
+const PUSH_AT: Vec2 = [0.55, 0.3];
+/** the photo's top edge fades into the plate over this fraction of its height */
+const FEATHER = 0.075;
+/** centre of the plate window: the canopy right of the trunk */
+const PLATE_X = 0.42;
+
+function mGeo(vw: number, vh: number) {
+  const a = info(PHOTO);
+  const aspect = a.crop[2] / a.crop[3];
+  const yh = Math.round(vh * 0.26);
+  // covers the width, and reaches the bottom of the screen
+  const h = Math.max((vw / aspect) * 1.02, (vh - yh) / (1 - HEAD_TOP));
+  const w = h * aspect;
+  const x = clamp(vw / 2 - PUSH_AT[0] * w, vw - w, 0);
+  return { rect: { x, y: yh - HEAD_TOP * h, w, h } as Rect, yh };
+}
+const pushed = (r: Rect, p: number, at: Vec2 = PUSH_AT): Rect => {
+  const px = r.x + at[0] * r.w;
+  const py = r.y + at[1] * r.h;
+  return { x: px + (r.x - px) * p, y: py + (r.y - py) * p, w: r.w * p, h: r.h * p };
+};
+
+export default (): SceneModule & { assets: (bp: Bp) => string[] } => {
   let api: EngineApi;
   let logo: HTMLAnchorElement;
   let lw: HTMLElement[] = [];
@@ -38,18 +75,20 @@ export default (): SceneModule => {
 
   const measure = () => {
     const { w, h, bp } = api.vp();
-    const safeTop = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sat')) || 0;
     if (bp === 'm') {
-      // full width above the head
+      // full width, centred in the plate band above the lowered photo (mGeo); the glyphs end
+      // well above the head (the glyph box runs ~0.1em past the element box at either end)
+      const sat = safeInsets().top;
+      const { yh } = mGeo(w, h);
       geo.cornerFs = 21;
       logo.style.fontSize = '100px';
-      geo.heroFs = (100 * (w * 0.92)) / logo.offsetWidth;
+      geo.heroFs = Math.min((100 * (w * 0.92)) / logo.offsetWidth, (yh - 40 - sat) / 1.05);
       logo.style.fontSize = `${geo.heroFs}px`;
       geo.W = logo.offsetWidth;
       geo.heroR = (w + geo.W) / 2;
-      geo.heroT = Math.max(safeTop + 6, h * 0.012);
+      geo.heroT = Math.max(sat + 0.1 * geo.heroFs + 6, sat + (yh - sat - logo.offsetHeight) / 2 - 4);
       geo.cornerR = w - 18;
-      geo.cornerT = safeTop + 16;
+      geo.cornerT = sat + 16;
     } else {
       // calm side of the ext layout: right of the photo column
       const col = Math.min(h * (2 / 3), w * 0.5);
@@ -81,6 +120,7 @@ export default (): SceneModule => {
     const def = shot(1).text;
     if (!def) return;
     sub = buildText(def, 's03-sub');
+    sub.el.dataset.frame = range().def.frames[1].id;
     api.textLayer.appendChild(sub.el);
     hideNow(sub);
     placeSub();
@@ -96,9 +136,20 @@ export default (): SceneModule => {
       // sit in the calm area under where the name was
       sub.el.style.top = `${Math.round(h * 0.42 - sub.el.offsetHeight * 0.4)}px`;
     } else {
-      sub.el.style.top = `${Math.round(geo.heroT + 30)}px`;
+      // centred in the band between the logotype row and the head
+      const { yh } = mGeo(w, h);
+      const top = mTop();
+      const room = yh - 28 - top;
+      if (sub.el.offsetHeight > room) {
+        // the sub-line keeps its size; the title gives
+        const fs = parseFloat(sub.el.style.fontSize);
+        const sh = sub.sub ? sub.sub.offsetHeight + parseFloat(getComputedStyle(sub.sub).marginTop) : 0;
+        sub.el.style.fontSize = `${Math.max(fs * 0.6, (fs * (room - sh)) / Math.max(sub.el.offsetHeight - sh, 1))}px`;
+      }
+      sub.el.style.top = `${Math.round(top + Math.max(0, (room - sub.el.offsetHeight) / 2))}px`;
       sub.el.style.left = `${Math.round((w - sub.el.offsetWidth) / 2)}px`;
       sub.el.style.textAlign = 'center';
+      if (sub.sub) sub.sub.style.marginInline = 'auto';
     }
   };
 
@@ -136,6 +187,37 @@ export default (): SceneModule => {
   return {
     ownsText: true,
     margin: 1e9, // the logotype and the CTA persist for the rest of the site
+    assets: (bp) => (bp === 'm' ? [PLATE] : []),
+
+    compose(ctx, layers) {
+      if (ctx.bp !== 'm' || ctx.frame === -1 && (ctx.local < -40 || ctx.local > ctx.len + 40)) return;
+      const r = range();
+      const { rect } = mGeo(ctx.vw, ctx.vh);
+      for (let k = layers.length - 1; k >= 0; k--) {
+        const L = layers[k];
+        const fi = L.key === '03.1:main' ? 0 : L.key === '03.2:main' ? 1 : -1;
+        if (fi < 0) continue;
+        const pr = shot(fi).push ?? [1, 1];
+        const t = ctx.frame === fi ? ctx.frameT : ctx.frame > fi || ctx.local >= r.frames[fi].end ? 1 : 0;
+        const p = ctx.reduced ? pr[0] : lerp(pr[0], pr[1], t);
+        const pRect = pushed(rect, p);
+        const photo: Layer = { ...L, rect: pRect, uv: place(PHOTO, pRect, { fit: 'contain' }).uv, feather: [0, 0, FEATHER, 0] };
+        // the band above the photo shows the plate's canopy at about the photo's scale
+        const band: Rect = { x: 0, y: 0, w: ctx.vw, h: Math.ceil(pRect.y + FEATHER * pRect.h + 6) };
+        const pi = info(PLATE);
+        const sc = (pRect.w * 1.25) / pi.crop[2]; // screen px per plate px
+        const uw = ctx.vw / sc / pi.crop[2];
+        const uh = band.h / sc / pi.crop[3];
+        const plate: Layer = {
+          key: `${L.key}:plate`, kind: 'image', asset: PLATE, rect: band,
+          uv: { x: clamp(PLATE_X - uw / 2, 0, 1 - uw), y: 0.01, w: uw, h: Math.min(uh, 0.99) },
+          opacity: L.opacity, clip: L.clip, grade: gradeFor(PLATE),
+        };
+        // a pale veil over the band: the dark title and the sub-line read on the bokeh's dark branches
+        const veil = scrimLayer(`${L.key}:veil`, ctx.vw, ctx.vh, 't', (band.h + 30) / ctx.vh, 0.42 * L.opacity, '#eee8dc');
+        layers.splice(k, 1, plate, photo, { ...veil, clip: L.clip });
+      }
+    },
 
     mount(a) {
       api = a;

@@ -2,6 +2,7 @@ import './s09-workshop.css';
 import type { SceneModule } from '../engine/module';
 import type { Bp } from '../engine/types';
 import { TextRunner } from './s04-07-kit';
+import { mTop } from './m-safe';
 import { frameSeq } from './s06-frameseq';
 
 /**
@@ -27,8 +28,9 @@ export default (): SceneModule & { assets: (bp: Bp) => string[] } => {
       // and its foot far above it; paper type on a soft charcoal top scrim (dark ink did not
       // hold on the mid-tone foliage)
       d: { x: 0.648, y: 0.115, fs: (vw, vh) => Math.min(vw * 0.068, vh * 0.11), scrim: { side: 't', extent: 0.46, op: 0.58 } },
-      // 528188: dark ink on the pale sky, under the logotype and the sound toggle, above the head
-      m: { x: 0.94, y: 0.098, fs: (vw) => vw * 0.15, maxW: 0.7, ink: 'char' },
+      // 528188: dark ink on the pale sky under the logotype row, two lines in the right column
+      // (sky and branches), right of the head
+      m: { x: 0.94, y: 0, yPx: () => mTop(), fs: (vw, vh) => Math.min(vw * 0.14, vh * 0.08), maxW: 0.4, br: 1, ink: 'char' },
     },
   });
   return {

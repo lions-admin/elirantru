@@ -33,7 +33,12 @@ const scene04: SceneDef = {
       len: 50,
       cut: 'hard',
       d: { layout: 'full', img: '527712', push: [1, 1.04], ink: 'light', text: meal('שנפרסת מול העיניים.') },
-      m: { layout: 'full', img: '527926', push: [1, 1.05], ink: 'light', text: meal('שנפרסת מול העיניים.') },
+      // mobile: framed a little tighter and to the right, so his head sits left of the sentence's
+      // column (full-bleed it rose into «מול העיניים.»)
+      m: {
+        layout: 'full', img: '527926', focal: [0.62, 0.52], zoom: 1.12, subject: [0.26, 0.2, 0.98, 0.9], push: [1, 1.05], ink: 'light',
+        text: meal('שנפרסת מול העיניים.'),
+      },
       cue: { accent: 'swap' },
     },
     {

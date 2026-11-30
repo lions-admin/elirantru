@@ -78,7 +78,8 @@ export const ART_08_12: Record<string, Art> = {
   '528267': {
     focal: [0.48, 0.56],
     subject: [0.0, 0.4, 0.95, 0.92],
-    faces: [[0.53, 0.4, 0.61, 0.47], [0.06, 0.48, 0.33, 0.57]],
+    // the chef, the three guests on the left, the guest filming on the right (profile)
+    faces: [[0.53, 0.4, 0.61, 0.47], [0.06, 0.48, 0.33, 0.57], [0.72, 0.47, 0.82, 0.56]],
   },
   // guests around the table, plates nearly empty
   '528330': {

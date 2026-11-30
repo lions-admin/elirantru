@@ -6,6 +6,7 @@ import type { ComposeCtx, EngineApi, FrameEvent, SceneModule } from '../engine/m
 import { composeShot, gradeFor, openClip } from '../engine/shots';
 import type { Bp, Clip, Layer, Rect, ShotDef, Vec2 } from '../engine/types';
 import { charcoal, TextRunner } from './s04-07-kit';
+import { mTop } from './m-safe';
 
 /**
  * 05 · החצובה — the motif becomes a gate.
@@ -38,9 +39,9 @@ export default (): SceneModule & { assets: (bp: Bp) => string[] } => {
     0: {
       // right of the right leg, over the dark trees
       d: { x: 0.955, y: 0.33, fs: (vw, vh) => Math.min(vw * 0.068, vh * 0.12), br: 2 },
-      // dark ink over the bright sky at the top, on a light veil
+      // dark ink over the bright sky at the top (under the logotype row), on a light veil
       m: {
-        x: 0.94, y: 0.075, fs: (vw) => vw * 0.135, maxW: 0.86, ink: 'char', br: 2,
+        x: 0.94, y: 0, yPx: () => mTop(), fs: (vw) => vw * 0.135, maxW: 0.86, ink: 'char', br: 2,
         scrim: { side: 't', extent: 0.3, op: 0.5, color: '#eee8dc' },
       },
     },

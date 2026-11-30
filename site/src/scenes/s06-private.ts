@@ -6,6 +6,7 @@ import { easeInOut, lerp, refLen } from '../engine/geom';
 import type { EngineApi, FrameEvent, SceneModule } from '../engine/module';
 import type { Bp } from '../engine/types';
 import { charcoal, pictureDelay, TextRunner } from './s04-07-kit';
+import { mBottom, mTop } from './m-safe';
 import { frameSeq } from './s06-frameseq';
 
 /**
@@ -38,12 +39,17 @@ export default (): SceneModule & { assets: (bp: Bp) => string[] } => {
     1: {
       // dark ink on the white rim of the middle plate, above the food: the plate is the page
       d: { x: 0.528, y: 0.125, align: 'c', fs: (vw, vh) => Math.min(vw * 0.068, vh * 0.115), ink: 'char' },
-      m: { x: 0.94, y: 0.07, fs: (vw) => vw * 0.17, maxW: 0.88, scrim: { side: 't', extent: 0.42, op: 0.62 } },
+      m: { x: 0.94, y: 0, yPx: () => mTop(), fs: (vw) => vw * 0.17, maxW: 0.88, scrim: { side: 't', extent: 0.42, op: 0.62 } },
     },
     2: {
       // over the dark apron at the top
       d: { x: 0.47, y: 0.05, align: 'c', fs: (vw, vh) => Math.min(vw * 0.05, vh * 0.085), br: 3, scrim: { side: 't', extent: 0.35, op: 0.35 } },
-      m: { x: 0.94, y: 0.07, fs: (vw) => vw * 0.105, maxW: 0.88, br: 3, scrim: { side: 't', extent: 0.3, op: 0.45 } },
+      // mobile: the chef's head fills the top of both burst frames (0669 / 0671), so the sentence
+      // sits low on the right, under the hands, over the table and a charcoal bottom scrim
+      m: {
+        x: 0.94, y: 0, yPx: (_vw, vh) => mBottom(vh, 'right'), valign: 'b', fs: (vw, vh) => Math.min(vw * 0.095, vh * 0.052), maxW: 0.6, br: 3,
+        scrim: { side: 'b', extent: 0.4, op: 0.62 },
+      },
     },
   });
 

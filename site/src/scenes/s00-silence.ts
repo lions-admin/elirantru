@@ -45,6 +45,7 @@ export default (): SceneModule => {
 
   const show = (els: HTMLElement[], delay = 0) => {
     gsap.killTweensOf(els);
+    if (els.length) b.el.style.visibility = 'visible';
     if (api.reduced) {
       gsap.to(els, { opacity: 1, x: 0, duration: 0.5, delay });
       els.forEach((e) => e.style.setProperty('--wg', '380'));
@@ -62,6 +63,7 @@ export default (): SceneModule => {
     gsap.to(els, { opacity: 0, x: api.reduced ? 0 : -em() * 0.18, duration: api.reduced ? 0.3 : dur, ease: 'power2.in' });
   };
   const set = (vis: boolean[]) => {
+    b.el.style.visibility = vis.some(Boolean) ? 'visible' : 'hidden';
     words.forEach((w, i) => {
       gsap.killTweensOf(w);
       gsap.set(w, { opacity: vis[i] ? 1 : 0, x: 0 });
@@ -78,6 +80,8 @@ export default (): SceneModule => {
       const def = a.scene('00').def.frames[2].d.text!;
       b = buildText({ ...def, role: 'heading' }, 's00');
       words = b.words;
+      // the block shows in 00·2 («קודם,») and 00·3; the engine hides it anywhere else
+      b.el.dataset.frames = a.scene('00').def.frames.slice(1).map((f) => f.id).join(' ');
       // the full stop is the ember: replace the glyph with a placeholder the ember lands on
       const last = words[words.length - 1];
       last.textContent = last.textContent!.replace(/\.$/, '');
@@ -88,7 +92,8 @@ export default (): SceneModule => {
       set([false, false]);
       layout();
       a.ember.go(center);
-      gsap.to(a.ember.op, { v: 1, duration: a.reduced ? 0.8 : 2.5, ease: 'sine.inOut', delay: 0.4 });
+      // the point is there from the first frames: the first screen never looks empty
+      gsap.to(a.ember.op, { v: 1, duration: a.reduced ? 0.4 : 1.1, ease: 'sine.out', delay: 0.05 });
     },
 
     resize() {

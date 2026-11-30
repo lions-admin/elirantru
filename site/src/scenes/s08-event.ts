@@ -1,5 +1,7 @@
+import './s08-event.css';
 import type { SceneModule } from '../engine/module';
 import { ShotScrims } from './shot-scrim';
+import { mBottom } from './m-safe';
 
 /**
  * 08 · אירוע אישי — the scene is drawn from its data; the module only adds soft local scrims:
@@ -23,6 +25,16 @@ export default (): SceneModule => {
     },
     compose(ctx, layers) {
       scrims.compose(ctx, layers);
+    },
+    update(ctx, api) {
+      // mobile 08·2: the engine sets the title block at the bottom of the frame; lift it so it ends
+      // above the «לתאם ערב» bar (it stays right of the skip link: see m-safe.ts)
+      if (ctx.bp !== 'm') return;
+      const el = api.textLayer.querySelector<HTMLElement>('[data-frame="08.2"]');
+      if (!el) return;
+      const top = parseFloat(el.style.top);
+      const max = Math.round(mBottom(ctx.vh, 'right') - el.offsetHeight);
+      if (Number.isFinite(top) && top > max) el.style.top = `${max}px`;
     },
   };
 };

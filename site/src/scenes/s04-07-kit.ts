@@ -21,6 +21,8 @@ export interface TextSpec {
   /** Anchor point in viewport fractions: x of the aligned edge, y of the block top (or centre with valign 'c'). */
   x: number;
   y: number;
+  /** y in px (overrides `y`): mobile specs anchor to the text-safe frame (m-safe.ts), not to a fraction. */
+  yPx?: (vw: number, vh: number) => number;
   align?: 'r' | 'l' | 'c';
   valign?: 't' | 'c' | 'b';
   /** Font size in px for the viewport. */
@@ -28,8 +30,8 @@ export interface TextSpec {
   /** Max block width (fraction of vw): the size shrinks to fit. */
   maxW?: number;
   ink?: 'cream' | 'char';
-  /** Break the line before this word index. */
-  br?: number;
+  /** Break the line before this word index (or these). */
+  br?: number | number[];
   /** Soft gradient behind the text: side of the screen, extent (fraction), opacity. */
   scrim?: { side: 't' | 'b' | 'l' | 'r'; extent: number; op: number; color?: string };
 }
@@ -81,10 +83,11 @@ export class TextRunner {
       if (!def || !sp) continue;
       const b = buildText(def, `k47 ${this.cls}`.trim());
       b.el.dataset.frame = this.api.scene(this.sceneId).def.frames[i].id;
-      if (sp.br !== undefined && b.words[sp.br]) {
-        const prev = b.words[sp.br].previousSibling;
+      for (const k of sp.br === undefined ? [] : Array.isArray(sp.br) ? sp.br : [sp.br]) {
+        if (!b.words[k]) continue;
+        const prev = b.words[k].previousSibling;
         if (prev && prev.nodeType === 3) prev.remove();
-        b.words[sp.br].before(document.createElement('br'));
+        b.words[k].before(document.createElement('br'));
       }
       this.api.textLayer.appendChild(b.el);
       hideNow(b);
@@ -114,7 +117,8 @@ export class TextRunner {
     const align = sp.align ?? 'r';
     const x = align === 'r' ? sp.x * w - bw : align === 'l' ? sp.x * w : sp.x * w - bw / 2;
     const va = sp.valign ?? 't';
-    const y = va === 't' ? sp.y * h : va === 'b' ? sp.y * h - bh : sp.y * h - bh / 2;
+    const y0 = sp.yPx ? sp.yPx(w, h) : sp.y * h;
+    const y = va === 't' ? y0 : va === 'b' ? y0 - bh : y0 - bh / 2;
     el.style.left = `${Math.round(x)}px`;
     el.style.top = `${Math.round(y)}px`;
     el.style.textAlign = align === 'r' ? 'right' : align === 'l' ? 'left' : 'center';

@@ -5,6 +5,7 @@ import { composeShot } from '../engine/shots';
 import { smooth } from '../engine/geom';
 import { buildText, placeText, type TextBlock } from '../engine/text';
 import { ShotScrims, type ScrimSpec } from './shot-scrim';
+import { mBottom } from './m-safe';
 import type { Anchor, ShotDef } from '../engine/types';
 
 /**
@@ -33,7 +34,9 @@ export function breakLines(b: TextBlock, before: number[]) {
 /** Words visible per frame (ובסוף, | כולם | סביב | שולחן אחד.). */
 const COUNT = [1, 2, 3, 5];
 const BREAKS = { d: [3], m: [1, 3] };
-const SIZE = { d: 0.74, m: 1.22 };
+// mobile: the sentence's three lines end above the skip link and the bar (m-safe), so a smaller
+// size keeps the block low, under the faces (10·2: the chef standing at the head of the table)
+const SIZE = { d: 0.74, m: 1.0 };
 
 interface Spot {
   left: number;
@@ -62,6 +65,8 @@ export default (): SceneModule => {
   let spots: Spot[] = [];
   let cur: Spot | null = null;
   let shown = 0;
+  /** delayed steps of the last cut: a newer cut cancels them (they would re-show old words) */
+  let pend: gsap.core.Tween[] = [];
   const scrims = new ShotScrims('10', { 1: { d: TOP_D, m: TOP_M }, 2: { d: TOP_D }, 3: { d: TOP_D } });
 
   const shot = (i: number): ShotDef => {
@@ -77,6 +82,7 @@ export default (): SceneModule => {
     b = buildText({ text, kind: 'line', role: 'heading', size: SIZE[bp] }, 's10');
     breakLines(b, BREAKS[bp]);
     b.el.style.visibility = 'hidden';
+    b.el.dataset.frames = api.scene('10').def.frames.map((f) => f.id).join(' ');
     api.textLayer.appendChild(b.el);
     gsap.set(b.words, { opacity: 0 });
     measure();
@@ -92,7 +98,9 @@ export default (): SceneModule => {
       b!.def.at = s.text?.at;
       const at = placeText(b!, outs, w, h);
       const left = parseFloat(b!.el.style.left);
-      const top = parseFloat(b!.el.style.top);
+      let top = parseFloat(b!.el.style.top);
+      // mobile: the whole sentence (all lines) ends above the skip link and the bar (m-safe)
+      if (api.vp().bp === 'm') top = Math.min(top, mBottom(h, 'full') - b!.el.offsetHeight);
       const fs = parseFloat(b!.el.style.fontSize);
       return { left, top, fs, at };
     });
@@ -184,6 +192,8 @@ export default (): SceneModule => {
 
     frame(e: FrameEvent) {
       scrims.frame(e);
+      for (const t of pend) t.kill();
+      pend = [];
       if (!b) return;
       if (e.to === null) {
         hide(b.words, 0.3);
@@ -207,19 +217,19 @@ export default (): SceneModule => {
         apply(s);
         if (n > fromN) {
           show(b.words.slice(fromN, n), wait);
-          gsap.delayedCall(wait + 0.4, land);
+          pend.push(gsap.delayedCall(wait + 0.4, land));
         } else hide(b.words.slice(n));
       } else {
         // the block moves: old words out, back in at the new spot, then the new word
         const keep = Math.min(fromN, n);
         hide(b.words.slice(0, fromN), 0.22);
-        gsap.delayedCall(0.24, () => {
+        pend.push(gsap.delayedCall(0.24, () => {
           apply(s);
           gsap.set(b!.words.slice(keep), { opacity: 0 });
           restore(b!.words.slice(0, keep), Math.max(0, wait - 0.24));
           if (n > keep) show(b!.words.slice(keep, n), Math.max(0, wait - 0.24) + 0.35);
-          gsap.delayedCall(wait + 0.6, land);
-        });
+          pend.push(gsap.delayedCall(wait + 0.6, land));
+        }));
       }
       shown = n;
       api.invalidate(1500);

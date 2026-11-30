@@ -5,6 +5,7 @@ import Lenis from 'lenis';
 import { bus } from './engine/bus';
 import { initLoader } from './engine/assets';
 import { Director } from './engine/director';
+import { StepNav } from './engine/step-nav';
 import { env, webglAvailable } from './engine/env';
 import { DOMRenderer } from './render/dom';
 import { GLRenderer } from './render/gl';
@@ -30,6 +31,8 @@ declare global {
       config: typeof CONFIG;
       /** Pause/resume the smooth scroll (used by the chat window). */
       scroll: { pause: () => void; resume: () => void };
+      /** Beat-by-beat navigation (touch) and the timed opening. */
+      nav: { busy: () => boolean; step: (dir: 1 | -1) => void; where: () => number; stations: StepNav['stations']; touch: boolean };
       /** The sound toggle (Tone.js loads only after the first press). */
       sound: ReturnType<typeof mountSoundToggle>;
     };
@@ -76,6 +79,11 @@ function boot() {
   director.mount();
   director.init();
 
+  /* ---- touch: one swipe = one beat; everywhere: the opening plays on time ---- */
+  const footer = mountFooter();
+  const nav = new StepNav({ director, lenis, touch: env.touch, footer, free: [{ scene: CONFIG.skip.scene, tail: 24 }] });
+  nav.mount();
+
   if (gl) {
     gl.onLost = () => {
       const dom = new DOMRenderer();
@@ -115,18 +123,36 @@ function boot() {
   chrome.cta.textContent = chrome.ctaBar.textContent = CONFIG.cta.label;
   chrome.logo.addEventListener('click', (e) => {
     e.preventDefault();
-    if (lenis) lenis.scrollTo(0, { duration: 2.2 });
+    if (env.touch) nav.home();
+    else if (lenis) lenis.scrollTo(0, { duration: 2.2 });
     else window.scrollTo({ top: 0 });
   });
 
-  /* ---- scroll hint (the vertical line), skip visibility, chrome ink over the footer ---- */
-  const footer = mountFooter();
-  const hintTimer = window.setTimeout(() => root.classList.add('hint-on'), 3400);
+  /* ---- the hint (after the opening, until the first beat), progress, skip visibility ---- */
+  const hintLabel = chrome.hint.querySelector('span');
+  if (hintLabel) hintLabel.textContent = env.touch ? 'החליקו למעלה' : 'גללו';
+  root.classList.toggle('touch', env.touch);
+  const opened = nav.stations[0].p;
+  let beat = false;
+  // fallback when the opening was cut short (desktop: a click or key before it finished)
+  let hintTimer = window.setTimeout(() => !beat && root.classList.add('hint-on'), 4200);
+  const endHint = () => {
+    beat = true;
+    clearTimeout(hintTimer);
+    root.classList.remove('hint-on');
+  };
+  nav.onOpened = () => {
+    clearTimeout(hintTimer);
+    if (!beat) hintTimer = window.setTimeout(() => !beat && root.classList.add('hint-on'), env.reduced ? 300 : 700);
+  };
+  nav.onBeat = endHint;
+  const bar = document.getElementById('progress');
+  const barFill = bar?.querySelector('i') as HTMLElement | null;
+  const setBar = (ratio: number) => barFill?.style.setProperty('transform', `scaleY(${Math.min(1, Math.max(0, ratio)).toFixed(4)})`);
+  setBar(director.p / director.total);
   bus.on('progress', (e) => {
-    if (e.p > 2) {
-      clearTimeout(hintTimer);
-      root.classList.remove('hint-on');
-    }
+    if (e.p > opened + 3) endHint();
+    setBar(e.ratio);
     root.classList.toggle('skip-off', e.p >= skipP() - 1);
   });
 
@@ -146,10 +172,14 @@ function boot() {
     lenis?.raf(time * 1000);
     director.tick(performance.now());
     ember.apply();
-    chrome.overrideInk(footer.getBoundingClientRect().top < 64 ? 'light' : null);
+    const ft = footer.getBoundingClientRect().top;
+    chrome.overrideInk(ft < 64 ? 'light' : null);
+    bar?.classList.toggle('off', ft < window.innerHeight * 0.92);
   });
 
   document.fonts?.ready.then(() => ScrollTrigger.refresh());
+  // the first screen is never a still: the ember, then «קודם, האש.» by itself
+  window.setTimeout(() => nav.playOpening(), env.reduced ? 0 : 250);
 
   window.eliran = {
     bus,
@@ -157,7 +187,17 @@ function boot() {
     seek: (p: number) => director.seek(p, true),
     state: () => director.state(),
     config: CONFIG,
-    scroll: { pause: () => lenis?.stop(), resume: () => lenis?.start() },
+    scroll: {
+      pause: () => {
+        lenis?.stop();
+        nav.pause();
+      },
+      resume: () => {
+        lenis?.start();
+        nav.resume();
+      },
+    },
+    nav: { busy: () => nav.busy(), step: (d) => nav.step(d), where: () => nav.where(), stations: nav.stations, touch: env.touch },
     sound,
   };
 }

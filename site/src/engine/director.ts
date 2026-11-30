@@ -15,6 +15,31 @@ import type { Renderer } from '../render/types';
 import type { Chrome } from '../ui/chrome';
 import type { Ember } from '../ui/ember';
 
+/** How long the text of the shot just left may stay while it plays its exit (ms). */
+const LEAVE_MS = 520;
+
+const isOn = (el: HTMLElement) => el.style.visibility !== 'hidden';
+
+const ownCache = new WeakMap<HTMLElement, { src: string; ids: string[] }>();
+/** Shot ids a text element belongs to (data-frames / data-frame), or null for non-text elements. */
+function owners(el: HTMLElement): string[] | null {
+  const src = el.dataset.frames ?? el.dataset.frame;
+  if (!src) return null;
+  const c = ownCache.get(el);
+  if (c && c.src === src) return c.ids;
+  const ids = src.split(/\s+/).filter(Boolean);
+  ownCache.set(el, { src, ids });
+  return ids;
+}
+
+/** Remove a text element now: no tween may bring it back. */
+function forceHide(el: HTMLElement) {
+  const parts = el.querySelectorAll<HTMLElement>('.w, .tx-sub');
+  gsap.killTweensOf([el, ...parts]);
+  if (parts.length) gsap.set(parts, { opacity: 0 });
+  el.style.visibility = 'hidden';
+}
+
 interface Flat {
   def: FrameDef;
   scene: number;
@@ -59,7 +84,10 @@ export class Director {
   private lbTween: gsap.core.Tween | null = null;
   private flash = { v: 0, color: '#8e2433' };
   private texts = new Map<string, TextBlock>();
-  private shownText: string | null = null;
+  /** the running exit → enter chain of the engine's own text */
+  private textTl: gsap.core.Timeline | null = null;
+  /** the shot just left: its text may finish its exit until `until` */
+  private leaving: { id: string; until: number } | null = null;
   private dirtyUntil = 0;
   private U = 1;
   private vw = 1;
@@ -201,10 +229,23 @@ export class Director {
     this.p = clamp(prog * this.total, 0, this.total);
   }
 
+  /** Called on every seek (step navigation stops its own move when something else jumps). */
+  onSeek: ((p: number) => void) | null = null;
+
   seek(p: number, immediate = true) {
+    this.onSeek?.(p);
     const y = this.o.track.offsetTop + clamp(p, 0, this.total) * this.U;
     if (this.o.lenis) this.o.lenis.scrollTo(y, { immediate, force: true });
     else window.scrollTo({ top: y, behavior: immediate ? 'auto' : 'smooth' });
+  }
+
+  /** Jump to p and show it at once, without a cut (the opening under reduced motion). */
+  snapTo(p: number) {
+    this.seek(p, true);
+    ScrollTrigger.update();
+    this.readP();
+    this.go(this.frameAt(this.p), true);
+    this.invalidate(300);
   }
 
   /** Scroll position (px) of a vh position — for links. */
@@ -251,7 +292,8 @@ export class Director {
   private buildTexts() {
     for (const b of this.texts.values()) b.el.remove();
     this.texts.clear();
-    this.shownText = null;
+    this.textTl?.kill();
+    this.textTl = null;
     this.frames.forEach((f, i) => {
       if (this.ownsText(f.scene)) return;
       const def = this.shot(i).text;
@@ -278,35 +320,75 @@ export class Director {
     });
   }
 
+  /**
+   * Text of a cut: the old block plays out, then the new one enters. Root cause of the stuck
+   * words on mobile: this chain used to be fire-and-forget (`exit().call(enter)`), so when a fling
+   * crossed several shots inside one exit (≈0.2s) every pending callback still fired later and
+   * entered its word — the shot it belonged to was long gone and nothing hid it again. Now the
+   * chain is one owned timeline that every new cut kills first, only a block actually on screen
+   * may play an exit, and every other engine block is hidden at once.
+   */
   private textGo(from: number, to: number, dir: 1 | -1, instant: boolean) {
-    const fromB = from >= 0 ? this.texts.get(this.frames[from].def.id) ?? null : null;
+    this.textTl?.kill();
+    this.textTl = null;
     const toB = this.texts.get(this.frames[to].def.id) ?? null;
+    let fromB = from >= 0 ? this.texts.get(this.frames[from].def.id) ?? null : null;
+    if (fromB && !isOn(fromB.el)) fromB = null;
+    for (const b of this.texts.values()) if (b !== toB && b !== fromB && isOn(b.el)) hideNow(b);
     const reduced = env.reduced;
-    if (this.shownText && (!fromB || this.shownText !== this.frames[from].def.id)) {
-      const b = this.texts.get(this.shownText);
-      if (b && b !== toB) hideNow(b);
-    }
-    this.shownText = toB ? this.frames[to].def.id : null;
     const land = () => bus.emit('text', { scene: this.scenes[this.frames[to].scene].id, frame: this.frames[to].def.id, text: toB!.def.text, dir });
     if (instant) {
       if (fromB && fromB !== toB) hideNow(fromB);
       if (toB) showNow(toB, reduced);
       return;
     }
+    if (fromB === toB) return;
     // swap pattern: same prefix → only the tail changes
     if (fromB && toB && fromB.def.kind === 'swap' && toB.def.kind === 'swap' && fromB.prefix && fromB.prefix === toB.prefix) {
       const tl = exit(fromB, { reduced, only: fromB.tail });
       tl.call(() => {
-        hideNow(fromB);
-        enter(toB, { reduced, only: toB.tail, onLand: land });
+        hideNow(fromB!);
+        if (this.textTl === tl) this.textTl = enter(toB, { reduced, only: toB.tail, onLand: land });
       });
+      this.textTl = tl;
       return;
     }
-    if (fromB && fromB !== toB) {
+    if (fromB) {
       const tl = exit(fromB, { reduced });
-      if (toB) tl.call(() => void enter(toB, { reduced, onLand: land }));
-    } else if (toB && fromB !== toB) {
-      enter(toB, { reduced, delay: this.cutDelay(to), onLand: land });
+      if (toB)
+        tl.call(() => {
+          if (this.textTl === tl) this.textTl = enter(toB, { reduced, onLand: land });
+        });
+      this.textTl = tl;
+    } else if (toB) {
+      this.textTl = enter(toB, { reduced, delay: this.cutDelay(to), onLand: land });
+    }
+  }
+
+  /**
+   * The text invariant, checked on every tick for every text element in the text layer (the
+   * engine's blocks and the ones scene modules draw): an element that does not belong to the
+   * current shot is removed at once — tweens killed, words cleared, hidden — whatever its owner
+   * is doing. The only exception is the shot just left, for LEAVE_MS after the cut, so its
+   * exit can play, and only until the current shot's own text shows. Ownership is declared on
+   * the element: `data-frame="02.4"` or `data-frames="10.1 10.2 10.3 10.4"`.
+   */
+  private enforceText(now: number) {
+    const kids = this.o.textLayer.children;
+    const cur = this.frames[this.cur].def.id;
+    const leave = this.leaving && now < this.leaving.until ? this.leaving.id : null;
+    let curOn = false;
+    for (let i = 0; i < kids.length; i++) {
+      const el = kids[i] as HTMLElement;
+      const own = owners(el);
+      if (own && own.includes(cur) && !(leave && own.includes(leave)) && isOn(el)) curOn = true;
+    }
+    for (let i = 0; i < kids.length; i++) {
+      const el = kids[i] as HTMLElement;
+      const own = owners(el);
+      if (!own || own.includes(cur) || !isOn(el)) continue;
+      if (leave && !curOn && own.includes(leave)) continue;
+      forceHide(el);
     }
   }
 
@@ -337,6 +419,7 @@ export class Director {
     const fFrom = from >= 0 ? this.frames[from] : null;
     const fTo = this.frames[to];
     this.cur = to;
+    this.leaving = fFrom && !instant ? { id: fFrom.def.id, until: performance.now() + LEAVE_MS } : null;
 
     // scenes
     if (fTo.scene !== this.curScene) {
@@ -481,6 +564,7 @@ export class Director {
       m.update?.(ctx, this.api);
     }
     this.textScrub();
+    this.enforceText(now);
     this.overlays(layers);
     if (active) this.renderer.render(layers);
 

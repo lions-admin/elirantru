@@ -122,7 +122,8 @@ const scene10: SceneDef = {
       cut: 'fade',
       cutMs: 1100,
       d: { layout: 'full', img: '0654', push: [1, 1.04], vignette: 0.25, ink: 'light', text: w('כולם', D10) },
-      m: { layout: 'full', img: '528267', push: [1, 1.04], vignette: 0.25, ink: 'light', text: w('כולם', M10) },
+      // mobile: closer on the table, so the guests' heads and the chef sit above the sentence's band
+      m: { layout: 'full', img: '528267', focal: [0.5, 0.75], zoom: 1.3, push: [1, 1.04], vignette: 0.25, ink: 'light', text: w('כולם', M10) },
     },
     {
       id: '10.3',

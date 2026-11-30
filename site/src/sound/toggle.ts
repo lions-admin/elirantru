@@ -20,7 +20,9 @@ html[data-ink='dark'] .snd{text-shadow:0 0 6px rgba(246,242,234,.65),0 0 2px rgb
 .snd[aria-busy='true'] i,.snd.was-on[aria-pressed='false'] i{animation:snd-b 1.6s ease-in-out infinite alternate}
 @keyframes snd-b{to{opacity:.35}}
 .snd.yield{opacity:0;visibility:hidden;transition:opacity .25s ease,visibility 0s linear .25s}
-html.bp-m .snd{top:calc(4px + var(--sat));right:auto;left:6px}
+html.bp-m .snd{top:auto;bottom:calc(7px + var(--sab));right:calc(6px + env(safe-area-inset-right,0px));left:auto;opacity:.78;transition:opacity .4s ease,color .35s ease,text-shadow .35s ease,visibility 0s}
+html.bp-m.cta-on:not(.cta-inframe) .snd{color:var(--char);text-shadow:none}
+html.bp-m .snd::before{content:'';position:absolute;inset:-4px -6px}
 @media (prefers-reduced-motion:reduce){.snd i{animation:none!important}}
 `;
 
@@ -48,7 +50,18 @@ export function mountSoundToggle(slot: HTMLElement, host: SoundHostLite) {
   btn.setAttribute('aria-label', 'סאונד');
   btn.innerHTML = '<i aria-hidden="true"></i><span aria-hidden="true">סאונד</span><span aria-hidden="true" class="snd-s">כבוי</span>';
   const stateWord = btn.querySelector('.snd-s')!;
+  /* Desktop: in the chrome's slot (the header row). Mobile: a sibling right after the bar, so it
+     stacks above it (the chrome header is its own stacking context, under the bar) and comes
+     after it in the tab order. Re-homed when the breakpoint changes. */
+  const home = () => {
+    const bar = document.getElementById('cta-bar');
+    const mobile = document.documentElement.classList.contains('bp-m');
+    if (mobile && bar) {
+      if (btn.previousElementSibling !== bar) bar.after(btn);
+    } else if (btn.parentElement !== slot) slot.append(btn);
+  };
   slot.append(btn);
+  home();
 
   let status: Status = 'off';
   let engine: SoundEngine | null = null;
@@ -146,17 +159,26 @@ export function mountSoundToggle(slot: HTMLElement, host: SoundHostLite) {
   });
 
   document.addEventListener('visibilitychange', apply);
-  new MutationObserver(apply).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+  new MutationObserver(() => {
+    apply();
+    home();
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 
-  /* The toggle shares the logotype's row (desktop: beside it, right of the CTA pill; mobile:
-     the opposite top corner), where scenes keep their type clear and the ink is sampled. */
+  /* Desktop: the toggle shares the logotype's row, right of the CTA pill. Mobile: the bottom
+     right corner, in the band of the «לתאם ערב» bar (on the bar once it is shown, in char ink):
+     the top row stays the logotype's alone and scene text keeps clear of the bar's band anyway
+     (scenes/m-safe.ts). */
   /* step aside while another piece of chrome (the logotype in flight, the CTAs) overlaps */
   let raf = 0;
   const check = () => {
     raf = 0;
     const me = btn.getBoundingClientRect();
-    const hit = host.avoid().some((el) => {
-      if (!el) return false;
+    const mobile = document.documentElement.classList.contains('bp-m');
+    // mobile: the footer's content scrolls up through the bottom corner on its way in
+    const extra = mobile ? Array.from(document.querySelectorAll<HTMLElement>('.ft-id, .ft-contact li, .ft-social li, .ft-legal')) : [];
+    const hit = [...host.avoid(), ...extra].some((el) => {
+      // mobile: the toggle sits on the bar's right end on purpose
+      if (!el || (mobile && el.classList.contains('cta-bar'))) return false;
       const cs = getComputedStyle(el);
       if (cs.visibility === 'hidden' || cs.display === 'none' || parseFloat(cs.opacity) < 0.05) return false;
       const r = el.getBoundingClientRect();
@@ -170,6 +192,8 @@ export function mountSoundToggle(slot: HTMLElement, host: SoundHostLite) {
   };
   host.bus.on('progress', schedule);
   host.bus.on('resize', schedule);
+  // past the film (the footer) the director emits no progress
+  addEventListener('scroll', schedule, { passive: true });
   host.bus.on('cta', () => setTimeout(schedule, 50));
   btn.addEventListener('focus', () => btn.classList.remove('yield'));
   schedule();
