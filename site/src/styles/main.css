@@ -206,8 +206,9 @@ html.js.reduced .film ~ .paper[data-seam='cut-out'] {
 html.bp-d .tx .tx-sub {
   font-size: 24px;
 }
+/* never under 17px on a phone (legibility on photographs: scripts/legibility.cjs) */
 html.bp-m .tx .tx-sub {
-  font-size: 16px;
+  font-size: 17px;
 }
 .tx.s00 {
   text-align: center;
@@ -444,11 +445,12 @@ html.js.bp-m.cta-on:not(.cta-inframe):not(.film-out) .skip {
   bottom: calc(58px + 10px + var(--sab));
 }
 /* the consent banner (a bottom sheet on phones; a card at the other corner from 48rem): the chip stands above it */
-html.js.bp-m.consent-open:not(.film-out) .skip {
+/* (#skip: wins over the bar's rule above, the banner then stands over the bar) */
+html.js.bp-m.consent-open:not(.film-out) #skip {
   bottom: calc(var(--consent-h, 0px) + 10px);
 }
 @media (max-width: 47.99rem) {
-  html.js.consent-open:not(.film-out) .skip {
+  html.js.consent-open:not(.film-out) #skip {
     bottom: calc(var(--consent-h, 0px) + 10px);
   }
 }
@@ -620,6 +622,11 @@ html.reduced .hint {
 }
 html.bp-d .progress {
   left: 22px;
+}
+/* phones, while the consent banner is open: the line stays in the screen above it */
+html.bp-m.consent-open .progress {
+  top: calc((100% - var(--consent-h, 0px)) / 2);
+  height: min(36vh, 300px, calc(100vh - var(--consent-h, 0px) - 140px));
 }
 
 /* The paper page has arrived (main.ts: from the film's last shot, 12·3, on): the film's chrome leaves and the

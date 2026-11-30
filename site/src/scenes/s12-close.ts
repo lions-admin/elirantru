@@ -7,6 +7,7 @@ import { buildText, enter, exit, hideNow, placeText, showNow, type TextBlock } f
 import type { Bp, Rect, ShotDef, Vec2 } from '../engine/types';
 import { breakLines } from './s10-table';
 import { mTop } from './m-safe';
+import { blockBox, boxScrimLayer } from '../engine/scrim';
 
 /**
  * 12 · סגירה — a mirror of the opening, and the hand-over to the paper page.
@@ -162,6 +163,11 @@ export default (): SceneModule & { assets: (bp: Bp) => string[] } => {
     },
 
     compose(ctx, layers) {
+      // 12·1: a soft patch under the sentence (on a phone its short second line sits on his bright shirt and the sky)
+      if (ctx.frame === 0 && b && ctx.bp === 'm') {
+        const g = blockBox(b);
+        if (g) layers.push(boxScrimLayer('12.1:tscrim', g.box, 0.5 * g.fs, 0.42));
+      }
       if (ctx.frame !== 1) return;
       const u = progress(ctx, 1);
       const s = lensAt(ctx, u);

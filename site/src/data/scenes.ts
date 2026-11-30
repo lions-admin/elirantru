@@ -62,8 +62,10 @@ const scene01: SceneDef = {
 
 /* ---------- 02 · מונטאז׳: תשעה פעלים ---------- */
 const word = (text: string, at: TextDef['at']): TextDef => ({ text, kind: 'word', blend: true, at, role: 'item' });
-// desktop: a soft patch under a word whose best place still reads below 3:1 (engine/text.ts placeText)
-const D_SCRIM: TextDef['scrim'] = { op: 0.42, pad: 0.32, auto: true };
+// desktop: a soft patch under the words that cross smoke, flames, a white cloth or a dark dress, where no ink and no
+// place alone holds 3:1 (scripts/legibility.cjs); the others keep their own ink, difference included
+const D_SCRIM: TextDef['scrim'] = { op: 0.45, pad: 0.7 };
+const scrimmed = (text: string): Partial<ShotDef> => ({ text: { ...word(text, D_AT), scrim: D_SCRIM } });
 const D_AT: TextDef['at'] = ['r', 'l', 'c', 'br', 'bl', 'tr', 'tl'];
 // mobile: every word in the same place, low on the start side (one rhythm across the nine cuts;
 // the top would sit on the heads in 02·2 and 02·9). The crops keep that band clear of faces.
@@ -82,7 +84,7 @@ const mont = (
   id: `02.${n}`,
   len,
   cut: 'hard',
-  d: { layout: 'full', letterbox: 2.39, push: [1, 1.03], text: { ...word(text, D_AT), scrim: D_SCRIM }, ...d },
+  d: { layout: 'full', letterbox: 2.39, push: [1, 1.03], text: word(text, D_AT), ...d },
   m: { layout: 'full', push: [1, 1.05], text: word(text, M_AT), scrim: M_SCRIM, ...m },
   cue: { accent: ['chain', 'drum', 'knife'][(n - 1) % 3] },
   ...extra,
@@ -104,24 +106,24 @@ const scene02: SceneDef = {
     // (no difference: the backdrop is mixed, paper reads on all of it). Size fixed at the largest
     // that clears both faces with the push-in (≈208px at 1440; the other words are 245).
     // mobile: crouched at the fire inside the tripod
-    mont(1, 17, 'להדליק.', { img: '527834', text: { ...word('להדליק.', ['r']), blend: false, size: 0.85, scrim: { op: 0.4, pad: 0.32 } } }, { img: '528331' }),
+    mont(1, 17, 'להדליק.', { img: '527834', text: { ...word('להדליק.', ['r']), blend: false, size: 0.85, scrim: D_SCRIM } }, { img: '528331' }),
     // mobile: ash-crusted vegetables on the stones, flames under the hanging roast
-    mont(2, 16, 'לחכות.', { img: '527841' }, { img: '527841-2x3' }),
+    mont(2, 16, 'לחכות.', { img: '527841', ...scrimmed('לחכות.') }, { img: '527841-2x3' }),
     // mobile: sausage, meats and onions on the chains
     mont(3, 16, 'לתלות.', { img: '528388' }, { img: '527836-2x3' }),
     // mobile: the knife along the fillet, the board and the copper pan
     mont(4, 15, 'לפרוס.', { img: '527960' }, { img: '527960-2x3' }),
     // the peak: radial zoom + the site's single pomegranate flash
     // mobile: the spoon and the pomegranate dressing over the plates, face high in the frame
-    mont(5, 14, 'לזלף.', { img: '528047' }, { img: '528044' }, { cut: 'radial', cutMs: 340, flash: POM, cue: { accent: 'peak' } }),
+    mont(5, 14, 'לזלף.', { img: '528047', ...scrimmed('לזלף.') }, { img: '528044' }, { cut: 'radial', cutMs: 340, flash: POM, cue: { accent: 'peak' } }),
     // mobile: he carries the plates toward the camera
     mont(6, 14, 'להגיש.', { img: '527999' }, { img: '528311-2x3' }),
     // mobile: a guest laughs over his plate
     mont(7, 13, 'לטעום.', { img: '528327' }, { img: '528475' }),
     // mobile: the glasses meet over the table
-    mont(8, 13, 'להרים כוס.', { img: '528023' }, { img: '528023-2x3' }),
+    mont(8, 13, 'להרים כוס.', { img: '528023', ...scrimmed('להרים כוס.') }, { img: '528023-2x3' }),
     // mobile: he dances (the guest he dances with is out of this crop)
-    mont(9, 12, 'לרקוד.', { img: '528572' }, { img: '528569-2x3' }),
+    mont(9, 12, 'לרקוד.', { img: '528572', ...scrimmed('לרקוד.') }, { img: '528569-2x3' }),
     { id: '02.10', len: 10, cut: 'hard', d: { layout: 'black' }, cue: { accent: 'none' } },
   ],
 };

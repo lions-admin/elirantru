@@ -27,7 +27,11 @@ export default (): SceneModule & { assets: (bp: Bp) => string[] } => {
       // 528286: in the canopy left of the chef, right edge ~45px short of his head's left side
       // and its foot far above it; paper type on a soft charcoal top scrim (dark ink did not
       // hold on the mid-tone foliage)
-      d: { x: 0.648, y: 0.115, fs: (vw, vh) => Math.min(vw * 0.068, vh * 0.11), scrim: { side: 't', extent: 0.46, op: 0.58 } },
+      d: {
+        x: 0.648, y: 0.115, fs: (vw, vh) => Math.min(vw * 0.068, vh * 0.11), scrim: { side: 't', extent: 0.46, op: 0.58 },
+        // the sub-line sits lower, where the top scrim thins out over the bright canopy
+        box: { op: 0.5, pad: 0.7, part: 'sub' },
+      },
       // 528188: dark ink on the pale sky under the logotype row, two lines in the right column
       // (sky and branches), right of the head
       m: { x: 0.94, y: 0, yPx: () => mTop(), fs: (vw, vh) => Math.min(vw * 0.14, vh * 0.08), maxW: 0.4, br: 1, ink: 'char' },

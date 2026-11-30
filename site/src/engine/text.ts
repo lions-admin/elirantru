@@ -158,7 +158,8 @@ export function placeText(b: TextBlock, outs: ShotOut[], vw: number, vh: number)
   el.style.top = '0px';
   const cands: Anchor[] = def.at?.length ? def.at : portrait ? ['b', 't', 'c'] : ['r', 'l', 'b', 'c'];
   const mx = portrait ? vw * 0.06 : Math.max(vw * 0.05, 28);
-  const myT = portrait ? vh * 0.08 : Math.max(area.h * 0.06, 20);
+  // desktop: below the chrome's top row (logotype, sound, «לתאם ערב»: 16–60px) wherever the area starts at the top
+  const myT = portrait ? vh * 0.08 : Math.max(area.h * 0.06, 20, 76 - area.y);
   const myB = portrait ? Math.max(vh * 0.1, 84) : Math.max(area.h * 0.06, 20);
   const maxW = area.w - 2 * mx;
   // fit the base size to one line
@@ -208,7 +209,9 @@ export function placeText(b: TextBlock, outs: ShotOut[], vw: number, vh: number)
         // the ink whose weakest part (10th percentile of the contrast under the glyph band) reads best
         const cells = lumaCells(main, gr);
         if (cells?.length) {
-          const c = inkContrast(cells, scrims);
+          // a box scrim of its own (TextDef.scrim) will sit under the glyphs wherever the block goes
+          const own = def.scrim ? [{ key: 'own:scrim', kind: 'solid' as const, rect: inflate(r, 4), opacity: def.scrim.op, color: def.scrim.color ?? '#121110' }] : [];
+          const c = inkContrast(cells, [...scrims, ...own]);
           ink = c.ink;
           read = c.score;
           p10 = c.p10;
@@ -229,12 +232,9 @@ export function placeText(b: TextBlock, outs: ShotOut[], vw: number, vh: number)
   const fs = fs0 * best.k;
   el.style.fontSize = `${fs}px`;
   const r = pos(best.a, best.k);
-  // an automatic box scrim (TextDef.scrim.auto): only where the best placement still reads below ~3:1 (the
-  // estimate has some margin for the grade); difference blending never sits on a scrim, a plain ink does
-  const auto = !!def.scrim?.auto;
-  const needScrim = auto && best.p10 < 3.4;
-  el.dataset.scrim = auto ? (needScrim ? '1' : '0') : def.scrim ? '1' : '0';
-  if (adaptive) applyInk(b, needScrim && best.ink === 'diff' ? best.plain : best.ink);
+  // difference blending never sits on a box scrim (over a darkened ground it turns mid-grey): a plain ink does
+  el.dataset.scrim = def.scrim ? '1' : '0';
+  if (adaptive) applyInk(b, def.scrim && best.ink === 'diff' ? best.plain : best.ink);
   el.style.left = `${Math.round(r.x)}px`;
   el.style.top = `${Math.round(r.y)}px`;
   el.style.textAlign = best.a === 'l' || best.a === 'tl' || best.a === 'bl' ? 'left' : best.a === 'c' ? 'center' : 'right';

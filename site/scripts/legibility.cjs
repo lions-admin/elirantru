@@ -18,6 +18,9 @@
 // Lines still entering / leaving (opacity < 0.85) during a cut are listed but not judged.
 //
 //   node scripts/legibility.cjs <outdir> [port] [sizes: d,m,ms] [scenes: e.g. 00,01,02,03] [cuts: 1|0] [query]
+//   node scripts/legibility.cjs <outdir> [port] [sizes] paper      the paper page instead: every line of its text
+//     (bands, captions, buttons, header, colophon) screen by screen, against what is under it (grounds, mottle,
+//     grain, prints), by the same method (B: the text's colour made transparent; K: the text alone, white on black)
 //
 // Writes <outdir>/legibility.json, <outdir>/legibility.md (the table) and <outdir>/fail-*.png (an annotated
 // crop per failing line: as rendered on top; under it the same crop with the pixels below the threshold in red).
@@ -28,7 +31,8 @@ const path = require('path');
 const out = process.argv[2] || 'legibility';
 const port = process.argv[3] || '4351';
 const sizes = (process.argv[4] || 'd,m,ms').split(',');
-const sceneFilter = process.argv[5] && process.argv[5] !== 'all' ? process.argv[5].split(',') : null;
+const paperMode = process.argv[5] === 'paper';
+const sceneFilter = process.argv[5] && process.argv[5] !== 'all' && !paperMode ? process.argv[5].split(',') : null;
 const doCuts = (process.argv[6] ?? '1') !== '0';
 const query = process.argv[7] || '';
 fs.mkdirSync(out, { recursive: true });
@@ -51,12 +55,85 @@ html.lg-k .stage { background: #000 !important; }
 html.lg-k body, html.lg-k html { background: #000 !important; }
 html.lg-k #text-layer * { visibility: hidden !important; }
 html.lg-k #text-layer .tx { mix-blend-mode: normal !important; text-shadow: none !important; filter: none !important; opacity: 1 !important; }
-html.lg-k #text-layer [data-lgk], html.lg-k #text-layer [data-lgk] * { visibility: visible !important; color: #fff !important; opacity: 1 !important; text-shadow: none !important; mix-blend-mode: normal !important; }
+html.lg-k #text-layer [data-lgk], html.lg-k #text-layer [data-lgk] * { visibility: visible !important; color: #fff !important; text-shadow: none !important; mix-blend-mode: normal !important; }
 html.lg-k #chrome > :not(#logo), html.lg-k #logo *, html.lg-k .hint, html.lg-k .progress, html.lg-k .cta-bar, html.lg-k .skip,
 html.lg-k .grain, html.lg-k .snd, html.lg-k .ember, html.lg-k #paper, html.lg-k [class*='consent'], html.lg-k .ec-launcher { visibility: hidden !important; }
 html.lg-k #logo { text-shadow: none !important; filter: none !important; opacity: 1 !important; }
 html.lg-k #logo [data-lgk], html.lg-k #logo [data-lgk] * { visibility: visible !important; color: #fff !important; opacity: 1 !important; text-shadow: none !important; }
 `;
+
+const PAPER_STYLE = `
+html.lg-freeze .consent, html.lg-freeze .film { visibility: hidden !important; }
+html.lg-freeze *, html.lg-freeze *::before, html.lg-freeze *::after { transition: none !important; animation-play-state: paused !important; }
+html.lg-b [data-lgk] { color: transparent !important; -webkit-text-fill-color: transparent !important; text-shadow: none !important; text-decoration-color: transparent !important; }
+html.lg-k, html.lg-k body { background: #000 !important; }
+html.lg-k * { visibility: hidden !important; opacity: 1 !important; mask: none !important; -webkit-mask: none !important; filter: none !important; }
+html.lg-k [data-lgk] { visibility: visible !important; color: #fff !important; -webkit-text-fill-color: #fff !important; background: none !important; border-color: transparent !important; box-shadow: none !important; outline: none !important; text-shadow: none !important; text-decoration-color: transparent !important; }
+html.lg-k [data-lgk]::before, html.lg-k [data-lgk]::after, html.lg-k [data-lgk] *:not([data-lgk]) { visibility: hidden !important; }
+`;
+
+/** Paper page: every visible line of text fully on screen (one item per line of each element's own text). */
+function collectPaper() {
+  const vw = innerWidth;
+  const vh = innerHeight;
+  document.querySelectorAll('[data-lgk]').forEach((e) => e.removeAttribute('data-lgk'));
+  const opa = (el) => {
+    let o = 1;
+    for (let e = el; e && e !== document.documentElement; e = e.parentElement) o *= +getComputedStyle(e).opacity;
+    return o;
+  };
+  const items = [];
+  let n = 0;
+  const root = document.getElementById('paper');
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const byEl = new Map();
+  for (let t = walker.nextNode(); t; t = walker.nextNode()) {
+    if (!t.textContent.trim()) continue;
+    const el = t.parentElement;
+    // the sticky header is left out: it slides and changes its ground on scroll between the three captures (its
+    // text is charcoal on its own paper, 14.5:1, checked by looking at the paper page's top)
+    if (!el || el.closest('.vh, [hidden], script, style, noscript, [aria-hidden="true"] svg, .site-header')) continue;
+    const cs = getComputedStyle(el);
+    if (cs.visibility === 'hidden' || cs.display === 'none' || /rgba\(.*,\s*0\)$|transparent/.test(cs.color)) continue;
+    if (!byEl.has(el)) byEl.set(el, []);
+    byEl.get(el).push(t);
+  }
+  for (const [el, nodes] of byEl) {
+    const rg = document.createRange();
+    const rows = [];
+    for (const t of nodes) {
+      rg.selectNodeContents(t);
+      for (const r of rg.getClientRects()) {
+        if (r.width < 2 || r.height < 2) continue;
+        const cy = r.top + r.height / 2;
+        let row = rows.find((x) => Math.abs(x.cy - cy) < r.height * 0.4);
+        if (!row) rows.push((row = { cy, rs: [] }));
+        row.rs.push(r);
+      }
+    }
+    const cs = getComputedStyle(el);
+    const fsz = parseFloat(cs.fontSize);
+    const o = opa(el);
+    if (o < 0.05) continue;
+    let used = false;
+    for (const row of rows) {
+      const x0 = Math.min(...row.rs.map((r) => r.left));
+      const x1 = Math.max(...row.rs.map((r) => r.right));
+      const y0 = Math.min(...row.rs.map((r) => r.top));
+      const y1 = Math.max(...row.rs.map((r) => r.bottom));
+      if (y0 < 2 || y1 > vh - 2 || x0 < 0 || x1 > vw) continue;
+      used = true;
+      const txt = nodes.map((t) => t.textContent).join(' ').replace(/\s+/g, ' ').trim();
+      items.push({
+        id: n++, kind: el.tagName.toLowerCase() + (el.className && typeof el.className === 'string' ? '.' + el.className.split(' ')[0] : ''),
+        frame: 'paper', blend: false, text: txt.slice(0, 60), rect: { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }, fs: fsz, op: o,
+        weight: cs.fontWeight, family: cs.fontFamily.split(',')[0],
+      });
+    }
+    if (used) el.setAttribute('data-lgk', '');
+  }
+  return { vw, vh, items, y: scrollY };
+}
 
 /* ---------- in the page ---------- */
 
@@ -247,16 +324,57 @@ async function analyse({ a, b, k, clip, items, dsf, wantImg }) {
     // glyph cores (fully covered) and their nearest-core map over the dilated mask
     const dist = new Float32Array(bw * bh).fill(Infinity);
     const near = new Int32Array(bw * bh).fill(-1);
-    let cores = 0;
-    let covered = 0;
+    // K keeps the text's own opacity (forcing it to 1 changes how Chromium rasterises the glyphs): coverage is
+    // relative to the item's brightest key pixel
+    let kmax = 1;
     for (let y = bx.y0; y < bx.y1; y++)
       for (let x = bx.x0; x < bx.x1; x++) {
         if (owner[y * W + x] !== j) continue;
         const i = (y * W + x) * 4;
-        const cov = Math.max(K.d[i], K.d[i + 1], K.d[i + 2]) / 255;
+        kmax = Math.max(kmax, K.d[i], K.d[i + 1], K.d[i + 2]);
+      }
+    // the key and the real text can be rasterised a device pixel apart (sub-pixel positioning in another layer):
+    // align the key on the text, by the shift that puts its glyph interiors on the largest A−B difference
+    const isCore = (x, y) => {
+      if (owner[y * W + x] !== j) return false;
+      const i = (y * W + x) * 4;
+      return Math.max(K.d[i], K.d[i + 1], K.d[i + 2]) / kmax >= 0.95;
+    };
+    let sx = 0;
+    let sy = 0;
+    let bestD = -1;
+    for (let oy = -2; oy <= 2; oy++)
+      for (let ox = -2; ox <= 2; ox++) {
+        let sum = 0;
+        for (let y = bx.y0; y < bx.y1; y++)
+          for (let x = bx.x0; x < bx.x1; x++) {
+            if (!isCore(x, y)) continue;
+            const X = x + ox;
+            const Y = y + oy;
+            if (X < 0 || X >= W || Y < 0 || Y >= H) continue;
+            const i = (Y * W + X) * 4;
+            sum += Math.abs(L(A.d, i) - L(B.d, i));
+          }
+        // ties and noise keep the unshifted key
+        if (sum > bestD * 1.02 || (ox === 0 && oy === 0 && sum >= bestD)) {
+          bestD = sum;
+          sx = ox;
+          sy = oy;
+        }
+      }
+    let cores = 0;
+    let covered = 0;
+    for (let y0 = bx.y0; y0 < bx.y1; y0++)
+      for (let x0 = bx.x0; x0 < bx.x1; x0++) {
+        if (owner[y0 * W + x0] !== j) continue;
+        const i = (y0 * W + x0) * 4;
+        const cov = Math.max(K.d[i], K.d[i + 1], K.d[i + 2]) / kmax;
         if (cov > 0.3) covered++;
         // glyph interior only: the anti-aliased rim of white-on-black (K) is wider than that of the real text
         if (cov < 0.95) continue;
+        const x = x0 + sx;
+        const y = y0 + sy;
+        if (x < bx.x0 || x >= bx.x1 || y < bx.y0 || y >= bx.y1) continue;
         cores++;
         for (let dy = -R; dy <= R; dy++)
           for (let dx = -R; dx <= R; dx++) {
@@ -432,6 +550,7 @@ const overlap = (a, b) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(
       const b = await snap('lg-b');
       const k = await snap('lg-k');
       await G(() => document.documentElement.classList.remove('lg-b', 'lg-k'));
+      if (process.env.LG_DEBUG) for (const [n, v] of Object.entries({ a, b, k })) fs.writeFileSync(path.join(out, `dbg-${sz}-${shot.replace(/[^\w.]+/g, '_')}-${label}-${n}.png`), Buffer.from(v, 'base64'));
       const res = await lab.evaluate(analyse, { a, b, k, clip: { x: clip.x, y: clip.y }, items: info.items, dsf: DSF, wantImg: true });
       for (const it of info.items) {
         const r = res.find((x) => x.id === it.id) || {};
@@ -461,6 +580,61 @@ const overlap = (a, b) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(
         rows.push(row);
       }
     };
+    if (paperMode) {
+      await page.addStyleTag({ content: PAPER_STYLE });
+      await G(() => document.getElementById('skip').click());
+      await sleep(2500);
+      const top = await G(() => window.eliran.nav.paperTop());
+      const maxY = await G(() => document.documentElement.scrollHeight - innerHeight);
+      const seen = new Set();
+      for (let y = top; y <= maxY + 1; y += Math.round(vp.height * 0.6)) {
+        await G((y) => window.eliran.scroll.to(y), Math.min(y, maxY));
+        await sleep(900);
+        while (inflight > 0) await sleep(150);
+        await G(() => document.documentElement.classList.add('lg-freeze'));
+        await raf();
+        const info = await G(collectPaper);
+        info.items = info.items.filter((it) => {
+          const key = `${it.kind}|${it.text}|${Math.round(it.rect.x)}|${Math.round(it.rect.y + info.y)}`;
+          if (seen.has(key)) return false;
+          seen.add(key);
+          return true;
+        });
+        if (info.items.length) {
+          const clip = { x: 0, y: 0, width: info.vw, height: info.vh };
+          const snap = async (cls) => {
+            await G((c) => {
+              const h = document.documentElement;
+              h.classList.remove('lg-b', 'lg-k');
+              if (c) h.classList.add(c);
+            }, cls);
+            await raf();
+            return (await page.screenshot({ clip, animations: 'disabled' })).toString('base64');
+          };
+          const a = await snap(null);
+          const b = await snap('lg-b');
+          const k = await snap('lg-k');
+          await G(() => document.documentElement.classList.remove('lg-b', 'lg-k'));
+          const res = await lab.evaluate(analyse, { a, b, k, clip: { x: 0, y: 0 }, items: info.items, dsf: DSF, wantImg: true });
+          for (const it of info.items) {
+            const r = res.find((x) => x.id === it.id) || {};
+            const thr = it.fs >= 24 || (it.fs >= 18.66 && +it.weight >= 700) ? 3 : 4.5;
+            const pass = r.p10 == null ? null : r.p10 >= thr;
+            const row = { size: sz, shot: `paper@${Math.round(info.y - top)}`, label: 'paper', frame: 'paper', kind: it.kind, text: it.text, fs: +it.fs.toFixed(1), op: +it.op.toFixed(2), p10: r.p10, p50: r.p50, thr, judged: true, pass, flags: [], note: r.note || '' };
+            if (pass === false && r.img) {
+              const fn = `fail-${sz}-paper-${Math.round(info.y - top)}-${it.id}.png`;
+              fs.writeFileSync(path.join(out, fn), Buffer.from(r.img, 'base64'));
+              row.img = fn;
+            }
+            rows.push(row);
+          }
+        }
+        await G(() => document.documentElement.classList.remove('lg-freeze'));
+      }
+      await ctx.close();
+      console.log(`done ${sz}`);
+      continue;
+    }
     const wanted = (id) => !sceneFilter || sceneFilter.includes(id.split('.')[0]);
     for (let i = 0; i < frames.length; i++) {
       const f = frames[i];

@@ -38,7 +38,8 @@ export default (): SceneModule & { assets: (bp: Bp) => string[] } => {
   const text = new TextRunner('05', {
     0: {
       // right of the right leg, over the dark trees
-      d: { x: 0.955, y: 0.33, fs: (vw, vh) => Math.min(vw * 0.068, vh * 0.12), br: 2 },
+      // the sub-line crosses the lit ground between the legs: a soft patch under it
+      d: { x: 0.955, y: 0.33, fs: (vw, vh) => Math.min(vw * 0.068, vh * 0.12), br: 2, box: { op: 0.5, pad: 0.7, part: 'sub' } },
       // dark ink over the bright sky at the top (under the logotype row), on a light veil
       m: {
         x: 0.94, y: 0, yPx: () => mTop(), fs: (vw) => vw * 0.135, maxW: 0.86, ink: 'char', br: 2,

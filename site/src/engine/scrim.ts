@@ -27,8 +27,6 @@ export interface BoxScrim {
   /** Which part of the block it sits under (default: all of it). */
   part?: 'all' | 'sub' | 'line';
   color?: string;
-  /** Engine-placed adaptive text (montage): only where its placement reads below ~3:1 (text.ts placeText). */
-  auto?: boolean;
 }
 
 /** A gradient from one side of the screen (opaque at the edge, clear at `extent`). */

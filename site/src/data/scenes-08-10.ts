@@ -40,7 +40,7 @@ const scene08: SceneDef = {
       m: {
         // her face fills the top two thirds: the text sits low on the dark side, clear of face and corn
         layout: 'full', img: '0898', focal: [0.58, 0.42], push: [1, 1.03],
-        text: { text: 'אירוע אישי', sub: SUB08, kind: 'line', at: ['b'], size: 0.8 },
+        text: { text: 'אירוע אישי', sub: SUB08, kind: 'line', at: ['b'], size: 0.8, scrim: { op: 0.5, pad: 0.8, part: 'sub' } },
       },
     },
     {

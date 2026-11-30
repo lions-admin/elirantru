@@ -53,6 +53,8 @@ const M: TextSpec = {
   fs: (vw, vh) => fitSize(vw, vh, 0.4, Math.min(vw * 0.1, vh * 0.058), M_LINES),
   br: [1, 2],
   scrim: { side: 't', extent: 0.36, op: 0.6 },
+  // the swapping lines cross bright bokeh (04·2) and his white shirt (04·3): a soft patch right under them
+  box: { op: 0.4, pad: 0.45 },
 };
 
 export default (): SceneModule => {

@@ -7,7 +7,7 @@ import { composeShot, gradeFor } from '../engine/shots';
 import { buildText, enter, exit, hideNow, placeText, showNow, type TextBlock } from '../engine/text';
 import type { Bp, Layer, Rect, ShotDef, Vec2 } from '../engine/types';
 import { mTop, safeInsets } from './m-safe';
-import { scrimLayer } from '../engine/scrim';
+import { blockBox, boxScrimLayer, scrimLayer, SCRIM_PAPER } from '../engine/scrim';
 
 /**
  * 03 · השם — the first slow moment. The name (Bellefair) lands on the calm side,
@@ -203,6 +203,13 @@ export default (): SceneModule & { assets: (bp: Bp) => string[] } => {
     assets: (bp) => (bp === 'm' ? [PLATE] : []),
 
     compose(ctx, layers) {
+      // «אש, דגים ושולחן ארוך בטבע.» (small, dark) crosses the bokeh's dark branches: a soft paper patch under it,
+      // in and out with the sub-line itself
+      if (sub?.sub && ctx.frame === 1) {
+        const k = Math.min(1, (Number(gsap.getProperty(sub.sub, 'opacity')) || 0) / 0.86);
+        const g = k > 0.01 ? blockBox(sub, 'sub') : null;
+        if (g) layers.push(boxScrimLayer('03.2:subscrim', g.box, 0.9 * g.fs, (ctx.bp === 'm' ? 0.62 : 0.5) * k, SCRIM_PAPER));
+      }
       if (ctx.bp !== 'm' || ctx.frame === -1 && (ctx.local < -40 || ctx.local > ctx.len + 40)) return;
       const r = range();
       const { rect } = mGeo(ctx.vw, ctx.vh);
@@ -227,7 +234,7 @@ export default (): SceneModule & { assets: (bp: Bp) => string[] } => {
           opacity: L.opacity, clip: L.clip, grade: gradeFor(PLATE),
         };
         // a pale veil over the band: the dark title and the sub-line read on the bokeh's dark branches
-        const veil = scrimLayer(`${L.key}:veil`, ctx.vw, ctx.vh, 't', (band.h + 30) / ctx.vh, 0.42 * L.opacity, '#eee8dc');
+        const veil = scrimLayer(`${L.key}:veil`, ctx.vw, ctx.vh, 't', (band.h + 30) / ctx.vh, 0.56 * L.opacity, '#eee8dc');
         layers.splice(k, 1, plate, photo, { ...veil, clip: L.clip });
       }
     },

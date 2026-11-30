@@ -6,6 +6,7 @@ import { smooth } from '../engine/geom';
 import { buildText, placeText, type TextBlock } from '../engine/text';
 import { ShotScrims, type ScrimSpec } from './shot-scrim';
 import { mBottom } from './m-safe';
+import { blockBox, boxScrimLayer } from '../engine/scrim';
 import type { Anchor, ShotDef } from '../engine/types';
 
 /**
@@ -177,6 +178,11 @@ export default (): SceneModule => {
         key: 's10:scrim', kind: 'solid', color: '#0b0a09',
         rect: { x: 0, y: ctx.vh - h, w: ctx.vw, h }, opacity: sc.op * k, feather: [0, 0, 1, 0],
       });
+      // mobile: the first line («ובסוף,») sits where the band thins out; a soft patch under the sentence
+      if (ctx.bp === 'm' && b && shown > 0) {
+        const g = blockBox(b);
+        if (g) layers.push(boxScrimLayer('s10:box', g.box, 0.45 * g.fs, 0.4 * k, '#0b0a09'));
+      }
       scrims.compose(ctx, layers);
     },
 
