@@ -74,8 +74,8 @@
   inline-size: 100%;
   color: var(--action);
   background-color: currentColor;
-  -webkit-mask: url('/print/orn/strip-chain.svg') 0 50% / 64px 16px repeat-x;
-  mask: url('/print/orn/strip-chain.svg') 0 50% / 64px 16px repeat-x;
+  -webkit-mask: url('/print/orn/strip-chain.svg') 0 50% / 26.4px 16px repeat-x;
+  mask: url('/print/orn/strip-chain.svg') 0 50% / 26.4px 16px repeat-x;
 }
 
 /* seal: the only circle besides small status marks. One per screen. */
