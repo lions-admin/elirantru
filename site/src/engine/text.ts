@@ -1,6 +1,6 @@
 import { gsap } from 'gsap';
 import { overlapArea } from './geom';
-import { lumaStats } from './luma';
+import { lumaCells, lumaStats, solidAlphaAt } from './luma';
 import type { Anchor, Rect, ShotOut, TextDef } from './types';
 
 /**
@@ -100,6 +100,41 @@ export function chooseInk(L: number, std: number, allowDiff: boolean): { ink: In
   return opts.reduce((a, b) => (b.score > a.score ? b : a));
 }
 
+const lin = (c: number) => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+const ratio = (a: number, b: number) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+/** sRGB luma of the inks: cream #eee8dc, charcoal #121110; the film's paper (difference) #f6f2ea */
+const CREAM_V = 0.91;
+const CHAR_V = 0.068;
+const PAPER_V = 0.95;
+
+/**
+ * Choose the ink from the luminance cells under the glyph band (scrims applied): the 10th percentile of the
+ * WCAG contrast per ink; difference only where it clears 3:1 with room (it is the montage's own look, kept
+ * where it reads). Score: p10 contrast, capped (beyond ~7:1 more contrast buys nothing), mapped near chooseInk's range.
+ */
+export function inkContrast(cells: { v: number; x: number; y: number }[], scrims: import('./types').Layer[]): { ink: Ink; score: number; p10: number; plain: Ink } {
+  const bg = cells.map((c) => {
+    let v = c.v;
+    for (const s of scrims) {
+      const a = solidAlphaAt(s, c.x, c.y);
+      if (a > 0) v = v * (1 - a) + (s.color && s.color.toLowerCase() !== '#121110' ? CREAM_V : CHAR_V) * a;
+    }
+    return v;
+  });
+  const p10 = (f: (v: number) => number) => {
+    const cs = bg.map(f).sort((a, b) => a - b);
+    return cs[Math.floor(cs.length * 0.1)];
+  };
+  const cand: { ink: Ink; p10: number }[] = [
+    { ink: 'cream', p10: p10((v) => ratio(lin(CREAM_V), lin(v))) },
+    { ink: 'char', p10: p10((v) => ratio(lin(CHAR_V), lin(v))) },
+    { ink: 'diff', p10: p10((v) => ratio(lin(Math.abs(PAPER_V - v)), lin(v)) - 0.5) },
+  ];
+  const best = cand.reduce((a, b) => (b.p10 > a.p10 ? b : a));
+  const plain = cand[0].p10 >= cand[1].p10 ? cand[0] : cand[1];
+  return { ink: best.ink, p10: best.p10, plain: plain.ink, score: Math.min(best.p10, 7) / 7 - (best.p10 < 3 ? (3 - best.p10) * 0.4 : 0) };
+}
+
 export function applyInk(b: TextBlock, ink: Ink) {
   b.el.classList.toggle('blend', ink === 'diff');
   b.el.classList.toggle('ink-cream', ink === 'cream');
@@ -154,30 +189,52 @@ export function placeText(b: TextBlock, outs: ShotOut[], vw: number, vh: number)
   const pad = Math.min(vw, vh) * 0.02;
   const blocked = outs.flatMap((o) => [...o.faces, ...o.avoid].map((f) => inflate(f, pad)));
   const main = outs[0].layers.find((l) => l.kind === 'image' && l.blend !== 'screen' && l.key.endsWith(':main'));
+  // scrims of the shot (side or box): they darken what is under the text, the estimate takes them in
+  const scrims = outs[0].layers.filter((l) => l.kind === 'solid' && !!l.feather && /scrim/.test(l.key));
   const adaptive = !!def.blend;
   const sizes = adaptive ? [1, 0.88, 0.76, 0.64, 0.54, 0.46] : [1];
-  let best = { a: cands[0], k: 1, ink: 'cream' as Ink, cost: Infinity };
+  let best = { a: cands[0], k: 1, ink: 'cream' as Ink, cost: Infinity, p10: Infinity, plain: 'cream' as Ink };
   sizes.forEach((k, si) => {
     cands.forEach((a, i) => {
       const r = pos(a, k);
       const hit = blocked.reduce((s, f) => s + overlapArea(r, f), 0) / Math.max(r.w * r.h, 1);
       // glyphs sit in the middle of the line box
-      const st = lumaStats(main, { x: r.x, y: r.y + r.h * 0.12, w: r.w, h: r.h * 0.76 });
+      const gr = { x: r.x, y: r.y + r.h * 0.12, w: r.w, h: r.h * 0.76 };
       let ink: Ink = (def.ink ?? 'paper') === 'char' ? 'char' : 'cream';
       let read = 0;
-      if (st && adaptive) {
-        const c = chooseInk(st.mean, st.std, true);
-        ink = c.ink;
-        read = c.score;
+      let p10 = Infinity;
+      let plain: Ink = ink;
+      if (adaptive) {
+        // the ink whose weakest part (10th percentile of the contrast under the glyph band) reads best
+        const cells = lumaCells(main, gr);
+        if (cells?.length) {
+          const c = inkContrast(cells, scrims);
+          ink = c.ink;
+          read = c.score;
+          p10 = c.p10;
+          plain = c.plain;
+        } else {
+          const st = lumaStats(main, gr);
+          if (st) {
+            const c = chooseInk(st.mean, st.std, true);
+            ink = c.ink;
+            read = c.score;
+          }
+        }
       }
       const cost = hit * 40 - read * 2 + i * 0.07 + si * 0.22;
-      if (cost < best.cost) best = { a, k, ink, cost };
+      if (cost < best.cost) best = { a, k, ink, cost, p10, plain };
     });
   });
   const fs = fs0 * best.k;
   el.style.fontSize = `${fs}px`;
   const r = pos(best.a, best.k);
-  if (adaptive) applyInk(b, best.ink);
+  // an automatic box scrim (TextDef.scrim.auto): only where the best placement still reads below ~3:1 (the
+  // estimate has some margin for the grade); difference blending never sits on a scrim, a plain ink does
+  const auto = !!def.scrim?.auto;
+  const needScrim = auto && best.p10 < 3.4;
+  el.dataset.scrim = auto ? (needScrim ? '1' : '0') : def.scrim ? '1' : '0';
+  if (adaptive) applyInk(b, needScrim && best.ink === 'diff' ? best.plain : best.ink);
   el.style.left = `${Math.round(r.x)}px`;
   el.style.top = `${Math.round(r.y)}px`;
   el.style.textAlign = best.a === 'l' || best.a === 'tl' || best.a === 'bl' ? 'left' : best.a === 'c' ? 'center' : 'right';

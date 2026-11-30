@@ -54,6 +54,8 @@ export interface TextDef {
   size?: number;
   /** Accessible role for the text block. */
   role?: 'heading' | 'item';
+  /** A soft patch under the placed block (engine/scrim.ts): opacity, feather in em, part, colour. */
+  scrim?: import('./scrim').BoxScrim;
 }
 
 export interface LensDef {
@@ -107,6 +109,8 @@ export interface ShotDef {
   vignette?: number;
   /** Colour of the persistent chrome (logotype, CTA) over this shot. */
   ink?: 'light' | 'dark';
+  /** A side scrim under this shot's text (engine/scrim.ts). Consecutive shots with the same spec read as one. */
+  scrim?: import('./scrim').SideScrim;
 }
 
 export interface FrameDef {

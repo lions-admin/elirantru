@@ -1,4 +1,5 @@
 import { art } from '../data/art';
+import { scrimLayer } from './scrim';
 import { info } from './assets';
 import { clamp, containRect, easeInOut, easeOut, lerp, place, refLen } from './geom';
 import type { Clip, Grade, Layer, Rect, ShotDef, ShotOut, Vec2 } from './types';
@@ -174,6 +175,10 @@ export function composeShot(s: ShotDef, c: ShotCtx): ShotOut {
     });
   }
   if (s.vignette) layers.push({ key: `${c.key}:vig`, kind: 'vignette', rect: vp, opacity: s.vignette });
+  if (s.scrim) {
+    const sc = s.scrim;
+    layers.push(scrimLayer(`${c.key}:scrim`, c.vw, c.vh, sc.side, sc.extent, sc.op, sc.color));
+  }
   return { layers, shape, faces, avoid, area };
 }
 

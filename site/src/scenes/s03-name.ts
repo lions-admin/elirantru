@@ -7,7 +7,7 @@ import { composeShot, gradeFor } from '../engine/shots';
 import { buildText, enter, exit, hideNow, placeText, showNow, type TextBlock } from '../engine/text';
 import type { Bp, Layer, Rect, ShotDef, Vec2 } from '../engine/types';
 import { mTop, safeInsets } from './m-safe';
-import { scrimLayer } from './s04-07-kit';
+import { scrimLayer } from '../engine/scrim';
 
 /**
  * 03 · השם — the first slow moment. The name (Bellefair) lands on the calm side,

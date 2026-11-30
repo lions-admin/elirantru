@@ -97,3 +97,20 @@
   font-size: var(--fs-micro);
   color: var(--fg-2);
 }
+.colophon__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s-5);
+  margin-block-start: var(--s-2);
+}
+.colophon__links a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--target);
+  font-size: var(--fs-small);
+  color: var(--fg);
+  text-decoration-color: var(--line-strong);
+}
+.colophon__links a:hover {
+  text-decoration-color: currentColor;
+}

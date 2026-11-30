@@ -62,10 +62,15 @@ const scene01: SceneDef = {
 
 /* ---------- 02 · מונטאז׳: תשעה פעלים ---------- */
 const word = (text: string, at: TextDef['at']): TextDef => ({ text, kind: 'word', blend: true, at, role: 'item' });
+// desktop: a soft patch under a word whose best place still reads below 3:1 (engine/text.ts placeText)
+const D_SCRIM: TextDef['scrim'] = { op: 0.42, pad: 0.32, auto: true };
 const D_AT: TextDef['at'] = ['r', 'l', 'c', 'br', 'bl', 'tr', 'tl'];
 // mobile: every word in the same place, low on the start side (one rhythm across the nine cuts;
 // the top would sit on the heads in 02·2 and 02·9). The crops keep that band clear of faces.
 const M_AT: TextDef['at'] = ['b'];
+// mobile: one soft charcoal gradient from the bottom under the nine words (the same in every shot, so it reads as
+// one band across the hard cuts); the words read on it in every picture (scripts/legibility.cjs)
+const M_SCRIM: ShotDef['scrim'] = { side: 'b', extent: 0.42, op: 0.78 };
 const mont = (
   n: number,
   len: number,
@@ -77,8 +82,8 @@ const mont = (
   id: `02.${n}`,
   len,
   cut: 'hard',
-  d: { layout: 'full', letterbox: 2.39, push: [1, 1.03], text: word(text, D_AT), ...d },
-  m: { layout: 'full', push: [1, 1.05], text: word(text, M_AT), ...m },
+  d: { layout: 'full', letterbox: 2.39, push: [1, 1.03], text: { ...word(text, D_AT), scrim: D_SCRIM }, ...d },
+  m: { layout: 'full', push: [1, 1.05], text: word(text, M_AT), scrim: M_SCRIM, ...m },
   cue: { accent: ['chain', 'drum', 'knife'][(n - 1) % 3] },
   ...extra,
 });
@@ -99,7 +104,7 @@ const scene02: SceneDef = {
     // (no difference: the backdrop is mixed, paper reads on all of it). Size fixed at the largest
     // that clears both faces with the push-in (≈208px at 1440; the other words are 245).
     // mobile: crouched at the fire inside the tripod
-    mont(1, 17, 'להדליק.', { img: '527834', text: { ...word('להדליק.', ['r']), blend: false, size: 0.85 } }, { img: '528331' }),
+    mont(1, 17, 'להדליק.', { img: '527834', text: { ...word('להדליק.', ['r']), blend: false, size: 0.85, scrim: { op: 0.4, pad: 0.32 } } }, { img: '528331' }),
     // mobile: ash-crusted vegetables on the stones, flames under the hanging roast
     mont(2, 16, 'לחכות.', { img: '527841' }, { img: '527841-2x3' }),
     // mobile: sausage, meats and onions on the chains

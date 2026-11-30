@@ -185,7 +185,8 @@ Summary: `div.error-summary[data-error-summary][tabindex=-1][role=alert][hidden]
 
 **Footer / colophon** `footer.band.band--flat.ground-charcoal.colophon` > `.container` >
 `.colophon__head` (`p.colophon__statement` + `a.logo.colophon__logo`), `div.strip`, `.colophon__cols` (divs
-with `h2.colophon__heading` + `ul.colophon__list`), `p.colophon__legal`.
+with `h2.colophon__heading` + `ul.colophon__list`), `div.colophon__legal` > `p` + `p.colophon__links` (privacy page;
+«הגדרות עוגיות» with `data-consent-open`, which opens the consent settings: `src/consent/README.md`).
 
 ## Rules the CSS cannot enforce
 

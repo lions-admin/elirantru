@@ -78,7 +78,19 @@ export class DOMRenderer implements Renderer {
       s.clipPath = clipCss(l.clip ?? null, r);
       s.mixBlendMode = l.blend === 'screen' ? 'screen' : '';
       if (l.kind === 'solid') {
-        s.background = l.feather ? `radial-gradient(closest-side, ${l.color ?? '#000'}, transparent)` : l.color ?? '#000';
+        // feathered like the WebGL renderer: the colour, masked by linear ramps over the feathered edges
+        s.background = l.color ?? '#000';
+        const f = l.feather;
+        if (f && (f[0] || f[1] || f[2] || f[3])) {
+          const m = `linear-gradient(to right, transparent, #000 ${f[0] * 100}%, #000 ${100 - f[1] * 100}%, transparent), linear-gradient(to bottom, transparent, #000 ${f[2] * 100}%, #000 ${100 - f[3] * 100}%, transparent)`;
+          s.maskImage = m;
+          s.webkitMaskImage = m;
+          s.maskComposite = 'intersect';
+          s.setProperty('-webkit-mask-composite', 'source-in');
+        } else {
+          s.maskImage = '';
+          s.webkitMaskImage = '';
+        }
       } else if (l.kind === 'vignette') {
         s.background = 'radial-gradient(ellipse at center, rgba(0,0,0,0) 45%, rgba(0,0,0,.55) 100%)';
       } else if (n.img) {

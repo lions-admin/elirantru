@@ -405,7 +405,8 @@ export class StepNav {
     this.run(this.openingPath(), 0, () => this.onOpened?.());
     if (!this.o.touch) {
       // desktop: the visitor's own scrolling takes over at once
-      const cancel = () => {
+      const cancel = (e: Event) => {
+        if (this.ignored(e.target)) return; // the consent banner: choosing there does not cut the opening short
         if (this.target === 0) this.stop();
         off();
       };
@@ -459,7 +460,7 @@ export class StepNav {
 
   private ignored(t: EventTarget | null) {
     const el = t instanceof Element ? t : null;
-    return !!el?.closest('.ec-root, [data-lenis-prevent], input, textarea, select, [contenteditable]');
+    return !!el?.closest('.ec-root, [data-lenis-prevent], [data-nav-ignore], input, textarea, select, [contenteditable]');
   }
   private interactive(t: EventTarget | null) {
     const el = t instanceof Element ? t : null;
@@ -512,7 +513,7 @@ export class StepNav {
     if (!e.touches.length) this.releaseHalt();
     if (!g || e.touches.length) return;
     this.gesture = null;
-    if (g.multi || g.mode === 'off' || g.mode === 'free' || this.paused || this.zoomed()) return;
+    if (g.multi || g.mode === 'off' || g.mode === 'free' || this.paused || this.zoomed() || this.ignored(g.target)) return;
     const t = e.changedTouches[0];
     if (!t) return;
     const dx = t.clientX - g.x;

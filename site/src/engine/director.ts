@@ -9,6 +9,7 @@ import { cutEase, cutMs, mixShots } from './mix';
 import type { ComposeCtx, EngineApi, SceneModule, SceneRange } from './module';
 import { lumaUnder } from './luma';
 import { bandRect, composeShot } from './shots';
+import { blockBox, boxScrimLayer, SCRIM_CHAR, SCRIM_PAPER } from './scrim';
 import { buildText, enter, exit, hideNow, placeText, showNow, type TextBlock } from './text';
 import type { Bp, CutKind, FrameDef, Layer, SceneDef, ShotDef, ShotOut } from './types';
 import type { Renderer } from '../render/types';
@@ -217,7 +218,17 @@ export class Director {
   }
 
   private out(i: number, t = this.frameT(i)): ShotOut {
-    return composeShot(this.shot(i), { vw: this.vw, vh: this.vh, t, lb: this.lb.v, reduced: env.reduced, key: this.frames[i].def.id });
+    const s = this.shot(i);
+    const o = composeShot(s, { vw: this.vw, vh: this.vh, t, lb: this.lb.v, reduced: env.reduced, key: this.frames[i].def.id });
+    // a soft patch under the shot's text, where its data asks for one (engine/scrim.ts)
+    const sc = s.text?.scrim;
+    const b = sc ? this.texts.get(this.frames[i].def.id) : undefined;
+    if (sc && b && b.el.dataset.scrim === '1') {
+      const g = blockBox(b, sc.part);
+      const char = b.el.dataset.ink ? b.el.dataset.ink === 'char' : s.text?.ink === 'char';
+      if (g) o.layers.push(boxScrimLayer(`${this.frames[i].def.id}:tscrim`, g.box, (sc.pad ?? 0.6) * g.fs, sc.op, sc.color ?? (char ? SCRIM_PAPER : SCRIM_CHAR)));
+    }
+    return o;
   }
 
   invalidate(ms = 600) {
@@ -613,6 +624,11 @@ export class Director {
       }
     }
     if (this.flash.v > 0.001) layers.push({ key: 'flash', kind: 'solid', color: this.flash.color, rect: vp, opacity: this.flash.v });
+  }
+
+  /** A cut is playing (the picture's transition or the engine text's exit / entry): the hint waits for it. */
+  get cutting() {
+    return this.trans !== null || !!this.textTl?.isActive();
   }
 
   /** Current frame id + scene id (debug, tests). */

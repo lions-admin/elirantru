@@ -2,7 +2,7 @@ import { gsap } from 'gsap';
 import { cutMs } from '../engine/mix';
 import type { ComposeCtx, EngineApi, FrameEvent } from '../engine/module';
 import type { Layer } from '../engine/types';
-import { scrimLayer } from './s04-07-kit';
+import { scrimLayer } from '../engine/scrim';
 
 /**
  * Soft local scrims tied to frames, for scenes whose text the engine places (or for the

@@ -77,6 +77,12 @@ async function settle(page, still = 700, max = 20000) {
   const b = await chromium.launch();
   const { defaultBrowserType, ...iphone } = devices['iPhone 14'];
   const ctx = await b.newContext({ ...iphone, reducedMotion: reduced ? 'reduce' : 'no-preference' });
+  // the consent banner (src/consent) is answered beforehand: its swipes are ignored by design, and this walk
+  // swipes from y=600, which is on the banner at this viewport. Banner gestures: scratch test, not here.
+  await ctx.addInitScript(() => {
+    if (!localStorage.getItem('eliran.consent'))
+      localStorage.setItem('eliran.consent', JSON.stringify({ v: 1, date: new Date().toISOString(), choices: { necessary: true, preferences: false, analytics: false, marketing: false } }));
+  });
   const page = await ctx.newPage();
   const errs = [];
   page.on('pageerror', (e) => errs.push(e.message));

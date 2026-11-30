@@ -3,11 +3,14 @@
  * autoplays. The first press creates the AudioContext inside the gesture (Safari/iOS) and
  * only then fetches the Tone.js chunk (./engine). A failed fetch resets the button silently.
  * SOUND.md: the choice is written to localStorage, but a later visit still starts silent
- * (a visitor who had it on only gets a breathing point as a hint).
+ * (a visitor who had it on only gets a breathing point as a hint). Written only with consent for
+ * «העדפות» (src/consent): without it the sound works for the visit and is not remembered; a later
+ * grant stores the current state, a withdrawal removes the key (consent.ts STORAGE).
  */
 import type { Bus } from '../engine/bus';
 import type { SceneRange } from '../engine/module';
 import type { SoundEngine } from './engine';
+import { consent } from '../consent/consent';
 
 const KEY = 'eliran.sound';
 const CSS = `
@@ -68,6 +71,7 @@ export function mountSoundToggle(slot: HTMLElement, host: SoundHostLite) {
   let loading: Promise<void> | null = null;
 
   const store = (v: '1' | '0') => {
+    if (!consent.has('preferences')) return;
     try {
       localStorage.setItem(KEY, v);
     } catch {
@@ -136,7 +140,9 @@ export function mountSoundToggle(slot: HTMLElement, host: SoundHostLite) {
     });
   };
 
+  let touched = false; // pressed during this visit: only then is there a choice to remember
   btn.addEventListener('click', () => {
+    touched = true;
     if (status === 'loading') return;
     if (status === 'on') {
       status = 'off';
@@ -155,6 +161,11 @@ export function mountSoundToggle(slot: HTMLElement, host: SoundHostLite) {
       return;
     }
     turnOn();
+  });
+
+  // consent for preferences given now: remember the state the visitor already chose in this visit
+  addEventListener('consent:change', (e) => {
+    if (touched && e.detail.granted.includes('preferences') && status !== 'loading') store(status === 'on' ? '1' : '0');
   });
 
   document.addEventListener('visibilitychange', apply);

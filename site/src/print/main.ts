@@ -11,6 +11,7 @@ import { initHeader } from './ui/header';
 import { initPrints } from './ui/print';
 import { initNumerals } from './ui/numerals';
 import { initChatLauncher } from '../chat/launcher';
+import { initConsent } from '../consent/consent';
 
 // The chat calls window.eliran.scroll.pause()/resume() around its dialog (the film paused its smooth
 // scroll there). This page scrolls natively, so there is nothing to pause: a harmless stub.
@@ -21,3 +22,4 @@ initHeader();
 initPrints();
 initNumerals();
 initChatLauncher();
+initConsent();

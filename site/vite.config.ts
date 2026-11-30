@@ -49,6 +49,7 @@ export default defineConfig({
       input: {
         main: resolve(import.meta.dirname, 'index.html'),
         print: resolve(import.meta.dirname, 'print.html'),
+        privacy: resolve(import.meta.dirname, 'privacy.html'),
         specimen: resolve(import.meta.dirname, 'specimen.html'),
       },
     },

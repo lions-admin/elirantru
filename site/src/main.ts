@@ -21,10 +21,12 @@ import { Chrome } from './ui/chrome';
 import { Ember } from './ui/ember';
 import { mountGrain } from './ui/grain';
 import { mountSeam } from './ui/seam';
+import { mountHint } from './ui/hint';
 import { CONFIG } from './data/config';
 import { SCENES } from './data/scenes';
 import { initChatLauncher } from './chat/launcher';
 import { mountSoundToggle } from './sound/toggle';
+import { initConsent } from './consent/consent';
 import { initHeader } from './print/ui/header';
 import { initPrints } from './print/ui/print';
 import { initNumerals } from './print/ui/numerals';
@@ -162,35 +164,17 @@ function boot() {
     else window.scrollTo({ top: 0 });
   });
 
-  /* ---- the hint (after the opening, until the first beat), progress, skip visibility ---- */
-  const hintLabel = chrome.hint.querySelector('span');
-  if (hintLabel) hintLabel.textContent = env.touch ? 'החליקו למעלה' : 'גללו';
+  /* ---- the hint (after the opening, then whenever the visitor rests on a shot: src/ui/hint.ts), progress ---- */
   root.classList.toggle('touch', env.touch);
-  const opened = nav.stations[0].p;
-  let beat = false;
-  // fallback when the opening was cut short (desktop: a click or key before it finished)
-  let hintTimer = window.setTimeout(() => !beat && root.classList.add('hint-on'), 4200);
-  const endHint = () => {
-    beat = true;
-    clearTimeout(hintTimer);
-    root.classList.remove('hint-on');
-  };
-  nav.onOpened = () => {
-    clearTimeout(hintTimer);
-    if (!beat) hintTimer = window.setTimeout(() => !beat && root.classList.add('hint-on'), env.reduced ? 300 : 700);
-  };
-  nav.onBeat = endHint;
   const bar = document.getElementById('progress');
   const barFill = bar?.querySelector('i') as HTMLElement | null;
   const setBar = (ratio: number) => barFill?.style.setProperty('transform', `scaleY(${Math.min(1, Math.max(0, ratio)).toFixed(4)})`);
   setBar(director.p / director.total);
-  bus.on('progress', (e) => {
-    if (e.p > opened + 3) endHint();
-    setBar(e.ratio);
-  });
+  bus.on('progress', (e) => setBar(e.ratio));
   /* the hand-over: from the film's last shot (12·3, the ember opens the paper) on, the film's chrome leaves and
      the paper page's header takes over */
   const lastShot = director.frames[director.frames.length - 1];
+  mountHint({ director, nav, hint: chrome.hint, touch: env.touch, reduced: env.reduced, lastShotStart: lastShot.start });
 
   mountGrain(document.getElementById('grain')!, env.reduced);
 
@@ -236,6 +220,8 @@ function boot() {
     nav: { busy: () => nav.busy(), step: (d) => nav.step(d), where: () => nav.where(), stations: nav.stations, touch: env.touch, paperTop: () => nav.paperTop() },
     sound,
   };
+  // cookie consent: window.eliran.consent (merged, after the object above) and the banner on a first visit
+  initConsent();
 }
 
 boot();

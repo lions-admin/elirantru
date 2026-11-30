@@ -4,6 +4,7 @@ import { cutMs } from '../engine/mix';
 import type { ComposeCtx, EngineApi, FrameEvent } from '../engine/module';
 import { buildText, enter, exit, hideNow, showNow, type TextBlock } from '../engine/text';
 import type { Bp, Layer, ShotDef } from '../engine/types';
+import { blockBox, boxScrimLayer, scrimLayer, SCRIM_CHAR, type BoxScrim, type SideScrim } from '../engine/scrim';
 import './s04-07.css';
 
 /**
@@ -12,7 +13,6 @@ import './s04-07.css';
  * and charcoal-drawn masks (public/gfx) as DOM elements.
  */
 
-const CHAR = '#121110';
 export const GFX = (name: string) => `${import.meta.env.BASE_URL}gfx/${name}.webp`;
 
 /* ---------- text ---------- */
@@ -33,7 +33,9 @@ export interface TextSpec {
   /** Break the line before this word index (or these). */
   br?: number | number[];
   /** Soft gradient behind the text: side of the screen, extent (fraction), opacity. */
-  scrim?: { side: 't' | 'b' | 'l' | 'r'; extent: number; op: number; color?: string };
+  scrim?: SideScrim;
+  /** Soft patch right under the text (engine/scrim.ts), on top of the side scrim if both are set. */
+  box?: BoxScrim;
 }
 
 export type TextSpecs = Record<number, { d?: TextSpec; m?: TextSpec }>;
@@ -239,6 +241,16 @@ export class TextRunner {
     for (const [sc, a] of acc) {
       layers.push(scrimLayer(`${this.sceneId}:scrim:${a.i}`, ctx.vw, ctx.vh, sc.side, sc.extent, sc.op * a.k, sc.color));
     }
+    // box scrims follow their block's own scrim envelope (in with the text, out with it)
+    for (const [i, o] of this.scrimOp) {
+      if (o.v <= 0.002) continue;
+      const bx = this.spec(i)?.box;
+      const b = this.blocks.get(i);
+      if (!bx || !b) continue;
+      const g = blockBox(b, bx.part);
+      if (!g) continue;
+      layers.push(boxScrimLayer(`${this.sceneId}:box:${i}`, g.box, (bx.pad ?? 0.6) * g.fs, bx.op * o.v, bx.color ?? SCRIM_CHAR));
+    }
   }
 }
 
@@ -257,18 +269,8 @@ export function pictureDelay(api: EngineApi, sceneId: string, e: FrameEvent): nu
   return (cutMs(k, f?.cutMs) / 1000) * 0.6;
 }
 
-/** A charcoal gradient from one side of the screen (opaque at the edge, clear at `extent`). */
-export function scrimLayer(key: string, vw: number, vh: number, side: 't' | 'b' | 'l' | 'r', extent: number, op: number, color = CHAR): Layer {
-  const e = extent;
-  const rect =
-    side === 't' ? { x: 0, y: 0, w: vw, h: vh * e }
-    : side === 'b' ? { x: 0, y: vh * (1 - e), w: vw, h: vh * e }
-    : side === 'l' ? { x: 0, y: 0, w: vw * e, h: vh }
-    : { x: vw * (1 - e), y: 0, w: vw * e, h: vh };
-  const feather: [number, number, number, number] =
-    side === 't' ? [0, 0, 0, 1] : side === 'b' ? [0, 0, 1, 0] : side === 'l' ? [0, 1, 0, 0] : [1, 0, 0, 0];
-  return { key, kind: 'solid', color, rect, opacity: op, feather };
-}
+/** A charcoal gradient from one side of the screen (now in engine/scrim.ts, with the box scrim). */
+export { scrimLayer } from '../engine/scrim';
 
 /* ---------- charcoal masks ---------- */
 

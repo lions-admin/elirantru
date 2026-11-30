@@ -391,84 +391,138 @@ html.bp-m.cta-inframe .cta-bar {
   transition: opacity 0.4s ease, clip-path 0.6s var(--ease-out), visibility 0s linear 0.6s;
 }
 
-/* The skip link «דלג לתוכן»: during the film a quiet underlined word at the bottom corner (the paper page's
-   .skip-link, shown on focus only, is its form everywhere else: no JS, and once the paper page is reached). */
+/* The skip link «דלג לתוכן»: during the film an opaque paper chip at the bottom corner (charcoal text, 14.5:1 on
+   any photograph); the paper page's .skip-link, shown on focus only, is its form everywhere else (no JS, and once
+   the paper page is reached). Phones: above the «לתאם ערב» bar once it is shown (the row m-safe.ts keeps free of
+   scene text); above the consent banner while it is open (html.consent-open, --consent-h from src/consent).
+   Paper at 98.5%, not 100%: an opaque fixed layer over the WebGL canvas triggers Chromium's draw-occlusion
+   culling of the wrong strip (see .cta-bar). */
 html.js:not(.film-out) .skip {
   position: fixed;
-  inset: auto auto calc(14px + var(--sab)) 16px;
+  inset: auto auto calc(16px + var(--sab)) calc(16px + env(safe-area-inset-left, 0px));
   z-index: 30;
-  min-block-size: var(--target);
-  padding-inline: var(--s-3);
-  border: 0;
-  background: none;
-  color: var(--paper);
-  font-size: 0.875rem;
-  /* 400 and 600 are the only Plex weights on the film's first screen (no 500 file to fetch) */
-  font-weight: var(--fw-body);
-  text-decoration-line: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.3em;
-  text-shadow: 0 0 6px rgb(27 24 21 / 0.7);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 36px;
+  min-inline-size: var(--target);
+  padding-inline: 12px;
+  border: var(--hair) solid var(--charcoal);
+  border-radius: var(--radius);
+  background-color: var(--paper);
+  background-color: color-mix(in srgb, var(--paper) 98.5%, transparent);
+  color: var(--charcoal);
+  font: var(--fw-strong) 0.9375rem/1 var(--font-sans);
+  text-decoration: none;
+  text-shadow: none;
   translate: none;
-  opacity: 0.7;
-  transition: opacity 0.3s ease, visibility 0s;
-}
-html.js:not(.film-out) .skip:hover,
-html.js:not(.film-out) .skip:focus-visible {
   opacity: 1;
+  transition: bottom 0.5s var(--ease-out), visibility 0s;
 }
+/* the hit area is 44px high (the chip itself 36px) */
+html.js:not(.film-out) .skip::before {
+  content: '';
+  position: absolute;
+  inset: -4px 0;
+}
+html.js:not(.film-out) .skip:hover {
+  background-color: var(--paper-raised);
+}
+/* a ring that reads on dark and light photographs: charcoal between two paper rings */
 html.js:not(.film-out) .skip:focus-visible {
-  outline-color: var(--paper);
+  outline: var(--focus-w) solid var(--charcoal);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--paper), 0 0 0 calc(5px + var(--focus-w)) var(--paper);
+}
+html.js.bp-m:not(.film-out) .skip {
+  inset-inline-start: auto;
+  left: calc(12px + env(safe-area-inset-left, 0px));
+  bottom: calc(12px + var(--sab));
 }
 /* mobile: above the bottom bar (it would sit on, and steal clicks from, the bar's left end) */
 html.js.bp-m.cta-on:not(.cta-inframe):not(.film-out) .skip {
-  bottom: calc(58px + 8px + var(--sab));
+  bottom: calc(58px + 10px + var(--sab));
+}
+/* the consent banner (a bottom sheet on phones; a card at the other corner from 48rem): the chip stands above it */
+html.js.bp-m.consent-open:not(.film-out) .skip {
+  bottom: calc(var(--consent-h, 0px) + 10px);
+}
+@media (max-width: 47.99rem) {
+  html.js.consent-open:not(.film-out) .skip {
+    bottom: calc(var(--consent-h, 0px) + 10px);
+  }
+}
+html.js.reduced .skip {
+  transition: none;
 }
 /* past the film the skip link is the paper page's: off screen until focused, then at the top corner */
 html.js.film-out .skip {
   position: fixed;
 }
 
-/* The hint: after the opening, until the first beat. Touch: «החליקו למעלה» with an arrow that
-   travels up, above Safari's bottom toolbar and the skip link; desktop: «גללו» with the drip line. */
+/* The hint: after the opening, then again whenever the visitor rests on a shot (src/ui/hint.ts places it clear of
+   the chrome and the shot's text, and takes it away on the next scroll, swipe or key). A small opaque plate in the
+   shot's ink (charcoal over dark pictures, paper over light ones), Plex 600. Touch: «החליקו למעלה» with an arrow
+   that travels up; desktop: «גללו» with the drip line, and the first time a line about the keys. */
 .hint {
   position: fixed;
-  left: 50%;
-  bottom: calc(26px + var(--sab));
+  left: 0;
+  top: 0;
   z-index: 19;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  translate: -50% 0;
-  font: var(--fw-body) 0.9375rem/1.2 var(--font-sans);
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  padding: 7px 12px 8px;
+  border-radius: var(--radius);
+  background-color: var(--ink-inv);
+  background-color: color-mix(in srgb, var(--ink-inv) 98.5%, transparent);
+  color: var(--ink);
+  font: var(--fw-strong) 0.9375rem/1.3 var(--font-sans);
   white-space: nowrap;
-  color: var(--paper);
-  text-shadow: 0 1px 12px rgb(27 24 21 / 0.8);
+  text-shadow: none;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition: opacity 0.9s ease, visibility 0s linear 0.9s;
+  transition: opacity 0.45s ease, visibility 0s linear 0.45s, background-color 0.5s ease, color 0.5s ease;
 }
 html.hint-on .hint {
-  opacity: 0.94;
+  opacity: 1;
   visibility: visible;
-  transition: opacity 0.9s ease, visibility 0s;
+  transition: opacity 0.6s ease, visibility 0s, background-color 0.5s ease, color 0.5s ease;
+}
+html.consent-open .hint,
+html.ec-open .hint {
+  visibility: hidden;
+}
+.hint-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.hint-more {
+  display: none;
+  font-weight: var(--fw-body);
+}
+html.hint-keys .hint-more {
+  display: block;
 }
 .hint-mark {
   position: relative;
-  order: 2;
+  flex: none;
   display: block;
-  width: 16px;
-  height: 46px;
+  width: 12px;
+  height: 22px;
+  overflow: hidden;
 }
+/* desktop: the drip line */
 .hint-mark i {
   position: absolute;
   left: 50%;
-  top: 0;
+  top: 1px;
   width: 1.5px;
-  height: 100%;
-  background: linear-gradient(var(--paper), rgb(238 232 220 / 0));
+  height: 20px;
+  margin-left: -0.75px;
+  background: linear-gradient(currentColor, transparent);
   transform-origin: 50% 0;
   animation: drip 2.6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
 }
@@ -486,63 +540,69 @@ html.hint-on .hint {
     opacity: 0;
   }
 }
-html.touch .hint {
-  bottom: calc(86px + var(--sab));
-  font-size: 1rem;
-}
-html.touch .hint-mark {
-  order: 0;
-  height: 54px;
+/* touch: a chevron with a fading trail, travelling up */
+html.touch .hint-mark i {
+  top: 2px;
+  height: 18px;
+  background: linear-gradient(currentColor 20%, transparent);
   animation: swipe-up 1.9s cubic-bezier(0.33, 0, 0.2, 1) infinite;
 }
-/* the arrow: a chevron with a fading trail below it */
-html.touch .hint-mark::before {
+html.touch .hint-mark i::before {
   content: '';
   position: absolute;
   left: 50%;
-  top: 1px;
-  width: 10px;
-  height: 10px;
-  border-left: var(--rule) solid var(--paper);
-  border-top: var(--rule) solid var(--paper);
+  top: -1px;
+  width: 8px;
+  height: 8px;
+  border-left: var(--rule) solid currentColor;
+  border-top: var(--rule) solid currentColor;
   translate: -50% 0;
   rotate: 45deg;
 }
-html.touch .hint-mark i {
-  top: 2px;
-  height: calc(100% - 2px);
-  animation: none;
-}
 @keyframes swipe-up {
   0% {
-    transform: translateY(18px);
+    transform: translateY(12px);
     opacity: 0;
   }
   22% {
     opacity: 1;
   }
   72% {
-    transform: translateY(-6px);
+    transform: translateY(-1px);
     opacity: 1;
   }
   100% {
-    transform: translateY(-14px);
+    transform: translateY(-6px);
     opacity: 0;
   }
 }
+html.reduced .hint {
+  transition: none;
+}
 
-/* How far into the film: a thin line at the left edge (the start side, RTL, holds the text). */
+/* How far into the film: a line at the left edge (the start side, RTL, holds the text), on a thin plate of the
+   opposite ink so it reads on any picture: the filled part in the chrome's ink, the rest a faint track. */
 .progress {
   position: fixed;
-  left: calc(3px + env(safe-area-inset-left, 0px));
+  left: calc(6px + env(safe-area-inset-left, 0px));
   top: 50%;
   z-index: 19;
-  width: 2px;
+  width: 3px;
   height: min(36vh, 300px);
   translate: 0 -50%;
   color: var(--ink);
   pointer-events: none;
   transition: opacity 0.6s ease, color 0.5s ease;
+}
+.progress::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  z-index: -1;
+  border-radius: var(--radius);
+  background-color: var(--ink-inv);
+  opacity: 0.86;
+  transition: background-color 0.5s ease;
 }
 .progress::before,
 .progress i {
@@ -552,10 +612,9 @@ html.touch .hint-mark i {
   background: currentColor;
 }
 .progress::before {
-  opacity: 0.22;
+  opacity: 0.3;
 }
 .progress i {
-  opacity: 0.72;
   transform-origin: 50% 0;
   transform: scaleY(0);
 }
