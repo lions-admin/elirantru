@@ -1,6 +1,6 @@
 # Round 4 · relief-print artwork ("The block and the print")
 
-Files to produce in ChatGPT (image generation). Six tasks, eight files.
+Files to produce in ChatGPT (image generation). Eight files of artwork and ornaments, plus nine prints of the sequence photographs (P01–P09).
 Upload the results to the Drive folder `אלירן השף / AI-generated-4` with the exact file names below.
 
 Palette (use these exact colours, nothing else). See `refs/palette.png`.
@@ -104,6 +104,40 @@ All ten digits on one baseline, same height, evenly spaced, none touching, wide 
 ```
 
 - `N1_numerals_3x1_v1.png` : wide 3:1
+
+## P01–P09 · The nine prints of the sequence (one per photograph)
+
+Each of the nine sequence photographs gets a woodcut print of that same photograph. One upload, one prompt, one
+file each. Attach ONLY the matching plate. Portrait 2:3 (1024×1536).
+
+```
+Redraw THIS photograph as a hand-cut, hand-printed relief print (woodcut), keeping the same framing, the same
+pose, the same objects in the same places. Faithful: do not add, remove or move anything.
+Printed on warm off-white paper, colour exactly #EEE8DC, in flat inks only:
+- dark key ink #1B1815: outlines, cut lines and hatching that follows the form, heavier on the shadow side
+- ember orange #CC6A2E: the main body of the subject, as flat fields with white gouge lines where the light falls
+- deep oak green #183222: only where the photograph has foliage; leave it out if there is none
+Highlights and the lit background are bare unprinted paper: at least a third of the sheet stays paper.
+Bold, simplified shapes that read clearly when the print is only 200 pixels wide. Slightly irregular cut edges,
+uneven ink coverage, 1-2 px misregistration between the colours. The outer edge of the printed area is ragged,
+with a margin of bare paper all round.
+No gradients, no photographic shading, no greys, no other colours, no text, no signature, no border.
+Faces are simplified to a few cut lines; do not make any person look like someone else.
+```
+
+| File | Verb | Attach |
+|---|---|---|
+| `P01_print_2x3_v1.png` | להדליק | `refs/plates/plate-01.jpg` |
+| `P02_print_2x3_v1.png` | לחכות | `refs/plates/plate-02.jpg` |
+| `P03_print_2x3_v1.png` | לתלות | `refs/plates/plate-03.jpg` |
+| `P04_print_2x3_v1.png` | לפרוס | `refs/plates/plate-04.jpg` |
+| `P05_print_2x3_v1.png` | לזלף | `refs/plates/plate-05.jpg` |
+| `P06_print_2x3_v1.png` | להגיש | `refs/plates/plate-06.jpg` |
+| `P07_print_2x3_v1.png` | לטעום | `refs/plates/plate-07.jpg` |
+| `P08_print_2x3_v1.png` | להרים כוס | `refs/plates/plate-08.jpg` |
+| `P09_print_2x3_v1.png` | לרקוד | `refs/plates/plate-09.jpg` |
+
+These nine are the priority after `E1`: they are the spine of the page.
 
 ## If something comes out wrong
 
