@@ -25,7 +25,7 @@ export default (): SceneModule => {
       // under the chef's elbow and left of the tray, on the leaves, with a soft side scrim and a patch under it;
       // the right edge keeps its air from his sleeve and the tray also at the end of the push-in
       d: {
-        x: 0.355, y: 0.905, valign: 'b', fs: (vw, vh) => Math.min(vw * 0.075, vh * 0.13), maxW: 0.3,
+        x: 0.355, y: 0.845, valign: 'b', fs: (vw, vh) => Math.min(vw * 0.075, vh * 0.13), maxW: 0.3,
         scrim: { side: 'l', extent: 0.46, op: 0.5 }, box: { op: 0.45, pad: 0.6 },
       },
       // one line across the foot of the screen, fitted to its width
