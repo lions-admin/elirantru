@@ -29,6 +29,20 @@ uses this system's tokens, IBM Plex Sans Hebrew and buttons; the logotype lands 
 From the film's last shot on that chrome leaves and the paper page's own header takes over: no doubled logo, CTA or
 bar at any position. «דלג לתוכן» goes to the top of the paper page and focuses its main.
 
+**The film plays by itself** (owner's decision; `site/src/engine/autoplay.ts`). After the timed opening it advances
+shot after shot like stories, through the same stations and moves as a swipe (every cut, lens and the self-playing
+montage as by hand; on desktop through Lenis), holding each shot long enough to read it (1.6s + 60ms per character of
+its text, 2.2–5s; pictures without text 2.3s, black beats ~1s; the montage keeps its 1.15s beat), and ends at the
+paper page's top after the seam (about two minutes). Any swipe, tap, wheel, scrolling key, click or scrollbar drag
+hands the film to the visitor at once, without a jump; it plays on by itself only after 6s of rest on a film shot (its line runs for the last second)
+(the hint has spoken at 2.5s), never after the visitor pressed pause, never under reduced motion (off by default
+there; the button starts it with instant cuts). It waits while the chat or the cookie settings are open or the tab is
+hidden; the consent banner does not stop it and it never chooses there. Two paper chips on the film from the first
+frame, at the top row's left (phones) or after «לתאם ערב» (desktop): the pause / play button «השהיה» / «ניגון» with
+an ember line that fills until the next shot, and «דלג על הסרט», which jumps to the paper page like the skip link
+and ends autoplay. The chip is for pointer and touch only (out of the tab order and the accessibility tree): the
+keyboard-only skip link stays the first focus stop, so keyboard visitors meet one skip, then the pause button.
+
 **One source.** The paper page's markup lives once, in `site/src/print/page.html`, injected by a small Vite plugin
 into `site/index.html` (after the film) and `site/print.html` (the paper page alone, for review).
 `site/specimen.html` shows the system.

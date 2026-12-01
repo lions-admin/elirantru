@@ -141,7 +141,7 @@ async function swipe(cdp, vw, vh) {
     const errs = [];
     page.on('pageerror', (e) => errs.push(e.message));
     const cdp = vp.mobile ? await ctx.newCDPSession(page) : null;
-    await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle' });
+    await page.goto(`http://localhost:${port}/?noauto`, { waitUntil: 'networkidle' });
     const M = () => page.evaluate(measure);
     const settle = async (still = 700, max = 20000) => {
       const t0 = Date.now();

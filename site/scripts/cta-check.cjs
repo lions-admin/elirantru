@@ -16,7 +16,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     const errs = [];
     page.on('pageerror', (e) => errs.push(e.message));
     page.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
-    await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle' });
+    await page.goto(`http://localhost:${port}/?noauto`, { waitUntil: 'networkidle' });
     await sleep(1200);
     const seekTo = async (sc, fi, t) => {
       await page.evaluate(([sc, fi, t]) => {
@@ -79,7 +79,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     const ctas = await page.$$eval('a[href="#contact"]', (as) => as.map((a) => a.textContent.trim()));
     out.push(`${bp} every a[href="#contact"] reads: ${[...new Set(ctas)].join(' | ')} (${ctas.length})`);
     // keyboard: reload, Tab to the skip link, Enter
-    await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle' });
+    await page.goto(`http://localhost:${port}/?noauto`, { waitUntil: 'networkidle' });
     await sleep(1500);
     await page.keyboard.press('Tab');
     const f1 = await page.evaluate(() => document.activeElement?.id);

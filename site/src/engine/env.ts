@@ -8,6 +8,8 @@ export const env = {
   /** Force the CSS renderer (?nogl). */
   noGL: q.has('nogl'),
   debug: q.has('debug'),
+  /** No autoplay of the film (?noauto): the scripted walks that drive the film themselves. */
+  noAuto: q.has('noauto'),
   /** Touch device (no hover, coarse pointer): beat-by-beat navigation (?step / ?nostep to force). */
   touch: q.has('step') || (!q.has('nostep') && matchMedia('(hover: none) and (pointer: coarse)').matches),
   dpr: Math.min(window.devicePixelRatio || 1, 2),

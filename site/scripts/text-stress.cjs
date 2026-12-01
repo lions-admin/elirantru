@@ -96,7 +96,7 @@ async function rest(page, still = 900, max = 16000) {
   page.on('pageerror', (e) => errs.push(e.message));
   page.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
   const cdp = await ctx.newCDPSession(page);
-  await page.goto(`http://localhost:${port}/${query}`, { waitUntil: 'networkidle' });
+  await page.goto(`http://localhost:${port}/${query ? `${query}&noauto` : '?noauto'}`, { waitUntil: 'networkidle' });
   await sleep(2500);
   const total = await page.evaluate(() => window.eliran.director.total);
   const fails = [];

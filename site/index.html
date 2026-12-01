@@ -34,6 +34,14 @@
     <!-- THE FILM (src/main.ts): a scroll-driven film of full-bleed photographs. Its chrome (logotype, «לתאם ערב»,
          sound, hint, progress) is fixed while it plays and leaves when the paper page arrives. -->
     <div class="film" id="top" role="region" aria-label="הסרט: ערב של אש, מהגחלת ועד השולחן">
+      <!-- The film's playback (src/engine/autoplay.ts): the film plays by itself, shot after shot; the button pauses
+           and plays it (its line shows when the next shot comes). The visible skip chip is for pointer and touch; it
+           leaves the focus order and the accessibility tree to the skip link above, so keyboard and screen-reader
+           visitors meet one «skip» and not two in a row. -->
+      <div class="film-ctl" id="film-ctl">
+        <button class="auto" id="auto" type="button"><span class="auto__icon" aria-hidden="true"></span><span class="auto__label">השהיה</span><span class="auto__timer" aria-hidden="true"><i></i></span></button>
+        <a class="film-skip" id="film-skip" href="#main" tabindex="-1" aria-hidden="true">דלג על הסרט</a>
+      </div>
       <div class="chrome" id="chrome">
         <a class="film-logo" id="logo" href="#top" aria-label="אלירן סמראי, לתחילת הסרט"><span class="film-logo__name" aria-hidden="true"><span class="logo-w">אלירן</span><span class="logo-w">סמראי</span></span><span class="film-logo__corner" aria-hidden="true"><span class="film-logo__mark"></span><span>אלירן סמראי</span></span></a>
         <div class="chrome-slot" data-slot="sound"></div>

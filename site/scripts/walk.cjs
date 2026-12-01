@@ -45,7 +45,7 @@ const EXTRA = {
         imgs.set(u.replace(/^.*\/(img|gfx)\//, '$1/'), b.length);
       } catch {}
     });
-    await page.goto(`http://localhost:${port}/${q}`, { waitUntil: 'networkidle' });
+    await page.goto(`http://localhost:${port}/${q ? `${q}&noauto` : '?noauto'}`, { waitUntil: 'networkidle' });
     await sleep(2500);
     // record the assets of every render while a capture is armed
     await page.evaluate(() => {
