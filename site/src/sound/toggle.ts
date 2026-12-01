@@ -6,6 +6,11 @@
  * (a visitor who had it on only gets a breathing point as a hint). Written only with consent for
  * «העדפות» (src/consent): without it the sound works for the visit and is not remembered; a later
  * grant stores the current state, a withdrawal removes the key (consent.ts STORAGE).
+ *
+ * The label is the visitor's choice, not the engine's state: a press flips «כבוי» / «פועל» (and aria-pressed) at
+ * once, while the AudioContext and the Tone.js chunk load behind it ('loading' renders as on, with aria-busy and
+ * the breathing dot); if the audio then fails to start, it falls back to «כבוי». A second press while loading
+ * cancels.
  */
 import type { Bus } from '../engine/bus';
 import type { SceneRange } from '../engine/module';
@@ -88,11 +93,13 @@ export function mountSoundToggle(slot: HTMLElement, host: SoundHostLite) {
     /* ignore */
   }
 
+  /** the label follows the choice (optimistic): 'loading' already reads «פועל» */
   const render = () => {
-    btn.setAttribute('aria-pressed', String(status === 'on'));
+    const wanted = status !== 'off';
+    btn.setAttribute('aria-pressed', String(wanted));
     if (status === 'loading') btn.setAttribute('aria-busy', 'true');
     else btn.removeAttribute('aria-busy');
-    stateWord.textContent = status === 'on' ? 'פועל' : 'כבוי';
+    stateWord.textContent = wanted ? 'פועל' : 'כבוי';
   };
 
   /** hidden tab or open chat: silence (the film is paused too) */
@@ -134,20 +141,26 @@ export function mountSoundToggle(slot: HTMLElement, host: SoundHostLite) {
       if (!engine || status !== 'loading') return;
       status = 'on';
       render();
-      store('1');
       try {
         if (blocked()) await engine.suspend();
         else await engine.on();
       } catch {
-        fail();
+        return fail();
       }
+      store('1');
     });
   };
 
   let touched = false; // pressed during this visit: only then is there a choice to remember
   btn.addEventListener('click', () => {
     touched = true;
-    if (status === 'loading') return;
+    if (status === 'loading') {
+      // pressed again before the audio was ready: back to off (the pending load sees the change and stops)
+      status = 'off';
+      render();
+      store('0');
+      return;
+    }
     if (status === 'on') {
       status = 'off';
       render();
@@ -161,7 +174,8 @@ export function mountSoundToggle(slot: HTMLElement, host: SoundHostLite) {
       status = 'on';
       render();
       store('1');
-      if (!blocked()) void engine.on();
+      // the audio failed to start again: the label goes back to «כבוי»
+      if (!blocked()) engine.on().catch(() => fail());
       return;
     }
     turnOn();

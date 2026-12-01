@@ -65,10 +65,23 @@
 .colophon > .container > .strip {
   margin-block: var(--s-7);
 }
+/* Two columns that answer the head above them: booking under the statement at the start, the networks under the
+   logo at the end (flush with it), so neither side of the band is left open. No third column: the site has no
+   further facts to put in one (service area etc. are still unknown, src/data/facts.ts). One column below 40rem. */
 .colophon__cols {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--s-6);
+}
+@media (min-width: 40rem) {
+  .colophon__cols {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--s-8);
+  }
+  .colophon__cols > :last-child {
+    justify-self: end;
+    min-inline-size: 10rem;
+  }
 }
 .colophon__heading {
   font-family: var(--font-sans);

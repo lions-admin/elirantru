@@ -38,6 +38,30 @@
   padding-block: calc(var(--s-5) + var(--edge-h));
 }
 
+/* ---------------------------------------------------------------- reduced motion
+   The paper page renders in its finished state: no scroll-driven wipes on the prints (components/print.css), no
+   self-drawing pencil line (components/ornaments.css). Both are already only declared under
+   prefers-reduced-motion: no-preference; this states it for the whole page, so a future reveal (a clip-path or
+   mask animation, a view timeline) cannot slip through. Static clip-paths (the plates' corners) are untouched,
+   and so is the seam's clip on .paper itself (src/ui/seam.ts, which has its own reduced-motion path). */
+@media (prefers-reduced-motion: reduce) {
+  .paper *,
+  .paper *::before,
+  .paper *::after {
+    animation: none !important;
+    view-timeline-name: none !important;
+    scroll-timeline-name: none !important;
+  }
+  .paper .print__layer {
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
+  }
+  .paper .pencil path {
+    stroke-dasharray: none !important;
+    stroke-dashoffset: 0 !important;
+  }
+}
+
 /* ---------------------------------------------------------------- paper print */
 @media print {
   .ground-paper,
