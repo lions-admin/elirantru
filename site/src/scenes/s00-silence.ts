@@ -53,6 +53,7 @@ export default (): SceneModule => {
 
   const show = (els: HTMLElement[], delay = 0) => {
     gsap.killTweensOf(els);
+    els.forEach((e) => (e.dataset.dir = 'in'));
     if (els.length) b.el.style.visibility = 'visible';
     if (api.reduced) {
       gsap.to(els, { opacity: 1, x: 0, duration: 0.5, delay });
@@ -68,6 +69,7 @@ export default (): SceneModule => {
   };
   const hide = (els: HTMLElement[], dur = 0.16) => {
     gsap.killTweensOf(els);
+    els.forEach((e) => (e.dataset.dir = 'out'));
     gsap.to(els, { opacity: 0, x: api.reduced ? 0 : -em() * 0.18, duration: api.reduced ? 0.3 : dur, ease: 'power2.in' });
   };
   const set = (vis: boolean[]) => {
@@ -99,6 +101,9 @@ export default (): SceneModule => {
       a.textLayer.appendChild(b.el);
       set([false, false]);
       layout();
+      // the face arrives after mount (the opening can be on screen before it): size and centre again with it
+      document.fonts?.addEventListener('loadingdone', layout);
+      void document.fonts?.ready.then(layout);
       a.ember.go(center);
       // the point is there from the first frames: the first screen never looks empty
       gsap.to(a.ember.op, { v: 1, duration: a.reduced ? 0.4 : 1.1, ease: 'sine.out', delay: 0.05 });
@@ -116,7 +121,8 @@ export default (): SceneModule => {
     frame(e: FrameEvent) {
       const ember = api.ember;
       cur = e.to;
-      const off = (w: HTMLElement) => gsap.getProperty(w, 'opacity') !== 1;
+      // not on screen and not on its way in (a word still entering is not started again)
+      const off = (w: HTMLElement) => gsap.getProperty(w, 'opacity') !== 1 && !(gsap.isTweening(w) && w.dataset.dir === 'in');
       if (e.instant) {
         set([e.to !== null && (e.to >= 1 || first), e.to === 2]);
         if (e.to === 2) ember.go(period);
@@ -127,13 +133,15 @@ export default (): SceneModule => {
         case 0:
           // back to the very top: «קודם,» stays (it is part of the first screen)
           if (first && off(words[0])) show([words[0]]);
+          if (gsap.getProperty(words[1], 'opacity') !== 0 || words[1].dataset.dir === 'in') hide([words[1]]);
           ember.go(center, 0.6);
           break;
         case 1:
-          if (e.from === 2) {
+          if (e.from !== 0) {
             hide([words[1]]);
             ember.go(center, 0.8, 'power3.inOut', 0.05);
-          } else if (off(words[0])) show([words[0]]);
+          }
+          if (off(words[0])) show([words[0]]);
           break;
         case 2:
           if (e.from === null) {

@@ -35,7 +35,7 @@ export function breakLines(b: TextBlock, before: number[]) {
 /** Words visible per frame (ובסוף, | כולם | סביב | שולחן אחד.). */
 const COUNT = [1, 2, 3, 5];
 const BREAKS = { d: [3], m: [1, 3] };
-// mobile: the sentence's three lines end above the skip link and the bar (m-safe), so a smaller
+// mobile: the sentence's three lines end above the bar (m-safe), so a smaller
 // size keeps the block low, under the faces (10·2: the chef standing at the head of the table)
 const SIZE = { d: 0.74, m: 1.0 };
 
