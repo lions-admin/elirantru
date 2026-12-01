@@ -252,7 +252,7 @@ function boot() {
     document.fonts?.ready.then(() => requestAnimationFrame(again));
     window.addEventListener('load', () => requestAnimationFrame(again), { once: true });
   }
-  window.setTimeout(() => nav.playOpening(), env.reduced ? 0 : 250);
+  window.setTimeout(() => nav.playOpening(), env.reduced ? 0 : 100);
 
   window.eliran = {
     bus,

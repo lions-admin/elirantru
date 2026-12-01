@@ -301,7 +301,7 @@ export class StepNav {
     for (let i = st.first + 1; i <= st.last; i++) {
       const p = i === st.last ? st.p : fs[i].start + EPS;
       const pre = fs[i].start + EPS;
-      if (i === st.first + 1) segs.push({ p: 0, dur: 0.3, ease: 'none' });
+      if (i === st.first + 1) segs.push({ p: 0, dur: 0.18, ease: 'none' });
       segs.push({ p: pre, dur: 0.34, ease: 'power2.in', frame: i - 1 });
       if (p !== pre) segs.push({ p, dur: 0.35, ease: 'power2.out', frame: i });
       if (i < st.last) segs.push({ p: pre, dur: 0.26, ease: 'none' });
