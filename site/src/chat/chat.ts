@@ -95,7 +95,10 @@ class ChatUI {
       class: 'ec-input',
       rows: '1',
       maxlength: '1000',
-      dir: 'auto',
+      // rtl, not auto: an empty dir=auto field resolves to LTR, which put the Hebrew placeholder at the left with
+      // its ellipsis on the wrong side (and clipped it in WebKit). Typed Latin text still runs LTR per paragraph
+      // (unicode-bidi: plaintext in chat.css).
+      dir: 'rtl',
       enterkeyhint: 'send',
       autocomplete: 'off',
       placeholder: T.placeholder,

@@ -1,4 +1,19 @@
 /* privacy.html: a calm reading page on paper (header bar, a narrow column, the charcoal footer). */
+
+/* The sticky header here is always solid paper: no header.ts on this page (no .is-top), and the header's paper
+   lives in a ::before layer; the element's own background makes it opaque on every engine, so the headings
+   never show through while the page scrolls under it. */
+.page-privacy .site-header {
+  background-color: var(--paper);
+  background-image: linear-gradient(var(--grain-veil), var(--grain-veil)), var(--tex-grain);
+  background-size: auto, var(--grain-size) var(--grain-size);
+  isolation: isolate;
+}
+/* the cookie strip (banner.ts folds the banner once the page scrolls): room under the footer so the last
+   lines can always be scrolled clear of it (inside the charcoal band, so the page still ends in charcoal) */
+.privacy__foot > .container {
+  padding-block-end: var(--consent-strip, 0px);
+}
 .privacy__back {
   margin-inline-start: auto;
 }
