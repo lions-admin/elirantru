@@ -593,12 +593,151 @@ html.bp-m.consent-open .progress {
   height: min(36vh, 300px, calc(100vh - var(--consent-h, 0px) - 140px));
 }
 
+/* The film's playback controls (src/engine/autoplay.ts): the pause / play button with the line that shows when the
+   next shot comes, and the visible skip chip «דלג על הסרט». Opaque paper plates with charcoal type and a charcoal
+   hairline, like the sound toggle's chip on phones, so they read the same over any picture. Phones: the top row's
+   left end (the logotype holds the right end; scene text starts below that row, scenes/m-safe.ts mTop). Desktop: the
+   top row, after «לתאם ערב» (--cta-w, measured in main.ts), so the left corner stays the primary button's. The
+   container is laid out left to right (pause at the outer end); its children are RTL. */
+.film-ctl {
+  position: fixed;
+  top: calc(8px + var(--sat));
+  left: calc(10px + env(safe-area-inset-left, 0px));
+  z-index: 22;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  direction: ltr;
+  transition: opacity 0.45s ease;
+}
+html.bp-d .film-ctl {
+  top: calc(18px + var(--sat));
+  left: calc(28px + var(--cta-w, 132px) + 14px);
+}
+.film-ctl > * {
+  direction: rtl;
+}
+.auto,
+.film-skip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: var(--target);
+  margin: 0;
+  border: var(--hair) solid var(--charcoal);
+  border-radius: var(--radius);
+  background-color: var(--paper);
+  color: var(--charcoal);
+  font: var(--fw-strong) 0.9375rem/1 var(--font-sans);
+  text-decoration: none;
+  text-shadow: none;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.3s ease;
+}
+.film-skip {
+  padding-inline: 14px;
+}
+.auto {
+  gap: 8px;
+  min-inline-size: var(--target);
+  padding: 0 12px 0 13px;
+}
+.auto:hover,
+.film-skip:hover {
+  background-color: var(--paper-raised);
+}
+.auto:focus-visible {
+  outline: var(--focus-w) solid var(--charcoal);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--paper), 0 0 0 calc(5px + var(--focus-w)) var(--paper);
+}
+/* phones: the icon alone (the word is the button's name, read but not shown), so the row fits beside the logotype
+   at 320px; plates 36px tall like the sound toggle's chip, each with a 44×44 hit area (::before), so the row stays
+   clear of the name as it lands in scene 03 (s03-name.ts) */
+.auto::before,
+.film-skip::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+html.bp-m :is(.auto, .film-skip) {
+  min-block-size: 36px;
+}
+html.bp-m :is(.auto, .film-skip)::before {
+  inset: -4px -2px;
+}
+html.bp-m .auto {
+  padding: 0;
+  inline-size: 40px;
+}
+html.bp-m .auto__label {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* pause: two bars; play (html.auto-play-off: paused, handed over, or not started): a triangle */
+.auto__icon {
+  position: relative;
+  flex: none;
+  inline-size: 12px;
+  block-size: 14px;
+}
+.auto__icon::before,
+.auto__icon::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inline-size: 4px;
+  background: currentColor;
+}
+.auto__icon::before {
+  left: 0;
+}
+.auto__icon::after {
+  right: 0;
+}
+.auto[data-state='play'] .auto__icon::before {
+  inline-size: 12px;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+.auto[data-state='play'] .auto__icon::after {
+  display: none;
+}
+/* the line: how long until the next shot (scaleX 0 → 1 over the shot's dwell; it fills from the right, the
+   reading direction). Ember on paper (3.04:1, a graphic mark) over a faint charcoal track. */
+.auto__timer {
+  position: absolute;
+  inset-inline: 5px;
+  inset-block-end: 4px;
+  block-size: 2px;
+  background: rgb(27 24 21 / 0.14);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.auto__timer i {
+  position: absolute;
+  inset: 0;
+  background: var(--ember);
+  transform-origin: 100% 50%;
+  transform: scaleX(var(--t, 0));
+}
+html.auto-timing .auto__timer {
+  opacity: 1;
+}
+
 /* The paper page has arrived (main.ts / Chrome.out: the seam's circle has uncovered the paper header's logo, or the
    page is in place): the film's chrome leaves and the paper page's own header takes over. Nothing of the film is
    fixed over the paper page, and none of its controls can take the focus there (visibility, which also beats the
    logotype's inline state from s03-name.ts; .cta and .snd are named: their own `visibility: visible` would
    otherwise outlive the chrome's). */
 html.film-out .chrome,
+html.film-out .film-ctl,
 html.film-out .film-logo,
 html.film-out .cta,
 html.film-out .cta-bar,
@@ -616,7 +755,7 @@ html.film-out .cta-bar {
 }
 /* a jump into the paper page (skip link, an in-page link, a #hash on arrival): gone in the same frame, no
    cross-fade over the paper header */
-html.film-cut.film-out :is(.chrome, .film-logo, .cta, .cta-bar, .snd, .hint, .progress, .grain) {
+html.film-cut.film-out :is(.chrome, .film-ctl, .film-logo, .cta, .cta-bar, .snd, .hint, .progress, .grain) {
   transition: none !important;
 }
 /* a section an in-page link moved the focus to (src/engine/anchors.ts): it is not a control, no ring */

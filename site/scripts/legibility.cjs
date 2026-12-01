@@ -509,7 +509,7 @@ const overlap = (a, b) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(
     page.on('request', () => inflight++);
     page.on('requestfinished', () => inflight--);
     page.on('requestfailed', () => inflight--);
-    await page.goto(`http://localhost:${port}/${query}`, { waitUntil: 'networkidle' });
+    await page.goto(`http://localhost:${port}/${query ? `${query}&noauto` : '?noauto'}`, { waitUntil: 'networkidle' });
     await page.addStyleTag({ content: STYLE });
     await sleep(3500);
     const frames = await page.evaluate(() => window.eliran.director.frames.map((f) => ({ id: f.def.id, start: f.start, end: f.end, cut: f.def.cut || 'hard', cutMs: f.def.cutMs || 0, porthole: window.eliran.director.shot(window.eliran.director.frames.indexOf(f)).layout === 'porthole' })));

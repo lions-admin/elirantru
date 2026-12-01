@@ -13,6 +13,7 @@ import { bus } from './engine/bus';
 import { initLoader } from './engine/assets';
 import { Director } from './engine/director';
 import { StepNav } from './engine/step-nav';
+import { mountAutoplay, type Autoplay } from './engine/autoplay';
 import { mountAnchors } from './engine/anchors';
 import { env, webglAvailable } from './engine/env';
 import { DOMRenderer } from './render/dom';
@@ -46,6 +47,8 @@ declare global {
       scroll: { pause: () => void; resume: () => void; to: (y: number) => void };
       /** Beat-by-beat navigation (touch) and the timed opening. */
       nav: { busy: () => boolean; step: (dir: 1 | -1) => void; where: () => number; stations: StepNav['stations']; touch: boolean; paperTop: () => number };
+      /** The film playing by itself (src/engine/autoplay.ts). */
+      autoplay: Autoplay;
       /** The sound toggle (Tone.js loads only after the first press). */
       sound: ReturnType<typeof mountSoundToggle>;
     };
@@ -184,12 +187,18 @@ function boot() {
   /* ---- skip link «דלג לתוכן»: to the top of the paper page, focus on its main (the film's controls are gone the
      same frame: chrome.out, via the anchors' onJump) ---- */
   const main = document.getElementById(CONFIG.skip.target);
-  chrome.skip.addEventListener('click', (e) => {
+  const filmSkip = document.getElementById('film-skip') as HTMLAnchorElement | null;
+  let autoplay: Autoplay | null = null;
+  const skipToPaper = (e: MouseEvent) => {
     if (!main) return;
     e.preventDefault();
+    autoplay?.stop();
     anchors.go(`#${CONFIG.skip.target}`, { smooth: false, focus: false });
     requestAnimationFrame(() => requestAnimationFrame(() => main.focus({ preventScroll: true })));
-  });
+  };
+  // the keyboard skip link and the visible chip «דלג על הסרט» (pointer, touch) go to the same place
+  chrome.skip.addEventListener('click', skipToPaper);
+  filmSkip?.addEventListener('click', skipToPaper);
   // the CTAs open the chat (launcher.ts, capture phase); without it they jump to #contact in the colophon
   chrome.cta.href = chrome.ctaBar.href = CONFIG.cta.href;
   chrome.cta.textContent = chrome.ctaBar.textContent = CONFIG.cta.label;
@@ -210,6 +219,29 @@ function boot() {
   bus.on('progress', (e) => setBar(e.ratio));
   mountHint({ director, nav, hint: chrome.hint, touch: env.touch, reduced: env.reduced, lastShotStart: lastShot.start });
 
+  /* ---- autoplay: the film plays by itself, station after station, until the paper page; any input hands it to
+     the visitor; the pause button (src/engine/autoplay.ts). Off under reduced motion (the button starts it) and
+     with ?noauto (the scripted walks). ---- */
+  autoplay = mountAutoplay({
+    director,
+    nav,
+    lenis,
+    touch: stepTouch,
+    reduced: env.reduced,
+    start: !env.reduced && !env.noAuto,
+    button: document.getElementById('auto') as HTMLButtonElement,
+  });
+  const hintOpened = nav.onOpened;
+  nav.onOpened = () => {
+    hintOpened?.();
+    autoplay?.opened();
+  };
+  // desktop: the playback controls follow «לתאם ערב» in the top row
+  const ctaW = () => root.style.setProperty('--cta-w', `${Math.round(chrome.cta.offsetWidth) || 132}px`);
+  ctaW();
+  bus.on('resize', ctaW);
+  document.fonts?.ready.then(ctaW);
+
   mountGrain(document.getElementById('grain')!, env.reduced);
 
   /* ---- sound: off by default; the toggle lazy-loads src/sound/engine.ts (Tone.js) ---- */
@@ -218,7 +250,7 @@ function boot() {
     scene: (id) => director.api.scene(id),
     state: () => director.state(),
     reduced: env.reduced,
-    avoid: () => [chrome.logo, chrome.cta, chrome.ctaBar, chrome.skip, document.querySelector<HTMLElement>('.ec-launcher, [data-chat-launcher]')],
+    avoid: () => [chrome.logo, chrome.cta, chrome.ctaBar, chrome.skip, document.getElementById('film-ctl'), document.querySelector<HTMLElement>('.ec-launcher, [data-chat-launcher]')],
   });
 
   gsap.ticker.lagSmoothing(0);
@@ -273,6 +305,7 @@ function boot() {
     },
     nav: { busy: () => nav.busy(), step: (d) => nav.step(d), where: () => nav.where(), stations: nav.stations, touch: env.touch, paperTop: () => nav.paperTop() },
     sound,
+    autoplay: autoplay!,
   };
   // cookie consent: window.eliran.consent (merged, after the object above) and the banner on a first visit
   initConsent();

@@ -199,6 +199,25 @@ export class StepNav {
     return !!this.tl;
   }
 
+  /** At rest on a station (no move of ours running, the page at that station's rest point). */
+  atRest() {
+    if (this.tl) return false;
+    const p = this.curP();
+    const st = this.stations[this.stationAt(p)];
+    return Math.abs(p - st.p) <= 1;
+  }
+
+  /**
+   * Hold a running move where it is (autoplay paused mid-move, e.g. inside the self-playing montage, or the chat
+   * opened over it); `thaw` lets it play on. Any input of the visitor's thaws it first (step()).
+   */
+  freeze() {
+    this.tl?.pause();
+  }
+  thaw() {
+    if (this.tl?.paused()) this.tl.resume();
+  }
+
   /** Index of the station the page is in (tests, debugging). */
   where() {
     return this.stationAt(this.curP());
@@ -350,6 +369,7 @@ export class StepNav {
   /** Move one station forward (+1) or back (-1). */
   step(dir: 1 | -1) {
     if (this.paused) return;
+    this.thaw();
     const n = this.stations.length;
     if (this.tl && this.target >= 0) {
       const cur = this.stations[this.target];

@@ -23,7 +23,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     page.on('console', (m) => logs.push(`[${m.type()}] ${m.text()}`));
     page.on('pageerror', (e) => logs.push(`[pageerror] ${e.message}`));
     page.on('requestfailed', (r) => logs.push(`[requestfailed] ${r.url()} ${r.failure()?.errorText}`));
-    await page.goto(`http://localhost:${port}/${q}`, { waitUntil: 'networkidle' });
+    await page.goto(`http://localhost:${port}/${q ? `${q}&noauto` : '?noauto'}`, { waitUntil: 'networkidle' });
     await sleep(1500);
     const frames = await page.evaluate(() => window.eliran.director.frames.map((f) => ({ id: f.def.id, start: f.start, end: f.end })));
     const extra = {

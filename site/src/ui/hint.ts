@@ -15,6 +15,8 @@ import type { StepNav } from '../engine/step-nav';
  *  - Never during a cut or a move (the self-playing montage and the lens groups are moves of the step navigation),
  *    while the chat or the full consent banner is open (its strip, past the opening, is an obstacle like the
  *    chrome), or once the paper page is reached (html.film-out).
+ *  - Not while the film plays by itself (html.autoplaying, src/engine/autoplay.ts); once the visitor has taken over,
+ *    it is the cue for the REST_MS before autoplay comes back on its own (autoplay.ts IDLE_MS).
  *  - Desktop, the first time only: one line under it says the arrow keys and the space bar work too.
  *  - Placement: the bottom of the screen, clear of the chrome (bar, consent banner, sound toggle, progress line) and of
  *    the shot's own text: the first of a few spots that touches neither, else the one that overlaps the least.
@@ -68,6 +70,8 @@ export function mountHint(o: { director: Director; nav: StepNav; hint: HTMLEleme
     !opened ||
     root.classList.contains('film-out') ||
     root.classList.contains('ec-open') ||
+    // the film is playing by itself (src/engine/autoplay.ts): the line in the pause button says what comes next
+    root.classList.contains('autoplaying') ||
     (root.classList.contains('consent-open') && !root.classList.contains('consent-compact')) ||
     nav.busy() ||
     d.cutting ||
@@ -84,7 +88,7 @@ export function mountHint(o: { director: Director; nav: StepNav; hint: HTMLEleme
       if (r && el.closest<HTMLElement>('.tx')?.style.visibility !== 'hidden') text.push(inflate(r, 6));
     }
     const chrome: R[] = [];
-    for (const sel of ['.snd', '#progress', '.film-logo.is-corner .film-logo__corner', '.consent:not([hidden])']) {
+    for (const sel of ['.snd', '#progress', '#film-ctl', '.film-logo.is-corner .film-logo__corner', '.consent:not([hidden])']) {
       const r = rectOf(document.querySelector(sel));
       if (r) chrome.push(inflate(r, 8));
     }

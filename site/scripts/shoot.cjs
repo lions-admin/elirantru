@@ -21,7 +21,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     page.on('console', (m) => logs.push(`[${m.type()}] ${m.text()}`));
     page.on('pageerror', (e) => logs.push(`[pageerror] ${e.message}`));
     page.on('requestfailed', (r) => logs.push(`[requestfailed] ${r.url()} ${r.failure()?.errorText}`));
-    await page.goto(`http://localhost:4173/${q}`, { waitUntil: 'networkidle' });
+    await page.goto(`http://localhost:4173/${q ? `${q}&noauto` : '?noauto'}`, { waitUntil: 'networkidle' });
     await sleep(3200);
     await page.screenshot({ path: `${out}/${bp}-00.0-load.png`, clip: { x: 0, y: 0, ...vps[bp] } });
     const frames = await page.evaluate(() => window.eliran.director.frames.map((f) => ({ id: f.def.id, start: f.start, end: f.end })));

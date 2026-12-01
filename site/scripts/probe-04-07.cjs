@@ -9,7 +9,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const vp = bp === 'm' ? { width: 390, height: 844 } : { width: 1440, height: 900 };
   const ctx = await browser.newContext({ viewport: vp, deviceScaleFactor: 1, isMobile: bp === 'm', hasTouch: bp === 'm', reducedMotion: red === 'reduced' ? 'reduce' : 'no-preference' });
   const page = await ctx.newPage();
-  await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle' });
+  await page.goto(`http://localhost:${port}/?noauto`, { waitUntil: 'networkidle' });
   await sleep(2000);
   const f = await page.evaluate((id) => window.eliran.director.frames.map((f) => ({ id: f.def.id, start: f.start })).find((f) => f.id === id), id);
   await page.evaluate((p) => window.eliran.seek(p), f.start - 2);

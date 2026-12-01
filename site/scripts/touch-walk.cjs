@@ -89,7 +89,7 @@ async function settle(page, still = 700, max = 20000) {
   page.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
   const cdp = await ctx.newCDPSession(page);
   const shot = (name) => page.screenshot({ path: `${out}/${name}.png` });
-  await page.goto(`http://localhost:${port}/${query}`, { waitUntil: 'domcontentloaded' });
+  await page.goto(`http://localhost:${port}/${query ? `${query}&noauto` : '?noauto'}`, { waitUntil: 'domcontentloaded' });
   // the opening on its own clock, no input
   const t0 = Date.now();
   for (const t of [300, 1000, 1600, 2200, 3200]) {
