@@ -14,8 +14,8 @@ import { consent } from '../consent/consent';
 
 const KEY = 'eliran.sound';
 const CSS = `
-.snd{position:fixed;top:calc(16px + var(--sat));right:calc(30px + var(--logo-w,116px) + 18px);z-index:22;display:inline-flex;align-items:center;gap:9px;min-height:44px;margin:0;padding:0 10px;border:0;border-radius:var(--radius);background:none;color:var(--ink);font:400 .875rem/1 var(--font-sans);cursor:pointer;opacity:.9;-webkit-tap-highlight-color:transparent;text-shadow:0 0 8px var(--ink-halo),0 0 2px var(--ink-halo);transition:opacity .4s ease,color .5s ease,text-shadow .5s ease,visibility 0s}
-.snd:hover,.snd:focus-visible{opacity:1}
+.snd{position:fixed;top:calc(20px + var(--sat));right:calc(30px + var(--logo-w,116px) + 18px);z-index:22;display:inline-flex;align-items:center;gap:9px;min-height:36px;margin:0;padding:0 12px;border:0;border-radius:var(--radius);background-color:var(--ink-inv);background-color:color-mix(in srgb,var(--ink-inv) 98.5%,transparent);color:var(--ink);font:500 .875rem/1 var(--font-sans);cursor:pointer;-webkit-tap-highlight-color:transparent;text-shadow:none;transition:opacity .4s ease,color .5s ease,background-color .5s ease,visibility 0s}
+.snd::before{content:'';position:absolute;inset:-4px 0}
 .snd:focus-visible{outline:var(--focus-w) solid currentColor;outline-offset:0}
 .snd i{flex:none;width:9px;height:9px;border-radius:50%;box-shadow:inset 0 0 0 1.5px currentColor;transition:background-color .5s ease,box-shadow .5s ease}
 .snd[aria-pressed='true'] i{background:var(--ember);box-shadow:none}
@@ -178,7 +178,8 @@ export function mountSoundToggle(slot: HTMLElement, host: SoundHostLite) {
     home();
   }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 
-  /* Desktop: the toggle shares the logotype's row, left of the logotype. Mobile: the bottom
+  /* Desktop: the toggle shares the logotype's row, left of the logotype, on a small opaque plate in the
+     shot's ink (as the hint: charcoal over dark pictures, paper over light ones). Mobile: the bottom
      right corner, in the band of the «לתאם ערב» bar (on the bar once it is shown, in charcoal ink);
      before the bar (and while a scene's own call sends it away) an opaque paper chip like the skip
      link at the other corner, in the same row, above the consent banner / strip while it waits:

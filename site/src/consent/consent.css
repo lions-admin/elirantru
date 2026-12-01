@@ -153,10 +153,12 @@ html.bp-m.cta-on:not(.cta-inframe):not(.film-out) .consent--compact {
   }
 }
 
-/* Tablets and up: a card at the inline-start corner, clear of the film's centre and its hint */
+/* Tablets and up: a card at the bottom left corner (the inline end): the film's lines keep to the start side
+   (right) and its centre, so the card stays clear of them on every shot (scripts/consent-walk.cjs); the skip
+   link stands above it (main.css) */
 @media (min-width: 48rem) {
   .consent {
-    inset: auto var(--s-5) calc(var(--s-5) + var(--consent-sab)) auto;
+    inset: auto auto calc(var(--s-5) + var(--consent-sab)) var(--s-5);
     inline-size: min(31rem, calc(100vw - 2 * var(--s-5)));
     padding: var(--s-4) var(--s-5) var(--s-5);
     border: var(--hair) solid var(--line-strong);

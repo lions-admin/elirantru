@@ -5,6 +5,14 @@ only when there is no valid record or when «הגדרות עוגיות» is pres
 (`src/main.ts`, `src/print/main.ts`, `src/print/privacy.ts`) after `window.eliran` is set. The privacy page is
 `site/privacy.html`.
 
+On the film, the banner shows in full over the opening (scene 00). Once the visitor goes past the opening
+without choosing (`html.film-past-open`, set by `src/main.ts`), it folds into a one-row strip: «עוגיות:» and the
+same three equal buttons (on phones at the foot of the screen, above the «לתאם ערב» bar once that is shown; from
+48rem a smaller card at the bottom left corner). It never leaves without a choice. While the strip waits,
+`html.consent-compact` and `--consent-strip` (its height) are on `<html>`, and a `consent:layout` event fires on
+`window` whenever that height changes (also back to 0 after the choice): the film places its bottom text above
+the strip (`src/scenes/m-safe.ts` `consentLift()`), and `scripts/consent-walk.cjs` checks that no line is under it.
+
 ## Model
 
 | Category | What it covers today |

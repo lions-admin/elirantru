@@ -180,7 +180,7 @@ async function swipe(cdp, vw, vh) {
     const rec = async (when = 'rest') => {
       const tag = `${String(i).padStart(2, '0')}-${m.id.replace('.', '_')}`;
       const gap = judge(m, tag, when);
-      const row = { size: sz, tag, when, frame: m.frame, compact: m.compact, consentH: m.consentH, banner: m.chrome.banner && { top: Math.round(m.chrome.banner.y), h: Math.round(m.chrome.banner.h) }, minGap: gap === Infinity ? null : Math.round(gap), lines: m.lines.filter((l) => l.op >= 0.5).map((l) => `${l.text} [${l.rect.y}–${l.rect.y + l.rect.h}]`), chrome: Object.fromEntries(Object.entries(m.chrome).map(([k, r]) => [k, [Math.round(r.x), Math.round(r.y), Math.round(r.w), Math.round(r.h)]])) };
+      const row = { size: sz, tag, when, frame: m.frame, compact: m.compact, consentH: m.consentH, banner: m.chrome.banner && { top: Math.round(m.chrome.banner.y), h: Math.round(m.chrome.banner.h) }, minGap: gap === Infinity ? null : Math.round(gap), lines: m.lines.filter((l) => l.op >= 0.5).map((l) => `${l.text} [${l.rect.y}–${l.rect.y + l.rect.h}] x${l.rect.x}–${l.rect.x + l.rect.w}`), chrome: Object.fromEntries(Object.entries(m.chrome).map(([k, r]) => [k, [Math.round(r.x), Math.round(r.y), Math.round(r.w), Math.round(r.h)]])) };
       report.push(row);
       console.log(`${sz} ${tag} ${when} ${m.frame} banner=${row.banner ? `${row.banner.top}+${row.banner.h}${m.compact ? ' strip' : ''}` : '-'} gap=${row.minGap ?? '-'} | ${row.lines.join(' / ')}`);
       if (shots) await page.screenshot({ path: path.join(out, `${sz}-${tag}${when === 'rest' ? '' : '-' + when}.png`) });

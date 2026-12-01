@@ -4,10 +4,11 @@
  *   top     the logotype in the corner (fixed, safe-area top + 16px, ~24px tall)
  *   bottom  the «לתאם ערב» bar (58px + safe-area bottom), the sound toggle that sits in the
  *           bar's band (right end) and, until scene 11, the skip link just above the bar's
- *           left end (44px tall, 8px above the bar)
+ *           left end (44px tall, 8px above the bar); before the bar (scenes 00–03) the skip link and the
+ *           sound toggle are two paper chips in one row at the foot of the screen (12px up, 36px tall)
  *
  * While the consent strip waits for a choice (src/consent/banner.ts: --consent-strip on <html>), it stands at the
- * foot of the screen (above the bar once the bar is shown) and the skip link and the sound toggle stand above it:
+ * foot of the screen (above the bar once the bar is shown), the skip link (and, before the bar, the sound toggle) above it:
  * the whole bottom band is the strip's height higher, and so is every bottom limit here (consentLift).
  *
  * Values are CSS px from the top of the stage. Scene modules place their mobile text with these

@@ -1,5 +1,6 @@
 import type { TextBlock } from './text';
 import type { Layer, Rect } from './types';
+import { consentLift } from '../scenes/m-safe';
 
 /**
  * Local scrims: soft charcoal (or paper) under text, so a line keeps its contrast on any part of a photograph
@@ -29,16 +30,21 @@ export interface BoxScrim {
   color?: string;
 }
 
-/** A gradient from one side of the screen (opaque at the edge, clear at `extent`). */
+/**
+ * A gradient from one side of the screen (opaque at the edge, clear at `extent`). Phones, while the consent strip
+ * waits (scenes/m-safe.ts consentLift): a bottom scrim rises with the text it carries, its gradient starting at
+ * the strip's top and solid below it.
+ */
 export function scrimLayer(key: string, vw: number, vh: number, side: 't' | 'b' | 'l' | 'r', extent: number, op: number, color = SCRIM_CHAR): Layer {
   const e = extent;
+  const lift = side === 'b' ? consentLift() : 0;
   const rect =
     side === 't' ? { x: 0, y: 0, w: vw, h: vh * e }
-    : side === 'b' ? { x: 0, y: vh * (1 - e), w: vw, h: vh * e }
+    : side === 'b' ? { x: 0, y: vh * (1 - e) - lift, w: vw, h: vh * e + lift }
     : side === 'l' ? { x: 0, y: 0, w: vw * e, h: vh }
     : { x: vw * (1 - e), y: 0, w: vw * e, h: vh };
   const feather: [number, number, number, number] =
-    side === 't' ? [0, 0, 0, 1] : side === 'b' ? [0, 0, 1, 0] : side === 'l' ? [0, 1, 0, 0] : [1, 0, 0, 0];
+    side === 't' ? [0, 0, 0, 1] : side === 'b' ? [0, 0, (vh * e) / (vh * e + lift), 0] : side === 'l' ? [0, 1, 0, 0] : [1, 0, 0, 0];
   return { key, kind: 'solid', color, rect, opacity: op, feather };
 }
 

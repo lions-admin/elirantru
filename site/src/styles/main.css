@@ -444,15 +444,10 @@ html.js.bp-m:not(.film-out) .skip {
 html.js.bp-m.cta-on:not(.cta-inframe):not(.film-out) .skip {
   bottom: calc(58px + 10px + var(--sab));
 }
-/* the consent banner (a bottom sheet on phones; a card at the other corner from 48rem): the chip stands above it */
-/* (#skip: wins over the bar's rule above, the banner then stands over the bar) */
-html.js.bp-m.consent-open:not(.film-out) #skip {
+/* the consent banner (a bottom sheet or, past the opening, a strip on phones; a card at the same corner from
+   48rem): the chip stands above it (#skip: wins over the bar's rule above, the banner then stands over the bar) */
+html.js.consent-open:not(.film-out) #skip {
   bottom: calc(var(--consent-h, 0px) + 10px);
-}
-@media (max-width: 47.99rem) {
-  html.js.consent-open:not(.film-out) #skip {
-    bottom: calc(var(--consent-h, 0px) + 10px);
-  }
 }
 html.js.reduced .skip {
   transition: none;
