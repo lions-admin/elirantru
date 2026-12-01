@@ -10,7 +10,7 @@ import s07 from '../scenes/s07-fish';
  * Mobile is designed first (390×844), desktop second (1440×900).
  */
 
-/* ---------- 04 · ארוחה ש… (150vh) ---------- */
+/* ---------- 04 · ארוחה ש… (135vh) ---------- */
 // One sentence; "ארוחה" stays, the rest swaps on each cut (the swap pattern).
 const meal = (tail: string): TextDef => ({ text: `ארוחה|${tail}`, kind: 'swap', role: 'heading' });
 
@@ -22,15 +22,20 @@ const scene04: SceneDef = {
   frames: [
     {
       id: '04.1',
-      len: 50,
+      len: 45,
       cut: 'hard',
-      d: { layout: 'full', img: '527747', push: [1, 1.04], ink: 'light', text: meal('שנבנית על האש.') },
+      // cropped to the chef and the guests (≈x 0.31–1, y 0.33–0.98 of the photo): the shovel, crates, bags and
+      // firewood on its left third stay out of frame at every desktop aspect
+      d: {
+        layout: 'full', img: '527747', focal: [0.645, 0.655], zoom: 1.45, subject: [0.31, 0.4, 0.97, 0.97], push: [1, 1.02], ink: 'light',
+        text: meal('שנבנית על האש.'),
+      },
       m: { layout: 'full', img: '0920', push: [1, 1.05], ink: 'light', text: meal('שנבנית על האש.') },
       cue: { accent: 'swap' },
     },
     {
       id: '04.2',
-      len: 50,
+      len: 45,
       cut: 'hard',
       d: { layout: 'full', img: '527712', push: [1, 1.04], ink: 'light', text: meal('שנפרסת מול העיניים.') },
       // mobile: framed a little tighter and to the right, so his head sits left of the sentence's
@@ -43,7 +48,7 @@ const scene04: SceneDef = {
     },
     {
       id: '04.3',
-      len: 50,
+      len: 45,
       cut: 'hard',
       d: { layout: 'full', img: '528102', push: [1, 1.04], ink: 'light', text: meal('שעוברת מיד ליד.') },
       m: { layout: 'full', img: '0747', push: [1, 1.02], ink: 'light', text: meal('שעוברת מיד ליד.') },
@@ -52,7 +57,7 @@ const scene04: SceneDef = {
   ],
 };
 
-/* ---------- 05 · החצובה (150vh) ---------- */
+/* ---------- 05 · החצובה (129vh) ---------- */
 // 05·2 and 05·3 are composed by the module (triangle gate, centred column on X02);
 // their data layouts only carry the cut semantics.
 const scene05: SceneDef = {
@@ -63,7 +68,7 @@ const scene05: SceneDef = {
   frames: [
     {
       id: '05.1',
-      len: 50,
+      len: 45,
       cut: 'black',
       cutMs: 800,
       d: {
@@ -74,10 +79,10 @@ const scene05: SceneDef = {
       m: { layout: 'full', img: '528219', push: [1, 1.03], ink: 'dark', text: { text: 'עצים. שרשראות.', kind: 'line', role: 'heading' } },
     },
     // match cut of shape: the triangle sits on the tripod legs of 05·1
-    { id: '05.2', len: 45, cut: 'hard', d: { layout: 'tri' }, cue: { accent: 'none' } },
+    { id: '05.2', len: 38, cut: 'hard', d: { layout: 'tri' }, cue: { accent: 'none' } },
     // the triangle opens; silence, no text
     // mobile: 0941 (drawn by the module) is bright under the logotype
-    { id: '05.3', len: 55, cut: 'open', cutMs: 1600, d: { layout: 'black' }, m: { layout: 'black', ink: 'dark' }, cue: { accent: 'none' } },
+    { id: '05.3', len: 46, cut: 'open', cutMs: 1600, d: { layout: 'black' }, m: { layout: 'black', ink: 'dark' }, cue: { accent: 'none' } },
   ],
 };
 
@@ -124,7 +129,7 @@ const scene06: SceneDef = {
   ],
 };
 
-/* ---------- 07 · דגים (100vh), an interlude ---------- */
+/* ---------- 07 · דגים (88vh), an interlude ---------- */
 const scene07: SceneDef = {
   id: '07',
   title: 'דגים ופירות ים',
@@ -132,13 +137,15 @@ const scene07: SceneDef = {
   module: s07,
   frames: [
     {
-      // the lens sits on the real eye where it is in the full photo, so 07·2 opens without a jump
+      // the lens sits on the real eye where it is in the full photo, so 07·2 opens without a jump. A short beat
+      // that starts on a lens already wide enough to read as the eye: a pin-point on a black screen for most
+      // of the shot read as a dead frame between 06 and «ופירות ים.»
       id: '07.1',
-      len: 30,
+      len: 18,
       cut: 'black',
-      cutMs: 800,
-      d: { layout: 'porthole', img: '527903', lens: { r: [0.025, 0.09], at: [0.235, 0.49], zoom: 1.5 }, push: [1, 1.03], vignette: 0.3 },
-      m: { layout: 'porthole', img: '0957', lens: { r: [0.04, 0.13], at: [0.5, 0.366], zoom: 1.4 }, push: [1, 1.03], vignette: 0.3 },
+      cutMs: 600,
+      d: { layout: 'porthole', img: '527903', lens: { r: [0.075, 0.16], at: [0.235, 0.49], zoom: 1.5 }, push: [1, 1.03], vignette: 0.3 },
+      m: { layout: 'porthole', img: '0957', lens: { r: [0.11, 0.21], at: [0.5, 0.366], zoom: 1.4 }, push: [1, 1.03], vignette: 0.3 },
     },
     {
       id: '07.2',

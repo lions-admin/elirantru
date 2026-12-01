@@ -34,7 +34,7 @@ export default (): SceneModule => {
     },
     update(ctx, api) {
       // mobile 08·2: the engine sets the title block at the bottom of the frame; lift it so it ends
-      // above the «לתאם ערב» bar (it stays right of the skip link: see m-safe.ts)
+      // above the «לתאם ערב» bar (m-safe.ts)
       if (ctx.bp !== 'm') return;
       const el = api.textLayer.querySelector<HTMLElement>('[data-frame="08.2"]');
       if (!el) return;

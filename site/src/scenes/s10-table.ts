@@ -100,7 +100,7 @@ export default (): SceneModule => {
       const at = placeText(b!, outs, w, h);
       const left = parseFloat(b!.el.style.left);
       let top = parseFloat(b!.el.style.top);
-      // mobile: the whole sentence (all lines) ends above the skip link and the bar (m-safe)
+      // mobile: the whole sentence (all lines) ends above the bar (m-safe)
       if (api.vp().bp === 'm') top = Math.min(top, mBottom(h, 'full') - b!.el.offsetHeight);
       const fs = parseFloat(b!.el.style.fontSize);
       return { left, top, fs, at };

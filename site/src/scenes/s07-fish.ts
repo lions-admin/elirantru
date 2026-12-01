@@ -12,15 +12,27 @@ import { ShotScrims } from './shot-scrim';
 export default (): SceneModule => {
   const text = new TextRunner('07', {
     1: {
-      d: { x: 0.94, y: 0.9, valign: 'b', fs: (vw, vh) => Math.min(vw * 0.17, vh * 0.3), scrim: { side: 'b', extent: 0.5, op: 0.55 } },
-      // lower left, beside the tail, on the dark bokeh; above the skip link (m-safe)
-      m: { x: 0.06, y: 0, yPx: (_vw, vh) => mBottom(vh, 'full'), align: 'l', valign: 'b', fs: (vw) => vw * 0.19, scrim: { side: 'b', extent: 0.35, op: 0.4 } },
+      // the bright board and cloth under the word: a soft patch with the bottom scrim (4.5:1, scripts/legibility.cjs)
+      d: { x: 0.94, y: 0.9, valign: 'b', fs: (vw, vh) => Math.min(vw * 0.17, vh * 0.3), scrim: { side: 'b', extent: 0.5, op: 0.55 }, box: { op: 0.4, pad: 0.5 } },
+      // lower left, beside the tail, on the dark bokeh; above the bar (m-safe)
+      m: {
+        x: 0.06, y: 0, yPx: (_vw, vh) => mBottom(vh, 'full'), align: 'l', valign: 'b', fs: (vw) => vw * 0.19,
+        scrim: { side: 'b', extent: 0.35, op: 0.45 }, box: { op: 0.42, pad: 0.5 },
+      },
     },
     2: {
-      // left of the chef, two lines, on the dark trees and a soft scrim; the right edge keeps
-      // 60px+ of air from his sleeve, also at the end of the push-in (the photo has no horizontal slack to move him instead)
-      d: { x: 0.236, y: 0.56, valign: 'c', fs: (vw, vh) => Math.min(vw * 0.082, vh * 0.145), br: 1, scrim: { side: 'l', extent: 0.42, op: 0.5 } },
-      m: { x: 0.94, y: 0, yPx: (_vw, vh) => mBottom(vh, 'right'), valign: 'b', fs: (vw) => vw * 0.18, br: 1, scrim: { side: 'b', extent: 0.45, op: 0.5 } },
+      // one line, never wrapped (it used to break before «ים.» and ran against the left edge): low on the left,
+      // under the chef's elbow and left of the tray, on the leaves, with a soft side scrim and a patch under it;
+      // the right edge keeps its air from his sleeve and the tray also at the end of the push-in
+      d: {
+        x: 0.355, y: 0.905, valign: 'b', fs: (vw, vh) => Math.min(vw * 0.075, vh * 0.13), maxW: 0.3,
+        scrim: { side: 'l', extent: 0.46, op: 0.5 }, box: { op: 0.45, pad: 0.6 },
+      },
+      // one line across the foot of the screen, fitted to its width
+      m: {
+        x: 0.94, y: 0, yPx: (_vw, vh) => mBottom(vh, 'right'), valign: 'b', fs: (vw) => vw * 0.17, maxW: 0.86,
+        scrim: { side: 'b', extent: 0.45, op: 0.6 }, box: { op: 0.4, pad: 0.6 },
+      },
     },
   });
   // mobile 07·2 (0957): pale haze and a tripod leg under the logotype; a short top scrim

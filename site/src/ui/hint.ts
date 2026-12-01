@@ -6,19 +6,24 @@ import type { StepNav } from '../engine/step-nav';
  * The scroll hint: «החליקו למעלה» with a travelling arrow on touch, «גללו» with the drip line on desktop, on a
  * small opaque plate in the shot's ink (index.html #hint, styles in main.css).
  *
- *  - First appearance: shortly after the opening has played (as before).
+ *  - At the top (scene 00, from the first frames on): the cue is there at rest, with the ember, so the first screen
+ *    never reads as a page still loading. It stays through the timed opening (its own movement does not count) and
+ *    leaves on the visitor's first scroll, swipe, tap, key or wheel, or once the film is past scene 00. While the
+ *    full consent banner waits it stands above it.
  *  - Then it comes back whenever the visitor rests on a film shot for REST_MS without moving, and leaves on the
  *    next scroll, swipe, tap, key or wheel.
  *  - Never during a cut or a move (the self-playing montage and the lens groups are moves of the step navigation),
  *    while the chat or the full consent banner is open (its strip, past the opening, is an obstacle like the
  *    chrome), or once the paper page is reached (html.film-out).
  *  - Desktop, the first time only: one line under it says the arrow keys and the space bar work too.
- *  - Placement: the bottom of the screen, clear of the chrome (skip chip, bar, sound toggle, progress line) and of
+ *  - Placement: the bottom of the screen, clear of the chrome (bar, consent banner, sound toggle, progress line) and of
  *    the shot's own text: the first of a few spots that touches neither, else the one that overlaps the least.
  */
 const REST_MS = 2500;
 const FIRST_MS = 700;
 const FIRST_MS_REDUCED = 300;
+/** the cue at the top: in with the ember (the ember fades in over ~1.1s, src/scenes/s00-silence.ts) */
+const INTRO_MS = 450;
 /** fallback when the opening was cut short (desktop: a wheel, key or click before it finished) */
 const OPEN_FALLBACK_MS = 4200;
 
@@ -50,6 +55,11 @@ export function mountHint(o: { director: Director; nav: StepNav; hint: HTMLEleme
 
   let opened = false;
   let beat = false;
+  /** the cue at the top, before any input of the visitor's */
+  let intro = true;
+  const introEnd = d.ranges[0]?.end ?? 0;
+  const t0 = performance.now();
+  root.classList.add('hint-intro');
   let on = false;
   let idleSince = performance.now();
   let lastFrame = '';
@@ -63,6 +73,9 @@ export function mountHint(o: { director: Director; nav: StepNav; hint: HTMLEleme
     d.cutting ||
     d.p >= o.lastShotStart;
 
+  const introBlocked = () =>
+    root.classList.contains('film-out') || root.classList.contains('ec-open') || d.p >= introEnd - 0.5 || performance.now() - t0 < INTRO_MS;
+
   /** Visible text of the shot and the film's chrome: what the plate must stay clear of. */
   const obstacles = (): { text: R[]; chrome: R[] } => {
     const text: R[] = [];
@@ -71,7 +84,7 @@ export function mountHint(o: { director: Director; nav: StepNav; hint: HTMLEleme
       if (r && el.closest<HTMLElement>('.tx')?.style.visibility !== 'hidden') text.push(inflate(r, 6));
     }
     const chrome: R[] = [];
-    for (const sel of ['#skip', '.snd', '#progress', '.film-logo.is-corner .film-logo__corner', '.consent:not([hidden])']) {
+    for (const sel of ['.snd', '#progress', '.film-logo.is-corner .film-logo__corner', '.consent:not([hidden])']) {
       const r = rectOf(document.querySelector(sel));
       if (r) chrome.push(inflate(r, 8));
     }
@@ -93,20 +106,28 @@ export function mountHint(o: { director: Director; nav: StepNav; hint: HTMLEleme
     const w = pr.width;
     const h = pr.height;
     const { text, chrome } = obstacles();
-    const skip = rectOf(document.getElementById('skip'));
     const cands: R[] = [];
-    const bottomRow = skip ? skip.y + skip.h / 2 - h / 2 : vh - 24 - h;
     if (root.classList.contains('bp-m')) {
-      // beside the skip chip (its row is kept free of text: m-safe.ts), then above it, centred, then at its side
-      if (skip) cands.push({ x: skip.x + skip.w + 10, y: bottomRow, w, h });
-      const above = (skip ? skip.y : vh - 72) - 10 - h;
+      // the foot of the screen: above the «לתאם ערב» bar once it is shown, above the consent banner while it waits
+      let floor = vh - 12;
+      const bar = root.classList.contains('cta-on') && !root.classList.contains('cta-inframe') ? rectOf(document.getElementById('cta-bar')) : null;
+      if (bar) floor = Math.min(floor, bar.y - 10);
+      const consent = rectOf(document.querySelector('.consent:not([hidden])'));
+      if (consent && consent.y > vh * 0.4) floor = Math.min(floor, consent.y - 10);
+      // the sound toggle's row when it stands at that foot (scenes 00–03, or above the banner), else the foot itself
+      const snd = rectOf(document.querySelector('.snd'));
+      const inRow = !!snd && snd.y + snd.h <= floor + 2 && snd.y + snd.h >= floor - 30;
+      const row = inRow ? snd!.y + snd!.h / 2 - h / 2 : floor - h;
+      const above = (inRow ? snd!.y : floor) - 10 - h;
+      cands.push({ x: (vw - w) / 2, y: row, w, h });
+      cands.push({ x: 12, y: row, w, h });
       cands.push({ x: (vw - w) / 2, y: above, w, h });
-      if (skip) cands.push({ x: skip.x, y: above, w, h });
+      cands.push({ x: 12, y: above, w, h });
       cands.push({ x: vw - 12 - w, y: above, w, h });
     } else {
       cands.push({ x: (vw - w) / 2, y: vh - 26 - h, w, h });
-      if (skip) cands.push({ x: skip.x + skip.w + 16, y: bottomRow, w, h });
       cands.push({ x: (vw - w) / 2, y: vh - 26 - h - 70, w, h });
+      cands.push({ x: 72, y: vh - 26 - h, w, h });
     }
     let best = cands[0];
     let bestCost = Infinity;
@@ -141,12 +162,28 @@ export function mountHint(o: { director: Director; nav: StepNav; hint: HTMLEleme
     }
   };
 
+  const endIntro = () => {
+    if (!intro) return;
+    intro = false;
+    root.classList.remove('hint-intro');
+    hide();
+  };
   const check = () => {
     const now = performance.now();
     const f = d.state().frame;
     if (f !== lastFrame) {
       lastFrame = f;
       idleSince = now;
+    }
+    if (intro) {
+      if (d.p >= introEnd - 0.5 || root.classList.contains('film-out')) endIntro();
+      else {
+        if (introBlocked()) {
+          if (on) hide();
+        } else if (!on) show();
+        else place(); // the opening's words and the consent banner come and go under it
+        return;
+      }
     }
     if (blocked()) {
       // not resting: the countdown starts again once nothing blocks it
@@ -172,10 +209,15 @@ export function mountHint(o: { director: Director; nav: StepNav; hint: HTMLEleme
     hide();
   };
   bus.on('progress', () => {
+    // the timed opening moves the film by itself: the cue at the top stays through it
+    if (intro) return;
     if (opened) beat = true;
     hide();
   });
-  const input = () => {
+  const input = (e: Event) => {
+    // choosing in the consent banner is not a move through the film
+    if (intro && e.target instanceof Element && e.target.closest('.consent')) return;
+    endIntro();
     if (opened) beat = true;
     hide();
   };
