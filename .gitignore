@@ -8,3 +8,4 @@ research/contact/
 site/dist-*/
 __pycache__/
 *.pyc
+export/
