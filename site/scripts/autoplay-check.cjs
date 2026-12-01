@@ -131,11 +131,72 @@ async function input(b, mode) {
   await ctx.close();
 }
 
+async function holds(b) {
+  // 1. consent settings dialog holds autoplay; closing it lets it play on
+  {
+    const { ctx, page } = await open(b, 'd');
+    await page.waitForSelector('.consent button', { timeout: 10000 });
+    await page.evaluate(() => {
+      const btn = Array.from(document.querySelectorAll('.consent button')).find((el) => el.textContent.includes('התאמה'));
+      btn?.click();
+    });
+    await page.waitForFunction(() => document.documentElement.classList.contains('consent-dialog-open'), null, { timeout: 5000 });
+    const y0 = (await st(page)).y;
+    await sleep(4000);
+    const y1 = (await st(page)).y;
+    ok(Math.abs(y1 - y0) < 2, `hold: consent settings dialog freezes autoplay (y ${Math.round(y0)} → ${Math.round(y1)})`);
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => !document.documentElement.classList.contains('consent-dialog-open'), null, { timeout: 5000 });
+    await page.waitForFunction((y) => scrollY > y + 2, y1, { timeout: 8000 }).catch(() => {});
+    ok((await st(page)).y > y1 + 2, `hold: closing consent settings lets autoplay continue`);
+    await ctx.close();
+  }
+  // 2. chat open holds autoplay; Esc closes it and autoplay plays on
+  {
+    const { ctx, page } = await open(b, 'd');
+    // wait until the CTA is visible (scene 03.2)
+    await page.waitForFunction(() => document.documentElement.classList.contains('cta-on'), null, { timeout: 45000 });
+    await page.click('#cta');
+    await page.waitForFunction(() => document.documentElement.classList.contains('ec-open'), null, { timeout: 10000 });
+    const y0 = (await st(page)).y;
+    await sleep(4500);
+    const y1 = (await st(page)).y;
+    ok(Math.abs(y1 - y0) < 2, `hold: open chat freezes autoplay (y ${Math.round(y0)} → ${Math.round(y1)})`);
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => !document.documentElement.classList.contains('ec-open'), null, { timeout: 5000 });
+    await page.waitForFunction((y) => scrollY > y + 2, y1, { timeout: 8000 }).catch(() => {});
+    ok((await st(page)).y > y1 + 2, `hold: closing chat lets autoplay continue`);
+    await ctx.close();
+  }
+  // 3. reduced motion: starts off («ניגון»); pressing the button starts it
+  {
+    const ctx = await b.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+    const page = await ctx.newPage();
+    await page.goto(`http://localhost:${port}/`, { waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(() => window.eliran && window.eliran.autoplay);
+    await sleep(3200);
+    let s = await st(page);
+    ok(s.state === 'off' && s.label === 'ניגון', `reduced: autoplay starts off, button reads «ניגון» (${s.state})`);
+    const y0 = s.y;
+    await page.click('#auto');
+    s = await st(page);
+    ok(s.state === 'play' && s.label === 'השהיה', `reduced: clicking the button starts autoplay (${s.state})`);
+    await page.waitForFunction((y) => scrollY > y + 2, y0, { timeout: 8000 }).catch(() => {});
+    ok((await st(page)).y > y0 + 2, `reduced: …and advances the film`);
+    await ctx.close();
+  }
+}
+
 (async () => {
   const b = await chromium.launch();
   const modes = which === 'both' ? ['m', 'd'] : [which];
-  await Promise.all(modes.map((m) => fullRun(b, m)));
-  await Promise.all(modes.map((m) => input(b, m)));
+  if (which === 'holds') {
+    await holds(b);
+  } else {
+    await Promise.all(modes.map((m) => fullRun(b, m)));
+    await Promise.all(modes.map((m) => input(b, m)));
+    await holds(b);
+  }
   await b.close();
   console.log(fails ? `${fails} FAILED` : 'all ok');
   process.exit(fails ? 1 : 0);

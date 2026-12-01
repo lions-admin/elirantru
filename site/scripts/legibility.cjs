@@ -60,7 +60,7 @@ html.lg-k body, html.lg-k html { background: #000 !important; }
 html.lg-k #text-layer * { visibility: hidden !important; }
 html.lg-k #text-layer .tx { mix-blend-mode: normal !important; text-shadow: none !important; filter: none !important; opacity: 1 !important; }
 html.lg-k #text-layer [data-lgk], html.lg-k #text-layer [data-lgk] * { visibility: visible !important; color: #fff !important; text-shadow: none !important; mix-blend-mode: normal !important; }
-html.lg-k #chrome > :not(#logo), html.lg-k #logo *, html.lg-k .hint, html.lg-k .progress, html.lg-k .cta-bar, html.lg-k .skip,
+html.lg-k #chrome > :not(#logo), html.lg-k #logo *, html.lg-k .hint, html.lg-k .progress, html.lg-k .cta-bar, html.lg-k .skip, html.lg-k .film-ctl,
 html.lg-k .grain, html.lg-k .snd, html.lg-k .ember, html.lg-k #paper, html.lg-k [class*='consent'], html.lg-k .ec-launcher { visibility: hidden !important; }
 html.lg-k #logo { text-shadow: none !important; filter: none !important; opacity: 1 !important; }
 html.lg-k #logo [data-lgk], html.lg-k #logo [data-lgk] * { visibility: visible !important; color: #fff !important; opacity: 1 !important; text-shadow: none !important; }
@@ -246,7 +246,10 @@ function collect() {
   if (h.classList.contains('bp-d')) add('cta', document.getElementById('cta'));
   if (h.classList.contains('bp-m') && h.classList.contains('cta-on') && !h.classList.contains('cta-inframe')) add('bar', document.getElementById('cta-bar'));
   add('sound', document.querySelector('.snd'));
-  if (!h.classList.contains('film-out')) add('skip', document.getElementById('skip'));
+  if (!h.classList.contains('film-out')) {
+    add('skip', document.getElementById('skip'));
+    add('ctl', document.getElementById('film-ctl'));
+  }
   if (h.classList.contains('hint-on')) add('hint', document.querySelector('#hint .hint-plate') || document.getElementById('hint'));
   add('progress', document.getElementById('progress'));
   // the consent banner / strip while it waits (hidden for the captures, lg-freeze: its box still counts)

@@ -86,17 +86,18 @@ export default (): SceneModule & { assets: (bp: Bp) => string[] } => {
   };
   const measureCore = (w: number, h: number, bp: Bp) => {
     if (bp === 'm') {
-      // full width, centred in the plate band above the lowered photo (mGeo); the glyphs end
-      // well above the head (the glyph box runs ~0.1em past the element box at either end)
+      // full width, centred in the plate band between the top playback/skip row (mTop) and the lowered
+      // photo (mGeo); the glyphs end well above the head
       const sat = safeInsets().top;
+      const top = mTop();
       const { yh } = mGeo(w, h);
       geo.cornerFs = 21;
       logo.style.fontSize = '100px';
-      geo.heroFs = Math.min((100 * (w * 0.92)) / logo.offsetWidth, (yh - 40 - sat) / 1.05);
+      geo.heroFs = Math.min((100 * (w * 0.92)) / logo.offsetWidth, (yh - top - 16) / 1.05);
       logo.style.fontSize = `${geo.heroFs}px`;
       geo.W = logo.offsetWidth;
       geo.heroR = (w + geo.W) / 2;
-      geo.heroT = Math.max(sat + 0.1 * geo.heroFs + 6, sat + (yh - sat - logo.offsetHeight) / 2 - 4);
+      geo.heroT = Math.max(top, top + (yh - top - logo.offsetHeight) / 2 - 4);
       geo.cornerR = w - 18;
       geo.cornerT = sat + 16;
     } else {
@@ -208,7 +209,7 @@ export default (): SceneModule & { assets: (bp: Bp) => string[] } => {
       if (sub?.sub && ctx.frame === 1) {
         const k = Math.min(1, (Number(gsap.getProperty(sub.sub, 'opacity')) || 0) / 0.86);
         const g = k > 0.01 ? blockBox(sub, 'sub') : null;
-        if (g) layers.push(boxScrimLayer('03.2:subscrim', g.box, 0.9 * g.fs, (ctx.bp === 'm' ? 0.62 : 0.5) * k, SCRIM_PAPER));
+        if (g) layers.push(boxScrimLayer('03.2:subscrim', g.box, 0.9 * g.fs, (ctx.bp === 'm' ? 0.62 : 0.56) * k, SCRIM_PAPER));
       }
       if (ctx.bp !== 'm' || ctx.frame === -1 && (ctx.local < -40 || ctx.local > ctx.len + 40)) return;
       const r = range();
@@ -234,7 +235,7 @@ export default (): SceneModule & { assets: (bp: Bp) => string[] } => {
           opacity: L.opacity, clip: L.clip, grade: gradeFor(PLATE),
         };
         // a pale veil over the band: the dark title and the sub-line read on the bokeh's dark branches
-        const veil = scrimLayer(`${L.key}:veil`, ctx.vw, ctx.vh, 't', (band.h + 30) / ctx.vh, 0.56 * L.opacity, '#eee8dc');
+        const veil = scrimLayer(`${L.key}:veil`, ctx.vw, ctx.vh, 't', (band.h + 30) / ctx.vh, 0.62 * L.opacity, '#eee8dc');
         layers.splice(k, 1, plate, photo, { ...veil, clip: L.clip });
       }
     },

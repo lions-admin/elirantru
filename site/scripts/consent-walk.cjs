@@ -98,7 +98,10 @@ function measure() {
   };
   const ban = document.querySelector('.consent');
   if (ban && !ban.hidden) add('banner', ban);
-  if (!h.classList.contains('film-out')) add('skip', document.getElementById('skip'));
+  if (!h.classList.contains('film-out')) {
+    add('skip', document.getElementById('skip'));
+    add('ctl', document.getElementById('film-ctl'));
+  }
   add('sound', document.querySelector('.snd'));
   if (h.classList.contains('hint-on')) add('hint', document.getElementById('hint'));
   add('progress', document.getElementById('progress'));
@@ -168,10 +171,10 @@ async function swipe(cdp, vw, vh) {
           if (ov(l.rect, ban) > 0) problems.push(`${sz} ${tag} ${when}: «${l.text}» under the banner (line ${l.rect.y}–${l.rect.y + l.rect.h}, banner top ${Math.round(ban.y)})`);
           else if (hov(l.rect, ban) && l.rect.y < ban.y) minGap = Math.min(minGap, ban.y - (l.rect.y + l.rect.h));
         }
-        for (const k of ['skip', 'sound', 'bar']) if (m.chrome[k] && ov(l.rect, m.chrome[k]) > 0) problems.push(`${sz} ${tag} ${when}: «${l.text}» over ${k}`);
+        for (const k of ['skip', 'ctl', 'sound', 'bar']) if (m.chrome[k] && ov(l.rect, m.chrome[k]) > 0) problems.push(`${sz} ${tag} ${when}: «${l.text}» over ${k}`);
       }
       const snd = m.chrome.sound;
-      if (snd) for (const k of ['skip', 'hint', 'progress', 'banner', 'logo']) if (m.chrome[k] && ov(snd, m.chrome[k]) > 0) problems.push(`${sz} ${tag} ${when}: sound toggle touches ${k}`);
+      if (snd) for (const k of ['skip', 'ctl', 'hint', 'progress', 'banner', 'logo']) if (m.chrome[k] && ov(snd, m.chrome[k]) > 0) problems.push(`${sz} ${tag} ${when}: sound toggle touches ${k}`);
       return minGap;
     };
     await settle(900);
