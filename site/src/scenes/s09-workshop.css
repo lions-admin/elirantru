@@ -1,0 +1,4 @@
+/* 09·2: the sub-line on one line, a little closer to the title than the default. */
+.tx.k47[data-frame='09.2'] .tx-sub {
+  margin-top: 0.42em;
+}

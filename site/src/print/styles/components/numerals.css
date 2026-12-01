@@ -1,0 +1,83 @@
+/*
+ * Cut numerals · only on a real sequence (template 6.6)
+ *   <span class="numeral" aria-hidden="true" data-n="01">01</span>
+ * Type-set (default): the serif at 800 in --numeral, with a copy drawn as a 1.25px --key outline offset
+ * by --register (toward the inline end and down), so it reads as two inks out of register.
+ * Hand-cut: ui/numerals.ts switches every numeral to .numeral--cut once the traced digits
+ * (/print/num/0-9.svg and line-0-9.svg) have loaded; the markup stays the type-set one above.
+ * Sizes: default --fs-numeral; .numeral--index for the index rows. A sub-group can take --numeral: var(--oak).
+ * Digits stay left-to-right in RTL. Repeat the number as visually hidden text in the item's heading.
+ */
+.numeral {
+  position: relative;
+  display: inline-block;
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-family: var(--font-serif);
+  font-weight: 800;
+  font-size: var(--numeral-size, var(--fs-numeral));
+  line-height: var(--lh-numeral);
+  font-variant-numeric: lining-nums tabular-nums;
+  white-space: nowrap;
+  color: var(--numeral);
+  padding-block-start: 0.08em; /* the serif's figures sit high; keep the outline copy inside the box */
+  -webkit-user-select: none;
+  user-select: none;
+}
+.numeral::after {
+  content: attr(data-n);
+  position: absolute;
+  inset: 0;
+  padding-block-start: inherit;
+  color: var(--scrim-none);
+  -webkit-text-stroke: 1.25px var(--key);
+  translate: calc(var(--register) * var(--inline-sign)) var(--register);
+  pointer-events: none;
+}
+.numeral--index {
+  --numeral-size: var(--fs-index-numeral);
+}
+
+/* hand-cut variant (set by ui/numerals.ts once the digit files have loaded; until then, and without JS, the
+   type-set numeral above stays). Two traced digits side by side, each sized by its own file's aspect ratio
+   (--cut-ar = the sum, in units of the digit height): a block of --numeral ink masked by the digits on top,
+   and the digits' outlines in --key, offset by --register, behind it (two inks out of register). */
+.numeral--cut {
+  --cut-h: calc(var(--numeral-size, var(--fs-numeral)) * 0.74);
+  inline-size: calc(var(--cut-h) * var(--cut-ar));
+  block-size: var(--cut-h);
+  padding: 0;
+  font-size: 0;
+  line-height: 0;
+  color: var(--scrim-none);
+  vertical-align: bottom;
+}
+.numeral--cut::before,
+.numeral--cut::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  -webkit-text-stroke: 0;
+  -webkit-mask-image: var(--m1), var(--m2);
+  mask-image: var(--m1), var(--m2);
+  -webkit-mask-position: left top, right top;
+  mask-position: left top, right top;
+  -webkit-mask-size: auto 100%, auto 100%;
+  mask-size: auto 100%, auto 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  pointer-events: none;
+}
+.numeral--cut::before {
+  --m1: var(--l1);
+  --m2: var(--l2);
+  background-color: var(--key);
+  translate: calc(var(--register) * var(--inline-sign)) var(--register);
+}
+.numeral--cut::after {
+  --m1: var(--d1);
+  --m2: var(--d2);
+  background-color: var(--numeral);
+  translate: none;
+}

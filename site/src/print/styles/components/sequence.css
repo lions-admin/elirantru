@@ -1,0 +1,154 @@
+/*
+ * Sequence · the nine verbs of the evening (template 6.7)
+ *   <ol class="sequence">
+ *     <li class="seq-unit">
+ *       <div class="seq-unit__row">
+ *         <figure class="plate">…</figure>
+ *         <div class="print" role="img" aria-label="…">…</div>   (optional; omit until it exists)
+ *         <span class="numeral" aria-hidden="true" data-n="01">01</span>
+ *       </div>
+ *       <h3 class="seq-unit__title"><span class="vh">שלב 1: </span>להדליק</h3>
+ *       <p class="seq-unit__text">at most two factual lines, or nothing</p>
+ *     </li> …
+ *   </ol>
+ * Row proportions plate : print : numeral = 10 : 7.6 : 5.4. Even units reverse the row and lean the
+ * other way. One column on phones (about two units per screen); capped at 36rem between 40 and 60rem;
+ * from 60rem two columns with the even units pushed down so the eye zigzags.
+ */
+.sequence {
+  list-style: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-8) var(--s-8);
+}
+@media (min-width: 40rem) and (max-width: 59.99rem) {
+  .sequence {
+    max-inline-size: 36rem;
+  }
+}
+/* From 60rem: two columns as a ladder. Each unit spans two half-height rows and starts one row below the
+   previous unit, so the even units hang half a unit lower. No transform: a transform on a unit would put a
+   stacking context around its print (pitfall 1). Written out for up to 12 units. */
+@media (min-width: 60rem) {
+  .sequence {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: clamp(3rem, 6vw, 7rem);
+    row-gap: var(--s-6);
+  }
+  .seq-unit:nth-child(1) {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+  }
+  .seq-unit:nth-child(2) {
+    grid-column: 2;
+    grid-row: 2 / span 2;
+  }
+  .seq-unit:nth-child(3) {
+    grid-column: 1;
+    grid-row: 3 / span 2;
+  }
+  .seq-unit:nth-child(4) {
+    grid-column: 2;
+    grid-row: 4 / span 2;
+  }
+  .seq-unit:nth-child(5) {
+    grid-column: 1;
+    grid-row: 5 / span 2;
+  }
+  .seq-unit:nth-child(6) {
+    grid-column: 2;
+    grid-row: 6 / span 2;
+  }
+  .seq-unit:nth-child(7) {
+    grid-column: 1;
+    grid-row: 7 / span 2;
+  }
+  .seq-unit:nth-child(8) {
+    grid-column: 2;
+    grid-row: 8 / span 2;
+  }
+  .seq-unit:nth-child(9) {
+    grid-column: 1;
+    grid-row: 9 / span 2;
+  }
+  .seq-unit:nth-child(10) {
+    grid-column: 2;
+    grid-row: 10 / span 2;
+  }
+  .seq-unit:nth-child(11) {
+    grid-column: 1;
+    grid-row: 11 / span 2;
+  }
+  .seq-unit:nth-child(12) {
+    grid-column: 2;
+    grid-row: 12 / span 2;
+  }
+}
+
+.seq-unit__row {
+  display: grid;
+  grid-template-columns: minmax(0, 10fr) minmax(0, 7.6fr) minmax(0, 5.4fr);
+  align-items: end;
+  column-gap: var(--s-4);
+}
+.seq-unit__row > .plate {
+  --plate-w: 100%;
+}
+.seq-unit__row > .print {
+  --print-w: 100%;
+}
+.seq-unit__row > .numeral {
+  justify-self: center;
+  align-self: end;
+  --numeral-size: clamp(3rem, 1.6rem + 6vw, 6.5rem);
+}
+/* without a print, the numeral takes the print's column */
+.seq-unit__row--no-print {
+  grid-template-columns: minmax(0, 10fr) minmax(0, 7fr);
+}
+.seq-unit__row--no-print > .numeral {
+  justify-self: start;
+}
+/* even units reverse the row (direction-agnostic: explicit columns) and lean the other way */
+.seq-unit:nth-child(even) .seq-unit__row {
+  grid-template-columns: minmax(0, 5.4fr) minmax(0, 7.6fr) minmax(0, 10fr);
+}
+.seq-unit:nth-child(even) .seq-unit__row > .plate {
+  grid-column: 3;
+  grid-row: 1;
+}
+.seq-unit:nth-child(even) .seq-unit__row > .print {
+  grid-column: 2;
+  grid-row: 1;
+}
+.seq-unit:nth-child(even) .seq-unit__row > .numeral {
+  grid-column: 1;
+  grid-row: 1;
+}
+.seq-unit:nth-child(even) .seq-unit__row--no-print {
+  grid-template-columns: minmax(0, 7fr) minmax(0, 10fr);
+}
+.seq-unit:nth-child(even) .seq-unit__row--no-print > .plate {
+  grid-column: 2;
+}
+.seq-unit:nth-child(even) .seq-unit__row--no-print > .numeral {
+  justify-self: end;
+}
+.seq-unit:nth-child(even) .plate {
+  --lean: -1;
+}
+
+.seq-unit__title {
+  margin-block-start: var(--s-5);
+  padding-block-start: var(--s-3);
+  border-block-start: var(--rule) solid var(--key);
+  font-family: var(--font-serif);
+  font-weight: var(--fw-display);
+  font-size: var(--fs-subtitle);
+  line-height: var(--lh-tight);
+}
+.seq-unit__text {
+  margin-block-start: var(--s-2);
+  max-inline-size: 34ch;
+  color: var(--fg-2);
+}

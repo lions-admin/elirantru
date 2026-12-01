@@ -1,0 +1,127 @@
+/*
+ * Print · the same subject as an ink woodcut, up to three single-colour layers (template 6.4)
+ *   <div class="print" role="img" aria-label="איור: חיתוך עץ שנעשה מהתצלום של …" style="--print-ratio: 2 / 3">
+ *     <img class="print__layer print__layer--tone" src="…-tone-320.webp" alt="" width="320" height="480">
+ *     <img class="print__layer print__layer--colour" src="…-colour-320.webp" alt="" width="320" height="480">
+ *     <img class="print__layer print__layer--key" src="…-key-320.webp" alt="" width="320" height="480">
+ *   </div>
+ * Order in the markup = print order: tone (ember), optional colour (oak), key (charcoal) last.
+ * RULES
+ *  - Full prints stand on PAPER only (multiply needs a light ground). A key layer alone may stand on
+ *    the ember band if its outline is open (.print--key-only).
+ *  - NEVER give .print (or any ancestor between it and the paper) a transform, rotate, scale, opacity < 1,
+ *    filter, z-index, isolation or mask: it creates a stacking context and the layers multiply against
+ *    nothing (pitfall 1). To mirror, flip each img (scale: -1 1), not the wrapper. Not mirrored in RTL.
+ *  - If a layer file is missing, ui/print.ts removes the whole print (nothing is rendered).
+ * Width: --print-w (default 100% of its column).
+ */
+.print {
+  position: relative; /* position without z-index: no stacking context */
+  inline-size: var(--print-w, 100%);
+  max-inline-size: 100%;
+  aspect-ratio: var(--print-ratio, 2 / 3);
+}
+.print__layer {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+/* a layer may be a <picture> (1× on phones, 2× from 48rem); the img inside carries .print__layer */
+.print > picture {
+  display: contents;
+}
+.print[hidden] {
+  display: none;
+}
+
+/* Scroll pulls the print (template 7): tone, colour, key, each a soft-edged top-to-bottom wipe driven by
+   the print's own view timeline. Finished state is the default; only with motion allowed AND support. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .print--pull {
+      view-timeline-name: --print;
+      view-timeline-axis: block;
+    }
+    .print--pull .print__layer {
+      -webkit-mask-image: linear-gradient(var(--mask-solid) 0 76%, var(--scrim-none) 100%);
+      mask-image: linear-gradient(var(--mask-solid) 0 76%, var(--scrim-none) 100%);
+      -webkit-mask-size: 100% 400%;
+      mask-size: 100% 400%;
+      -webkit-mask-repeat: no-repeat;
+      mask-repeat: no-repeat;
+      animation: print-pull linear both;
+      animation-timeline: --print;
+    }
+    .print--pull .print__layer--tone {
+      animation-range: entry 5% entry 80%;
+    }
+    .print--pull .print__layer--colour {
+      animation-range: entry 45% cover 26%;
+    }
+    .print--pull .print__layer--key {
+      animation-range: entry 70% cover 36%;
+    }
+  }
+}
+@keyframes print-pull {
+  from {
+    -webkit-mask-position: 0 100%;
+    mask-position: 0 100%;
+  }
+  to {
+    -webkit-mask-position: 0 0;
+    mask-position: 0 0;
+  }
+}
+
+/* Plate + print pair · bottom-aligned on a shared foot line, the print the smaller (template 6.5)
+   <div class="pair">
+     <figure class="plate">…<figcaption class="plate__caption">…</figcaption></figure>
+     <div class="print" role="img" aria-label="…">…</div>
+     <p class="pair__note">optional: under the print, e.g. "הדפס שנגזר מהתצלום"</p>
+   </div>
+   The plate spans two rows through subgrid, so its FRAME and the print share the foot line and the
+   caption hangs below. (Without subgrid the print aligns to the caption's foot: acceptable.) */
+.pair {
+  display: grid;
+  grid-template-columns: var(--pair-plate, min(15rem, 56%)) var(--pair-print, min(10rem, 38%));
+  grid-template-rows: auto auto;
+  column-gap: var(--pair-gap, var(--s-5));
+  align-items: end;
+}
+.pair > .plate {
+  --plate-w: 100%;
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  display: grid;
+  grid-template-rows: subgrid;
+  align-self: stretch;
+}
+.pair > .plate > .plate__frame {
+  align-self: end;
+}
+.pair > .plate > .plate__caption {
+  align-self: start;
+}
+.pair > .print {
+  --print-w: 100%;
+  grid-column: 2;
+  grid-row: 1;
+}
+.pair__note {
+  grid-column: 2;
+  grid-row: 2;
+  align-self: start;
+  margin-block-start: var(--s-3);
+  font-size: var(--fs-micro);
+  line-height: 1.5;
+  color: var(--fg-2);
+}
+.pair--small {
+  --pair-plate: min(9rem, 56%);
+  --pair-print: min(6rem, 38%);
+  --pair-gap: var(--s-4);
+}

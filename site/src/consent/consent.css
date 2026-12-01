@@ -1,0 +1,380 @@
+/*
+ * Consent banner + settings dialog (banner.ts). A calm working screen in the print system's language: raised
+ * paper, a 1px strong line, a 3px charcoal top rule, the system's secondary buttons, 2px radii, no shadow, no
+ * blur, no ornament, no tilt. Reads only the system's tokens (tokens.css is loaded on every page) and declares
+ * its own paper roles, so it looks the same over the film, on print.html and on privacy.html.
+ */
+
+.consent,
+.consent-dialog {
+  --ground: var(--paper-raised);
+  --fg: var(--charcoal);
+  --fg-2: var(--ink-2);
+  --line: var(--hair-on-light);
+  --line-strong: var(--strong-on-light);
+  --focus: var(--charcoal);
+  --consent-sab: env(safe-area-inset-bottom, 0px);
+  box-sizing: border-box;
+  direction: rtl;
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-body);
+  line-height: 1.45;
+  letter-spacing: 0;
+  text-align: start;
+  text-shadow: none;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+.consent *,
+.consent-dialog * {
+  box-sizing: border-box;
+}
+.consent a,
+.consent-dialog a {
+  color: inherit;
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+.consent a:hover,
+.consent-dialog a:hover {
+  text-decoration-thickness: 2px;
+}
+.consent :focus-visible,
+.consent-dialog :focus-visible {
+  outline: var(--focus-w) solid var(--focus);
+  outline-offset: var(--focus-offset);
+}
+
+/* ---------------------------------------------------------------- the banner */
+
+/* Phones: a full-width bottom sheet. Not fully opaque on purpose (as the film's .cta-bar): an opaque fixed layer
+   over the WebGL canvas triggers Chromium's draw-occlusion culling of the wrong strip. */
+.consent {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 90; /* over the film's chrome (≤30) and bar (21); under the paper header's open menu (100) and the chat (200) */
+  padding-block: var(--s-3) calc(var(--s-3) + var(--consent-sab));
+  padding-inline: max(var(--s-4), env(safe-area-inset-right, 0px)) max(var(--s-4), env(safe-area-inset-left, 0px));
+  border-block-start: 3px solid var(--charcoal);
+  background-color: var(--paper-raised);
+  background-color: color-mix(in srgb, var(--paper-raised) 98.5%, transparent);
+  animation: consent-in var(--dur-header) var(--ease) both;
+}
+.consent[hidden] {
+  display: none;
+}
+.consent__inner {
+  display: grid;
+  gap: var(--s-3);
+  max-inline-size: 44rem;
+  margin-inline: auto;
+}
+.consent__text {
+  margin: 0;
+  max-inline-size: none;
+  color: var(--fg);
+}
+.consent__actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s-2);
+}
+.consent__label {
+  display: none;
+  margin: 0;
+  font-weight: var(--fw-strong);
+  white-space: nowrap;
+}
+
+/* The strip (html.consent-compact: the visitor went past the film's opening without choosing). One row: «עוגיות:»
+   and the same three equal buttons, still a choice to make; the full sentence and the privacy link are in the
+   settings («התאמה»). The film lifts its bottom text above it (--consent-strip, scenes/m-safe.ts). */
+.consent--compact {
+  padding-block: 10px calc(10px + var(--consent-sab));
+  animation: none;
+}
+/* Opaque wherever no WebGL canvas is under it (the paper page past the film, privacy.html, print.html): the
+   page's captions and headings must never show through the strip. Only over the playing film does it keep
+   the 98.5% paper (the occlusion-culling workaround above). */
+html.film-out .consent,
+html:not(:has(.film)) .consent {
+  background-color: var(--paper-raised);
+}
+.consent--compact .consent__inner {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--s-2);
+}
+.consent--compact .consent__label {
+  display: block;
+}
+.consent--compact .consent__text {
+  display: none;
+}
+.consent--compact .consent__actions {
+  gap: 6px;
+}
+.consent--compact .consent__btn {
+  padding-inline: 4px;
+}
+
+/* three equal buttons: the same size, weight and outline; none is the filled one */
+.consent__btn,
+.consent-dialog__save {
+  min-block-size: var(--target);
+  min-inline-size: 0;
+  padding-inline: var(--s-2);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-label);
+  white-space: nowrap;
+}
+
+/* touch screens: no sticky hover fill after a tap (the fill would read as a chosen, "primary" button) */
+@media (hover: none) {
+  .consent .btn--secondary:hover,
+  .consent-dialog .btn--secondary:hover {
+    background-color: transparent;
+    color: var(--fg);
+  }
+}
+
+/* the film's mobile «לתאם ערב» bar: the banner stands right above it, so the bar stays reachable */
+html.bp-m.cta-on:not(.cta-inframe):not(.film-out) .consent {
+  bottom: calc(58px + var(--consent-sab));
+  padding-block-end: var(--s-3);
+  border-block-end: var(--hair) solid var(--line);
+}
+html.bp-m.cta-on:not(.cta-inframe):not(.film-out) .consent--compact {
+  padding-block-end: 10px;
+}
+/* the narrowest phones: the label and the three buttons in one row */
+@media (max-width: 22.5rem) {
+  .consent--compact {
+    padding-inline: max(var(--s-3), env(safe-area-inset-right, 0px)) max(var(--s-3), env(safe-area-inset-left, 0px));
+  }
+  .consent--compact .consent__btn {
+    font-size: var(--fs-micro);
+  }
+}
+
+/* Tablets and up: a card at the bottom left corner (the inline end): the film's lines keep to the start side
+   (right) and its centre, so the card stays clear of them on every shot (scripts/consent-walk.cjs); the skip
+   link stands above it (main.css) */
+@media (min-width: 48rem) {
+  .consent {
+    inset: auto auto calc(var(--s-5) + var(--consent-sab)) var(--s-5);
+    inline-size: min(31rem, calc(100vw - 2 * var(--s-5)));
+    padding: var(--s-4) var(--s-5) var(--s-5);
+    border: var(--hair) solid var(--line-strong);
+    border-block-start: 3px solid var(--charcoal);
+    border-radius: var(--radius);
+  }
+  .consent__inner {
+    gap: var(--s-4);
+  }
+  html.bp-m.cta-on:not(.cta-inframe):not(.film-out) .consent {
+    bottom: calc(58px + var(--s-3) + var(--consent-sab));
+    padding-block-end: var(--s-5);
+    border-block-end: var(--hair) solid var(--line-strong);
+  }
+}
+
+@keyframes consent-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---------------------------------------------------------------- the settings dialog */
+
+.consent-dialog {
+  inline-size: min(36rem, calc(100vw - 2 * var(--s-4)));
+  max-inline-size: none;
+  max-block-size: calc(100dvh - 2 * var(--s-4));
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: var(--hair) solid var(--line-strong);
+  border-block-start: 3px solid var(--charcoal);
+  border-radius: var(--radius);
+  background-color: var(--paper-raised);
+}
+.consent-dialog::backdrop {
+  background-color: rgb(27 24 21 / 0.55);
+  background-color: var(--strong-on-light, rgb(27 24 21 / 0.55));
+}
+.consent-dialog__form {
+  display: grid;
+  gap: var(--s-4);
+  padding: var(--s-4) var(--s-5) var(--s-5);
+}
+.consent-dialog__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-4);
+}
+.consent-dialog__title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: var(--fs-subtitle);
+  font-weight: var(--fw-heading);
+  line-height: var(--lh-tight);
+}
+.consent-dialog__close {
+  min-block-size: var(--target);
+  font-size: var(--fs-small);
+  margin-inline-end: calc(-1 * var(--s-1));
+}
+.consent-dialog__intro {
+  margin: 0;
+  color: var(--fg-2);
+}
+.consent-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.consent-opt {
+  border-block-end: var(--hair) solid var(--line);
+}
+.consent-opt:first-child {
+  border-block-start: var(--hair) solid var(--line);
+}
+.consent-opt__row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--s-4);
+  min-block-size: var(--target);
+  padding-block: var(--s-3);
+  cursor: pointer;
+}
+.consent-opt:first-child .consent-opt__row {
+  cursor: default;
+}
+.consent-opt__text {
+  display: grid;
+  gap: var(--s-1);
+}
+.consent-opt__name {
+  font-weight: var(--fw-strong);
+}
+.consent-opt__desc {
+  color: var(--fg-2);
+}
+.consent-opt__none {
+  display: block;
+  margin-block-start: var(--s-1);
+  padding-inline-start: var(--s-3);
+  border-inline-start: var(--hair) solid var(--line-strong);
+  color: var(--fg);
+}
+.consent-opt__ctl {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-1);
+  min-inline-size: 4.5rem;
+}
+.consent-opt__state {
+  font-size: var(--fs-micro);
+  color: var(--fg-2);
+  white-space: nowrap;
+}
+.consent-dialog__foot {
+  display: flex;
+  justify-content: flex-start;
+}
+.consent-dialog__save {
+  min-inline-size: 9rem;
+}
+
+/* the switch: a cut block that slides in a 1.5px frame; on = the frame filled with the key ink */
+.consent-switch {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  flex: none;
+  inline-size: 3rem;
+  block-size: 1.625rem;
+  margin: 0;
+  border: var(--rule) solid var(--fg);
+  border-radius: var(--radius);
+  background-color: var(--paper-raised);
+  cursor: pointer;
+  transition: background-color var(--dur) var(--ease);
+}
+.consent-switch::before {
+  content: '';
+  position: absolute;
+  inset-block: 3px;
+  inset-inline-start: 3px;
+  inline-size: 1.05rem;
+  border-radius: 1px;
+  background-color: var(--fg);
+  transition: inset-inline-start var(--dur) var(--ease), background-color var(--dur) var(--ease);
+}
+.consent-switch:checked {
+  background-color: var(--fg);
+}
+.consent-switch:checked::before {
+  inset-inline-start: calc(100% - 1.05rem - 3px);
+  background-color: var(--paper-raised);
+}
+.consent-switch:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+@media (forced-colors: active) {
+  .consent-switch {
+    border-color: ButtonText;
+  }
+  .consent-switch::before {
+    background-color: ButtonText;
+  }
+  .consent-switch:checked {
+    background-color: Highlight;
+  }
+  .consent-switch:checked::before {
+    background-color: HighlightText;
+  }
+}
+
+/* phones: the dialog is a bottom sheet */
+@media (max-width: 47.99rem) {
+  .consent-dialog {
+    inline-size: 100%;
+    max-block-size: calc(100dvh - var(--s-6));
+    margin: auto 0 0;
+    border-inline: 0;
+    border-block-end: 0;
+    border-radius: 0;
+  }
+  .consent-dialog__form {
+    padding: var(--s-3) var(--s-4) calc(var(--s-5) + var(--consent-sab));
+  }
+  .consent-dialog__save {
+    inline-size: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .consent,
+  .consent-switch,
+  .consent-switch::before {
+    animation: none;
+    transition: none;
+  }
+}
+html.reduced .consent,
+html.reduced .consent-switch,
+html.reduced .consent-switch::before {
+  animation: none;
+  transition: none;
+}

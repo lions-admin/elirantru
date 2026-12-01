@@ -1,0 +1,682 @@
+/*
+ * The film (index.html, src/main.ts). Loaded after the paper page's design system (src/print/styles), whose
+ * tokens, fonts, reset and buttons it shares: the film's chrome speaks the paper page's language (IBM Plex Sans
+ * Hebrew, paper / charcoal / ember, the two-layer print button). The film's own pictures and display type keep
+ * their look: their tokens are prefixed --film- so they never collide with the paper page's palette.
+ */
+
+/* Bellefair: only the name in scene 03 (it lands, then shrinks into the corner, where the logotype takes the
+   paper header's form). Self-hosted, subset (scripts/subset-fonts.py), OFL. Frank Ruhl Libre and Plex come
+   from src/print/styles/fonts.css. */
+@font-face {
+  font-family: 'Bellefair';
+  src: url('../fonts/bellefair.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+
+:root {
+  --char: #121110;
+  --ash: #272728;
+  --ash2: #514837;
+  --cream: #eee8dc;
+  --olive: #9b8f68;
+  /* the film's display type and its ember point (kept from the film as it was) */
+  --film-paper: #f6f2ea;
+  --film-ember: #c8642e;
+  --serif: 'Frank Ruhl Libre', 'David Libre', 'Times New Roman', serif;
+  --display: 'Bellefair', 'Frank Ruhl Libre', serif;
+  /* the film's UI text is the paper page's text face */
+  --ui: var(--font-sans);
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+  /* chrome ink over the current picture (html[data-ink], set per shot by the director) */
+  --ink: var(--paper);
+  --ink-inv: var(--charcoal);
+  --ink-halo: rgb(27 24 21 / 0.5);
+  color-scheme: dark;
+}
+html[data-ink='dark'] {
+  --ink: var(--charcoal);
+  --ink-inv: var(--paper);
+  --ink-halo: rgb(238 232 220 / 0.6);
+}
+
+html {
+  background: var(--char);
+}
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+/* Without JS there is no film: the page is the paper page alone (no blank, screen-high block). */
+html:not(.js) .film {
+  display: none;
+}
+/* The paper page is light; the film is dark. */
+.paper {
+  color-scheme: light;
+}
+/* The seam (src/ui/seam.ts): the paper page overlaps the film's last screen by the stage's height and paints over
+   the stage, so its first screen is in place exactly when the film ends. Held out of sight before the film's last
+   shot, revealed from the ember during it. */
+html.js .film ~ .paper {
+  position: relative;
+  z-index: 1;
+  margin-block-start: calc(-1 * var(--stage-h, 100svh));
+}
+/* Nothing of the paper page may weigh on the film's first screen. Until the film nears its end (main.ts adds
+   html.paper-near from scene 10, or at once for the skip link / a #hash) the page is not rendered
+   (content-visibility: no layout, no CSS images, no fonts, its lazy pictures stay unrequested) and the track has a
+   placeholder length before the director measures it, so the paper page never starts near the first screen. It
+   stays in the accessibility tree and in find-in-page. */
+html.js .film .track {
+  min-block-size: 1000svh;
+}
+html.js:not(.paper-near) .film ~ .paper {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 100vw auto 10000px;
+  background-image: none;
+}
+/* reduced motion: one short fade (once the page is in place) instead of the opening circle */
+html.js.reduced .film ~ .paper[data-seam='cut-out'] {
+  opacity: 0;
+}
+html.js.reduced .film ~ .paper[data-seam='cut-in'],
+html.js.reduced .film ~ .paper[data-seam='cut-out'] {
+  transition: opacity 0.45s ease;
+}
+
+/* Role variables for controls over the film's photographs (the paper page's buttons read these): ink follows the
+   picture under the chrome; the primary is the ember block with charcoal text, outlined in the chrome's ink. */
+.film {
+  --fg: var(--ink);
+  --ground: var(--charcoal);
+  --action: var(--ember);
+  --action-hover: var(--ember-hover);
+  --action-text: var(--charcoal);
+  --action-outline: var(--ink);
+  --focus: var(--ink);
+}
+
+/* ---------- stage ---------- */
+.track {
+  position: relative;
+}
+.stage {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--char);
+}
+.stage-canvas,
+.stage-dom {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.stage-dom {
+  overflow: hidden;
+}
+.stage-dom .dl {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: hidden;
+  transform-origin: 0 0;
+}
+.stage-dom .dl img {
+  position: absolute;
+  left: 0;
+  top: 0;
+  max-width: none;
+  transform-origin: 0 0;
+  user-select: none;
+}
+/* No z-index / opacity / transform here: stage text must blend against the canvas. */
+.text-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* ---------- kinetic type ---------- */
+.tx {
+  position: absolute;
+  margin: 0;
+  width: max-content;
+  font-family: var(--serif);
+  font-weight: var(--wg, 300);
+  font-size: 64px;
+  line-height: 0.92;
+  color: var(--film-paper);
+  white-space: nowrap;
+  /* the paper page balances headings; film text keeps the browser's own line breaking */
+  text-wrap-style: auto;
+  font-kerning: normal;
+  letter-spacing: 0;
+  text-rendering: optimizeLegibility;
+}
+.tx .w {
+  display: inline-block;
+  font-weight: var(--wg, 300);
+  opacity: 0;
+}
+.tx.blend {
+  mix-blend-mode: difference;
+  color: var(--film-paper);
+}
+.tx.ink-char {
+  color: var(--char);
+}
+.tx.ink-cream {
+  color: var(--cream);
+}
+.tx-display {
+  font-family: var(--display);
+  font-weight: 400;
+  line-height: 0.95;
+}
+.tx-sub {
+  display: block;
+  width: max-content;
+  max-width: 30ch;
+  margin-top: 0.9em;
+  font-family: var(--ui);
+  font-size: max(15px, 0.2em);
+  font-weight: 400;
+  line-height: 1.5;
+  white-space: normal;
+  opacity: 0;
+}
+/* one sub-line size across the scenes (they were 22–32px on desktop) */
+html.bp-d .tx .tx-sub {
+  font-size: 24px;
+}
+/* never under 17px on a phone (legibility on photographs: scripts/legibility.cjs) */
+html.bp-m .tx .tx-sub {
+  font-size: 17px;
+}
+.tx.s00 {
+  text-align: center;
+}
+/* the full stop the ember lands on */
+.per {
+  display: inline-block;
+  width: 0.15em;
+  height: 0.15em;
+  margin-inline-start: 0.05em;
+  vertical-align: baseline;
+  border-radius: 50%;
+}
+
+/* ---------- the ember point ---------- */
+.ember {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 14px;
+  height: 14px;
+  pointer-events: none;
+  visibility: hidden;
+  will-change: transform, opacity;
+}
+.ember i {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 48%, #ffd2a3 0%, #f09a5a 28%, var(--film-ember) 62%, rgba(200, 100, 46, 0.9) 78%, rgba(200, 100, 46, 0) 100%);
+  box-shadow: 0 0 18px 4px rgba(200, 100, 46, 0.32), 0 0 60px 12px rgba(200, 100, 46, 0.12);
+  animation: breathe 4.6s ease-in-out infinite;
+}
+@keyframes breathe {
+  0%,
+  100% {
+    transform: scale(0.9);
+    opacity: 0.82;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+}
+
+/* ---------- chrome (the film's; in the paper page's language) ---------- */
+.chrome {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 0;
+  z-index: 20;
+}
+
+/* The logotype. Scene 03 lands the name (Bellefair, display type of the film) and shrinks it into the corner
+   (src/scenes/s03-name.ts: one transform scrubbed by the scroll). In the corner the name hands over to the paper
+   header's logo form: the emblem and «אלירן סמראי» in Frank Ruhl Libre 700 (--k: 0 → 1 over the last of the
+   morph). A soft halo of the opposite ink keeps both legible over busy photographs. */
+.film-logo {
+  --k: 0;
+  position: fixed;
+  left: 0;
+  top: 0;
+  transform-origin: 100% 0;
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 100px;
+  line-height: 0.95;
+  white-space: nowrap;
+  color: var(--ink);
+  text-decoration: none;
+  opacity: 0;
+  visibility: hidden;
+  will-change: transform;
+  transition: color 0.5s ease;
+}
+.film-logo__name {
+  display: block;
+  opacity: calc(1 - var(--k));
+  text-shadow: 0 0 0.3em var(--ink-halo), 0 0 0.08em var(--ink-halo);
+  transition: text-shadow 0.5s ease;
+}
+.logo-w {
+  display: inline-block;
+}
+/* word gap as a margin: a plain space collapsed in the scaled-down corner state */
+.logo-w + .logo-w {
+  margin-inline-start: 0.26em;
+}
+.film-logo__corner {
+  position: absolute;
+  inset-inline-start: 0;
+  top: 50%;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.36em;
+  translate: 0 -50%;
+  /* --corner-em (s03-name.ts) makes this the paper header's logo size once the morph lands */
+  font-size: calc(var(--corner-em, 0.85) * 1em);
+  font-family: var(--font-serif);
+  font-weight: var(--fw-display);
+  line-height: 1;
+  opacity: var(--k);
+  isolation: isolate;
+}
+/* The corner logo stands on a small frosted plate in the opposite ink (charcoal under paper ink, paper under
+   charcoal ink, as the sound toggle's): over blossom, chequered cloth or bright sky the name and the tripod keep
+   ≥ 4.5:1 (at 80% the plate alone gives 7.7:1 for paper ink over pure white and 9.1:1 for charcoal ink over pure
+   black; the blur only evens what shows through). Sizes in em of the corner type, so the blur is ~8 CSS px on screen
+   whatever the logotype's scale. Without backdrop-filter the plate is opaque. */
+.film-logo__corner::before {
+  content: '';
+  position: absolute;
+  inset: -0.34em -0.5em;
+  z-index: -1;
+  border-radius: var(--radius);
+  background-color: var(--ink-inv);
+  transition: background-color 0.5s ease;
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .film-logo__corner::before {
+    background-color: color-mix(in srgb, var(--ink-inv) 80%, transparent);
+    -webkit-backdrop-filter: blur(0.38em);
+    backdrop-filter: blur(0.38em);
+  }
+}
+.film-logo__mark {
+  flex: none;
+  inline-size: 1.27em;
+  aspect-ratio: 429 / 512;
+  background-color: currentColor;
+  -webkit-mask: url('/gfx/emblem.webp') center / contain no-repeat;
+  mask: url('/gfx/emblem.webp') center / contain no-repeat;
+}
+html:not(.name-ready) .film-logo {
+  display: none;
+}
+.film-logo:focus-visible {
+  outline-offset: 0.08em;
+}
+
+/* «לתאם ערב», desktop: the paper page's primary print button in the top row (ember block, charcoal text, outline
+   in the chrome's ink). It is the only filled button on screen; a scene's own call (06·4) sends it away. */
+.cta {
+  position: fixed;
+  top: calc(18px + var(--sat));
+  left: 28px;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-8px);
+  transition: opacity 0.6s ease, transform 0.8s var(--ease-out), visibility 0s linear 0.8s;
+}
+html.cta-on .cta {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity 0.6s ease, transform 0.8s var(--ease-out), visibility 0s;
+}
+.cta-bar {
+  display: none;
+}
+html.bp-m .cta {
+  display: none;
+}
+/* mobile: a paper bar at the foot of the screen holding the primary button (the sound toggle sits at its start
+   end, src/sound/toggle.ts). Paper roles inside it. */
+html.bp-m .cta-bar {
+  --fg: var(--charcoal);
+  --action-outline: var(--charcoal);
+  --focus: var(--charcoal);
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 21;
+  display: flex;
+  align-items: center;
+  min-height: calc(58px + var(--sab));
+  padding-block: 6px calc(6px + var(--sab));
+  padding-inline: 7.25rem 0.75rem;
+  border-block-start: var(--hair) solid var(--hair-on-light);
+  /* Not fully opaque on purpose: an opaque fixed layer over the WebGL canvas triggers
+     Chromium's draw-occlusion culling, which removes the canvas strip at the TOP of the
+     screen (GL quads are y-flipped) instead of the occluded bottom strip. */
+  background: rgb(238 232 220 / 0.985);
+  clip-path: inset(100% 0 0 0);
+  visibility: hidden;
+  transition: clip-path 0.7s var(--ease-out), visibility 0s linear 0.7s;
+}
+.cta-bar .btn {
+  flex: 1;
+  inline-size: calc(100% - var(--register));
+}
+html.bp-m.cta-on .cta-bar {
+  clip-path: inset(0 0 0 0);
+  visibility: visible;
+  transition: clip-path 0.7s var(--ease-out), visibility 0s;
+}
+/* a scene's own «לתאם ערב» is on screen (Chrome.inFrameCta): the fixed CTAs step aside */
+html.cta-inframe .cta,
+html.bp-m.cta-inframe .cta-bar {
+  opacity: 0;
+  visibility: hidden;
+  clip-path: inset(100% 0 0 0);
+  transition: opacity 0.4s ease, clip-path 0.6s var(--ease-out), visibility 0s linear 0.6s;
+}
+
+/* The skip link «דלג לתוכן» (#skip): the paper page's .skip-link everywhere (components/header.css): hidden until
+   a keyboard focus, then a paper chip at the top right. It no longer sits at the bottom corner during the film,
+   so it never lingers over a shot, under the consent banner or beside the «לתאם ערב» bar. Over the film it
+   stands above the film's chrome (logotype, CTA, sound: z ≤ 30) like everywhere else (z 110). */
+html.js .skip {
+  font-size: 0.9375rem;
+}
+
+/* The hint: after the opening, then again whenever the visitor rests on a shot (src/ui/hint.ts places it clear of
+   the chrome and the shot's text, and takes it away on the next scroll, swipe or key). A small opaque plate in the
+   shot's ink (charcoal over dark pictures, paper over light ones), Plex 600. Touch: «החליקו למעלה» with an arrow
+   that travels up; desktop: «גללו» with the drip line, and the first time a line about the keys. */
+.hint {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 19;
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  padding: 7px 12px 8px;
+  border-radius: var(--radius);
+  background-color: var(--ink-inv);
+  background-color: color-mix(in srgb, var(--ink-inv) 98.5%, transparent);
+  color: var(--ink);
+  font: var(--fw-strong) 0.9375rem/1.3 var(--font-sans);
+  white-space: nowrap;
+  text-shadow: none;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.45s ease, visibility 0s linear 0.45s, background-color 0.5s ease, color 0.5s ease;
+}
+html.hint-on .hint {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.6s ease, visibility 0s, background-color 0.5s ease, color 0.5s ease;
+}
+/* the cue at the top of the film (hint.ts: from the first frames until the first input) comes in slowly, with the
+   ember, and may stand above the full consent banner */
+html.hint-on.hint-intro .hint {
+  transition: opacity 1.1s ease, visibility 0s, background-color 0.5s ease, color 0.5s ease;
+}
+html.consent-open:not(.consent-compact):not(.hint-intro) .hint,
+html.ec-open .hint {
+  visibility: hidden;
+}
+.hint-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.hint-more {
+  display: none;
+  font-weight: var(--fw-body);
+}
+html.hint-keys .hint-more {
+  display: block;
+}
+.hint-mark {
+  position: relative;
+  flex: none;
+  display: block;
+  width: 12px;
+  height: 22px;
+  overflow: hidden;
+}
+/* desktop: the drip line */
+.hint-mark i {
+  position: absolute;
+  left: 50%;
+  top: 1px;
+  width: 1.5px;
+  height: 20px;
+  margin-left: -0.75px;
+  background: linear-gradient(currentColor, transparent);
+  transform-origin: 50% 0;
+  animation: drip 2.6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+@keyframes drip {
+  0% {
+    transform: scaleY(0);
+    opacity: 1;
+  }
+  55% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleY(1);
+    opacity: 0;
+  }
+}
+/* touch: a chevron with a fading trail, travelling up */
+html.touch .hint-mark i {
+  top: 2px;
+  height: 18px;
+  background: linear-gradient(currentColor 20%, transparent);
+  animation: swipe-up 1.9s cubic-bezier(0.33, 0, 0.2, 1) infinite;
+}
+html.touch .hint-mark i::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -1px;
+  width: 8px;
+  height: 8px;
+  border-left: var(--rule) solid currentColor;
+  border-top: var(--rule) solid currentColor;
+  translate: -50% 0;
+  rotate: 45deg;
+}
+@keyframes swipe-up {
+  0% {
+    transform: translateY(12px);
+    opacity: 0;
+  }
+  22% {
+    opacity: 1;
+  }
+  72% {
+    transform: translateY(-1px);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-6px);
+    opacity: 0;
+  }
+}
+html.reduced .hint {
+  transition: none;
+}
+
+/* How far into the film: a line at the left edge (the start side, RTL, holds the text), on a thin plate of the
+   opposite ink so it reads on any picture: the filled part in the chrome's ink, the rest a faint track. */
+.progress {
+  position: fixed;
+  left: calc(6px + env(safe-area-inset-left, 0px));
+  top: 50%;
+  z-index: 19;
+  width: 3px;
+  height: min(36vh, 300px);
+  translate: 0 -50%;
+  color: var(--ink);
+  pointer-events: none;
+  transition: opacity 0.6s ease, color 0.5s ease;
+}
+.progress::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  z-index: -1;
+  border-radius: var(--radius);
+  background-color: var(--ink-inv);
+  opacity: 0.86;
+  transition: background-color 0.5s ease;
+}
+.progress::before,
+.progress i {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+}
+.progress::before {
+  opacity: 0.3;
+}
+.progress i {
+  transform-origin: 50% 0;
+  transform: scaleY(0);
+}
+html.bp-d .progress {
+  left: 22px;
+}
+/* phones, while the consent banner is open: the line stays in the screen above it */
+html.bp-m.consent-open .progress {
+  top: calc((100% - var(--consent-h, 0px)) / 2);
+  height: min(36vh, 300px, calc(100vh - var(--consent-h, 0px) - 140px));
+}
+
+/* The paper page has arrived (main.ts / Chrome.out: the seam's circle has uncovered the paper header's logo, or the
+   page is in place): the film's chrome leaves and the paper page's own header takes over. Nothing of the film is
+   fixed over the paper page, and none of its controls can take the focus there (visibility, which also beats the
+   logotype's inline state from s03-name.ts; .cta and .snd are named: their own `visibility: visible` would
+   otherwise outlive the chrome's). */
+html.film-out .chrome,
+html.film-out .film-logo,
+html.film-out .cta,
+html.film-out .cta-bar,
+html.film-out .snd,
+html.film-out .hint,
+html.film-out .progress,
+html.film-out .grain {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none;
+  transition: opacity 0.45s ease, visibility 0s linear 0.45s !important;
+}
+html.film-out .cta-bar {
+  clip-path: inset(100% 0 0 0) !important;
+}
+/* a jump into the paper page (skip link, an in-page link, a #hash on arrival): gone in the same frame, no
+   cross-fade over the paper header */
+html.film-cut.film-out :is(.chrome, .film-logo, .cta, .cta-bar, .snd, .hint, .progress, .grain) {
+  transition: none !important;
+}
+/* a section an in-page link moved the focus to (src/engine/anchors.ts): it is not a control, no ring */
+[data-anchor-target]:focus {
+  outline: none;
+}
+
+/* Touch: the film moves beat by beat (src/engine/step-nav.ts). No native panning, rubber band or
+   pull-to-refresh in the film; the paper page scrolls natively. */
+html.step-nav,
+html.step-nav body {
+  overscroll-behavior: none;
+}
+html.nav-lock {
+  touch-action: pinch-zoom;
+}
+html.nav-halt,
+html.nav-halt body {
+  overflow: hidden !important;
+}
+
+/* ---------- grain: always on top ---------- */
+.grain {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+  opacity: 0;
+  background-repeat: repeat;
+  background-size: 256px 256px;
+  transition: opacity 1.5s ease;
+}
+.grain.on {
+  opacity: 0.34;
+}
+.grain.anim {
+  animation: grain 0.4167s steps(1) infinite;
+}
+@keyframes grain {
+  0% { background-position: 0 0; }
+  10% { background-position: -91px 37px; }
+  20% { background-position: 53px -118px; }
+  30% { background-position: -17px 74px; }
+  40% { background-position: 131px 22px; }
+  50% { background-position: -63px -45px; }
+  60% { background-position: 88px 101px; }
+  70% { background-position: -122px -9px; }
+  80% { background-position: 29px -83px; }
+  90% { background-position: -47px 126px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ember i,
+  .hint-mark,
+  .hint-mark i,
+  .grain.anim {
+    animation: none;
+  }
+}
+html.reduced .hint-mark,
+html.reduced .hint-mark i {
+  animation: none;
+}

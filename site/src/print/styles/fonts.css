@@ -1,0 +1,58 @@
+/*
+ * Fonts · self-hosted, OFL, subset to Hebrew + basic Latin (site/scripts/subset-fonts.py).
+ * Display: Frank Ruhl Libre, variable 300–900 (the file the film already ships).
+ * Text: IBM Plex Sans Hebrew 400 / 500 / 600 (npm @ibm/plex-sans-hebrew 1.1.0, subset with --plex).
+ * Bold (700+) in the sans maps to the 600 file, so nothing is synthesised.
+ *
+ * Metric-adjusted fallbacks so the swap barely moves the layout. size-adjust was measured on a
+ * Hebrew sample (advance widths) against Arial-metric Liberation Sans / Times-metric Liberation Serif:
+ * Plex Hebrew is 96.5% of Arial, Frank Ruhl Libre 94.7% of Times. Ascent/descent overrides are the
+ * real fonts' hhea values divided by size-adjust.
+ */
+@font-face {
+  font-family: 'Frank Ruhl Libre';
+  src: url('../../fonts/frank-ruhl-libre-var.woff2') format('woff2');
+  font-weight: 300 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'IBM Plex Sans Hebrew';
+  src: url('../../fonts/plex-sans-hebrew-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'IBM Plex Sans Hebrew';
+  src: url('../../fonts/plex-sans-hebrew-500.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'IBM Plex Sans Hebrew';
+  src: url('../../fonts/plex-sans-hebrew-600.woff2') format('woff2');
+  font-weight: 600 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Plex Hebrew Fallback';
+  src: local('Arial Hebrew'), local('ArialHebrew'), local('Arial'), local('ArialMT'), local('Liberation Sans'),
+    local('LiberationSans');
+  size-adjust: 96.5%;
+  ascent-override: 106.2%;
+  descent-override: 28.5%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Frank Ruhl Fallback';
+  src: local('Times New Roman'), local('TimesNewRomanPSMT'), local('Liberation Serif'), local('LiberationSerif'),
+    local('Georgia');
+  size-adjust: 94.7%;
+  ascent-override: 101.1%;
+  descent-override: 35.3%;
+  line-gap-override: 0%;
+}

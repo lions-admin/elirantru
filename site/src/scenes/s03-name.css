@@ -1,0 +1,8 @@
+/* The logotype in the corner is a link (back to the top). On a phone its glyphs are ~20px tall:
+   an invisible extension gives it a 44px-high hit area. The element is scaled from the hero size,
+   so the extension is in em of the unscaled name (1em on screen = the corner size, 21px). */
+html.bp-m .film-logo.is-corner::after {
+  content: '';
+  position: absolute;
+  inset: -0.62em -0.3em;
+}

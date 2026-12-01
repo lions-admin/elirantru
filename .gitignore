@@ -4,3 +4,7 @@ dist/
 .DS_Store
 storyboard/img/
 research/contact/
+.claude/worktrees/
+site/dist-*/
+__pycache__/
+*.pyc

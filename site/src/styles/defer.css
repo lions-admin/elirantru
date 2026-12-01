@@ -1,0 +1,7 @@
+/* Charcoal masks (public/gfx) are fetched on demand (engine/assets.ts preloadGfx), not at first paint.
+   Until html.gfx-ready the scene-04-06 mask elements are inert, so they trigger no request. */
+html:not(.gfx-ready) .k47-gfx {
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+  visibility: hidden !important;
+}

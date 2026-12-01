@@ -1,0 +1,17 @@
+/* The print design system. Order matters: tokens, fonts, grounds, base, surface, then components. */
+@import './tokens.css';
+@import './fonts.css';
+@import './grounds.css';
+@import './base.css';
+@import './surface.css';
+@import './components/buttons.css';
+@import './components/header.css';
+@import './components/plate.css';
+@import './components/print.css';
+@import './components/numerals.css';
+@import './components/sequence.css';
+@import './components/index-list.css';
+@import './components/ornaments.css';
+@import './components/forms.css';
+@import './components/slip.css';
+@import './components/bands.css';

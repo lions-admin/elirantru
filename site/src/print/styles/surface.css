@@ -1,0 +1,97 @@
+/*
+ * Bands · a full-width ink ground with rough top and bottom edges (template 4).
+ *   <section class="band ground-oak"> … </section>
+ * The edges are CSS masks: a 1600×16px ragged strip at the top and at the bottom (G2's
+ * edge-top.svg / edge-bottom.svg) and a solid layer between. The band loses ~8–14px at each edge,
+ * so its padding already includes that. Straight edges:
+ *   .band--flat-top / .band--flat-bottom / .band--flat
+ * Where two ink bands touch, make the shared edge flat on both, or a paper sliver shows (pitfall 15).
+ * A band's mask creates a stacking context: never put a full print (multiply layers) inside one.
+ */
+.band {
+  --edge-top: var(--edge-top-img);
+  --edge-bottom: var(--edge-bottom-img);
+  padding-block: calc(var(--section-pad) + var(--edge-h));
+  -webkit-mask-image: var(--edge-top), linear-gradient(var(--mask-solid), var(--mask-solid)), var(--edge-bottom);
+  mask-image: var(--edge-top), linear-gradient(var(--mask-solid), var(--mask-solid)), var(--edge-bottom);
+  /* the bottom strip is offset so the two edges never line up */
+  -webkit-mask-position: 0 0, center, -731px 100%;
+  mask-position: 0 0, center, -731px 100%;
+  -webkit-mask-size: 1600px var(--edge-h), 100% calc(100% - 2 * var(--edge-h) + 2px), 1600px var(--edge-h);
+  mask-size: 1600px var(--edge-h), 100% calc(100% - 2 * var(--edge-h) + 2px), 1600px var(--edge-h);
+  -webkit-mask-repeat: repeat-x, no-repeat, repeat-x;
+  mask-repeat: repeat-x, no-repeat, repeat-x;
+}
+.band--flat-top,
+.band--flat {
+  --edge-top: linear-gradient(var(--mask-solid), var(--mask-solid));
+}
+.band--flat-bottom,
+.band--flat {
+  --edge-bottom: linear-gradient(var(--mask-solid), var(--mask-solid));
+}
+.band--tight {
+  padding-block: calc(var(--section-pad-tight) + var(--edge-h));
+}
+/* a band that hugs its content (the hero's foot band, a small strip) */
+.band--snug {
+  padding-block: calc(var(--s-5) + var(--edge-h));
+}
+
+/* ---------------------------------------------------------------- reduced motion
+   The paper page renders in its finished state: no scroll-driven wipes on the prints (components/print.css), no
+   self-drawing pencil line (components/ornaments.css). Both are already only declared under
+   prefers-reduced-motion: no-preference; this states it for the whole page, so a future reveal (a clip-path or
+   mask animation, a view timeline) cannot slip through. Static clip-paths (the plates' corners) are untouched,
+   and so is the seam's clip on .paper itself (src/ui/seam.ts, which has its own reduced-motion path). */
+@media (prefers-reduced-motion: reduce) {
+  .paper *,
+  .paper *::before,
+  .paper *::after {
+    animation: none !important;
+    view-timeline-name: none !important;
+    scroll-timeline-name: none !important;
+  }
+  .paper .print__layer {
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
+  }
+  .paper .pencil path {
+    stroke-dasharray: none !important;
+    stroke-dashoffset: 0 !important;
+  }
+}
+
+/* ---------------------------------------------------------------- paper print */
+@media print {
+  .ground-paper,
+  .ground-charcoal,
+  .ground-oak,
+  .ground-ember,
+  :root {
+    --ground: var(--paper-raised);
+    --fg: var(--charcoal);
+    --fg-2: var(--charcoal);
+    --key: var(--charcoal);
+    --numeral: var(--charcoal);
+    --line: var(--strong-on-light);
+    --mottle-opacity: 0;
+  }
+  .ground-paper,
+  .ground-charcoal,
+  .ground-oak,
+  .ground-ember {
+    background: none !important;
+    color: var(--charcoal) !important;
+  }
+  .band {
+    -webkit-mask: none !important;
+    mask: none !important;
+    padding-block: var(--s-6);
+  }
+  .site-header,
+  .skip-link,
+  .no-print {
+    display: none !important;
+  }
+}

@@ -1,0 +1,5 @@
+/* 08·2 mobile: the sub-line wraps to two short lines, so the block stays a narrow column low on the right (clear
+   of the scroll hint's spots at the foot of the screen) */
+html.bp-m .tx[data-frame='08.2'] .tx-sub {
+  max-width: 12em;
+}

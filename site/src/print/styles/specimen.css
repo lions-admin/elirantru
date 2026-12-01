@@ -1,0 +1,97 @@
+/* Specimen page only (site/specimen.html). Not part of the design system: do not import on real pages. */
+.spec {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-7) var(--s-8);
+}
+@media (min-width: 60rem) {
+  .spec {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .spec__cell--wide {
+    grid-column: 1 / -1;
+  }
+}
+.spec__label {
+  margin-block-end: var(--s-4);
+  padding-block-end: var(--s-2);
+  border-block-end: var(--hair) solid var(--line);
+  font-family: var(--font-sans);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-label);
+  color: var(--fg-2);
+}
+.spec__row {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--s-5);
+}
+.spec__row--wrap {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3);
+}
+.spec__gap {
+  margin-block-start: var(--s-5);
+}
+.spec__orns {
+  gap: var(--s-5);
+  align-items: flex-end;
+}
+.spec__orns .orn--tripod,
+.spec__orns .orn--fish {
+  --orn-w: 4rem;
+}
+
+.spec-hero__pic {
+  position: relative;
+  justify-self: center;
+  inline-size: min(22rem, 78%);
+}
+.spec-hero__seal {
+  position: absolute;
+  inset-block-end: 22%;
+  inset-inline-start: -1.6rem;
+}
+
+.spec-table {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-7);
+  align-items: start;
+}
+.spec-table > .plate:nth-child(2) {
+  inline-size: min(22rem, 85%);
+  justify-self: end;
+}
+@media (min-width: 60rem) {
+  .spec-table {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+  .spec-table > .plate:nth-child(2) {
+    inline-size: 100%;
+  }
+}
+
+.spec-form {
+  display: grid;
+  gap: var(--s-7);
+  align-items: start;
+}
+@media (min-width: 64rem) {
+  .spec-form {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+}
+
+.how-list {
+  list-style: none;
+  display: grid;
+  gap: var(--s-3);
+  margin-block-start: var(--s-4);
+  max-inline-size: var(--measure);
+}
+
+.spec-plate-sm {
+  --plate-w: min(16rem, 70%);
+}

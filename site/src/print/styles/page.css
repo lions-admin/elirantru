@@ -1,0 +1,497 @@
+/*
+ * The real page (site/print.html) · composition only. Every band has its own asymmetric layout; the
+ * components keep their own styles (components/*.css). Colours come from the ground's role variables;
+ * the only supporting tone read directly is --paper-ink-2, for the hero caption that sits on the oak foot.
+ *
+ *   1 hero        text at the start, E1 at the end standing on a short oak band (tall screens: E1 wide above)
+ *   2 statement   a big statement at the start, the paragraph lower at the end
+ *   3 sequence    8/4 head (three lines + a note at the foot), then the ladder (components/sequence.css)
+ *   4 index       oak · 8/4 head, two plain columns on one top rule, the primary at the inline end
+ *   5 table       paper head (statement + E3), then charcoal · a large plate, a portrait hung high at the end, a third lower
+ *   6 who         text at the end starting lower, the plate at the start
+ *   7 how         4/8: a title beside three numbered steps
+ *   8 closing     ember · 7/5: the statement at the start, the line and buttons at the foot of the end
+ */
+
+/* The paper page is its own stacking context, as it is in index.html (src/styles/main.css gives it z-index 1 over
+   the film's stage). Without it (print.html) E3, which sits at z-index -1 to tuck under the ink bands' rough edges,
+   is painted under the paper's own ground and never seen. The prints still multiply against the paper: its ground
+   is inside the context. */
+.paper {
+  position: relative;
+  z-index: 0;
+}
+
+/* ---------------------------------------------------------------- 1 · hero */
+/* E1 (template 6.2). Two layouts, chosen by the shape of the screen, not only its width:
+   - wide (landscape, from 48rem): text at the start, the tall print at the end, flush with the viewport edge,
+     its drawn ground line (at --art-foot of the file's height) resting exactly on the oak band's top edge;
+     one seal on the print's open side;
+   - tall (aspect ratio at most 10:11, or under 48rem): the wide print as a band above the headline, standing on
+     a 1.5px charcoal ground line; no seal; buttons full width.
+   The picture is mirrored on the img (scale: -1 1): no lettering, no hands, and the oak branch then runs off
+   the viewport edge. The <source media> in print.html matches these two queries. */
+.hero {
+  --hero-ground: clamp(4.5rem, 11svh, 7rem); /* the oak foot (template: clamp(4.5rem, 11svh, 7rem)) */
+  --bleed: calc((100vw - min(100vw, var(--container) + 2 * var(--gutter))) / 2 + var(--gutter));
+  position: relative;
+  overflow-x: clip; /* the print runs off the edge; never a sideways scroll */
+}
+.hero__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: var(--s-6);
+  padding-block: 0 var(--s-7); /* the print's top meets the header's hairline */
+}
+/* Both E1 files run off their top edge (the oak branch). The print's top therefore meets the header's bottom
+   hairline, which stays drawn on this page even at the very top: the branch passes behind the bar instead of
+   being cut off in open paper. */
+.site-header.is-top:not(.is-open) {
+  border-block-end-color: var(--line);
+}
+.hero__text > * + * {
+  margin-block-start: var(--s-5);
+}
+.hero__text > .btn-group {
+  margin-block-start: var(--s-6);
+}
+.hero__art {
+  position: relative;
+}
+.hero__art img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+:dir(rtl) .hero__art img,
+[dir='rtl'] .hero__art img {
+  scale: -1 1;
+}
+.hero__seal {
+  --seal-size: clamp(2.75rem, 3.6vw, 3.75rem);
+  position: absolute;
+}
+.hero__ground {
+  display: flex;
+  align-items: center;
+  block-size: var(--hero-ground);
+  padding-block: calc(var(--edge-h) * 0.5) 0;
+}
+.hero__ground-inner {
+  inline-size: 100%;
+}
+.hero__note {
+  font-size: var(--fs-small);
+  color: var(--fg-2);
+}
+
+/* tall: the wide print as a band over the headline */
+.hero__art {
+  order: -1;
+  /* the wide file's drawn ground sits at 96.5% of its height: let the 1.5px line run under it */
+  margin-inline-end: calc(var(--gutter) * -1);
+  border-block-end: 1.5px solid var(--key);
+  padding-block-end: 0;
+}
+.hero__art img {
+  margin-block-end: -2.33%; /* (1 - 0.965) x 2/3 of the width (vertical % margins read the width) */
+}
+.hero__seal {
+  display: none;
+}
+@media (max-width: 47.99rem), (max-aspect-ratio: 10/11) {
+  .hero .btn-group {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .hero .btn-group > .btn {
+    inline-size: calc(100% - var(--register));
+  }
+}
+
+/* wide: text at the start, the tall print at the end on the oak band */
+@media (min-width: 48rem) and (min-aspect-ratio: 1001/1100) {
+  .hero {
+    --art-foot: 0.915; /* the drawn ground line, as a fraction of the tall file's height */
+    /* tall enough that the print's top meets the header and its ground meets the band; capped on squarish screens
+       (the hero is then shorter than the viewport) */
+    --art-w: min(46rem, 50vw, calc((100svh - var(--header-h) - var(--hero-ground)) / (0.915 * 1.5)));
+  }
+  .hero__grid {
+    grid-template-columns: minmax(0, 1fr) var(--art-w);
+    column-gap: var(--s-6);
+    align-items: end;
+    min-block-size: calc(var(--art-w) * 1.5 * var(--art-foot));
+    padding-block: 0;
+  }
+  .hero__text {
+    align-self: center;
+    padding-block: var(--s-6);
+  }
+  .hero__art {
+    order: 0;
+    inline-size: var(--art-w);
+    border: 0;
+    margin-inline-end: calc(var(--bleed) * -1 + var(--s-2));
+    justify-self: end;
+    /* the part of the file below the drawn ground stands in front of the band */
+    margin-block-end: calc(var(--art-w) * 1.5 * (var(--art-foot) - 1));
+    z-index: 2;
+  }
+  .hero__art img {
+    margin: 0;
+  }
+  .hero__seal {
+    display: inline-block;
+    inset-inline-start: 12%;
+    inset-block-end: calc((1 - var(--art-foot)) * 100% + 4.5%);
+  }
+}
+@media (min-width: 60rem) and (min-aspect-ratio: 1001/1100) {
+  .hero__art {
+    margin-inline-end: calc(var(--bleed) * -1);
+  }
+}
+
+/* ---------------------------------------------------------------- 2 · statement */
+.statement__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: var(--s-6);
+}
+.statement__head {
+  justify-self: start;
+}
+.statement__head .pencil {
+  margin-block-start: var(--s-2);
+}
+.statement__body > * + * {
+  margin-block-start: var(--s-5);
+}
+.statement__lead {
+  font-size: clamp(1.25rem, 1rem + 0.9vw, 1.875rem);
+  color: var(--fg);
+}
+.statement__line {
+  padding-block-start: var(--s-4);
+  border-block-start: var(--rule) solid var(--key);
+  max-inline-size: 26rem;
+}
+@media (max-width: 59.99rem) {
+  .statement__body {
+    margin-inline-start: clamp(2rem, 16%, 8rem);
+  }
+}
+@media (min-width: 60rem) {
+  .statement__grid {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    column-gap: var(--s-8);
+  }
+  .statement__body {
+    margin-block-start: clamp(6rem, 12vw, 12rem);
+  }
+}
+
+/* ---------------------------------------------------------------- 3 · sequence */
+.seq-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: var(--s-5);
+  margin-block-end: clamp(3rem, 7vw, 6rem);
+}
+.seq-head__title {
+  font-family: var(--font-serif);
+  font-weight: var(--fw-statement);
+  font-size: clamp(1.75rem, 1rem + 2.9vw, 3.75rem);
+  line-height: var(--lh-tight);
+  text-wrap: balance;
+}
+.seq-head__title > span {
+  display: block;
+}
+.seq-head__note {
+  font-size: var(--fs-small);
+  color: var(--fg-2);
+  max-inline-size: 20rem;
+}
+@media (min-width: 60rem) {
+  .seq-head {
+    grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+    column-gap: var(--s-6);
+  }
+  .seq-head__note {
+    align-self: end;
+    justify-self: end;
+  }
+}
+.seq-divider {
+  margin-block: clamp(4rem, 8vw, 7rem) 0;
+}
+
+/* ---------------------------------------------------------------- 4 · index (oak) */
+.index-band__head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: var(--s-4);
+  margin-block-end: var(--s-7);
+}
+@media (min-width: 60rem) {
+  .index-band__head {
+    grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+    column-gap: var(--s-6);
+  }
+  .index-band__lead {
+    align-self: end;
+  }
+}
+/* The band's mottle is lighter than the oak ground's default (--mottle-oak .22): at .22 a paper speck under the
+   secondary lines (paper-ink-2, 7.49:1 on flat oak) drops them to 4.0:1. At .12 the worst speck still leaves
+   5.3:1 and the grain still reads. Only here: the hero's oak foot band keeps the default. */
+.ground-oak.index-band {
+  --mottle-opacity: 0.12;
+}
+/* services are not a sequence: no numerals, an unordered list. Both columns start on one top rule (the
+   component lowers the second column; here the two rules share a line). */
+@media (min-width: 60rem) {
+  .index--plain {
+    align-items: start;
+  }
+  .index--plain .index__col + .index__col {
+    margin-block-start: 0;
+  }
+}
+.index--plain .index__row {
+  grid-template-columns: minmax(0, 1fr);
+}
+.index--plain .index__title {
+  font-size: clamp(1.625rem, 1.2rem + 1.5vw, 2.5rem);
+}
+@media (max-width: 59.99rem) {
+  /* one column: only the very first row carries the top rule */
+  .index--plain .index__col + .index__col .index__row:first-child {
+    border-block-start: 0;
+  }
+}
+.index-band__action {
+  display: flex;
+  justify-content: flex-end;
+  margin-block-start: var(--s-7);
+}
+@media (max-width: 47.99rem) {
+  .index-band__action {
+    display: block;
+  }
+  .index-band__action > .btn {
+    display: flex;
+    inline-size: calc(100% - var(--register));
+  }
+}
+
+/* ---------------------------------------------------------------- 5 · the table */
+/* its head on paper, between two ink bands. E3's file runs off its top (canopy) and one side (trunk): the img
+   is mirrored so the trunk leaves through the viewport edge, and it sits BEHIND the bands (z-index -1; no
+   ancestor here makes a stacking context) with its top tucked under the oak band's rough bottom edge, so the
+   straight cut is never seen. From 60rem its foot is tucked under the charcoal band's rough top edge too. */
+.table-head {
+  --tuck: calc(var(--edge-h) + 0.5rem);
+  --bleed: calc((100vw - min(100vw, var(--container) + 2 * var(--gutter))) / 2 + var(--gutter));
+  padding-block: 0 var(--s-7);
+  overflow-x: clip;
+}
+.table-head__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: var(--s-6);
+}
+.table-head__art {
+  order: -1;
+  position: relative;
+  z-index: -1;
+  margin-block-start: calc(var(--tuck) * -1);
+  margin-inline: calc(var(--gutter) * -0.5) calc(var(--gutter) * -1);
+}
+.table-head__art img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+:dir(rtl) .table-head__art img,
+[dir='rtl'] .table-head__art img {
+  scale: -1 1;
+}
+@media (min-width: 60rem) {
+  .table-head {
+    padding-block: 0;
+  }
+  .table-head__grid {
+    grid-template-columns: minmax(0, 1fr) min(62rem, 66vw);
+    column-gap: var(--s-6);
+    align-items: center;
+  }
+  .table-head__title {
+    grid-column: 1;
+    grid-row: 1;
+    padding-block: var(--s-8);
+  }
+  .table-head__art {
+    order: 0;
+    grid-column: 2;
+    grid-row: 1;
+    margin-block: calc(var(--tuck) * -1);
+    margin-inline: 0 calc(var(--bleed) * -1);
+  }
+}
+
+/* the photographs on charcoal. The band's foot and the "who" section's top are tighter than a section's padding:
+   0.6 of it on each side of the torn edge (was 1 + 1, which read as an empty screen between them). */
+.table-band {
+  padding-block-end: calc(var(--section-pad-tight) + var(--edge-h));
+}
+.table-band + .who {
+  padding-block-start: var(--section-pad-tight);
+}
+.table-band__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: var(--s-7);
+  align-items: start;
+}
+.table-band__b {
+  --plate-w: min(20rem, 62%);
+  justify-self: end;
+}
+.table-band__c {
+  --plate-w: min(30rem, 84%);
+  justify-self: start;
+}
+@media (min-width: 60rem) {
+  .table-band__grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--s-6);
+    row-gap: 0;
+  }
+  .table-band__a {
+    grid-column: 1 / span 7;
+    grid-row: 1;
+  }
+  .table-band__b {
+    --plate-w: 100%;
+    grid-column: 9 / span 4;
+    grid-row: 1 / span 2;
+    justify-self: stretch;
+    margin-block-start: var(--s-9);
+  }
+  .table-band__c {
+    --plate-w: 100%;
+    grid-column: 3 / span 5;
+    grid-row: 2;
+    justify-self: stretch;
+    margin-block-start: var(--s-8);
+  }
+}
+
+/* ---------------------------------------------------------------- 6 · who */
+.who__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: var(--s-7);
+  align-items: start;
+}
+.who__text > * + * {
+  margin-block-start: var(--s-5);
+}
+.who__line {
+  max-inline-size: 18em;
+  padding-block-start: var(--s-4);
+  border-block-start: var(--rule) solid var(--key);
+}
+.who__plate {
+  --plate-w: min(24rem, 72%);
+  justify-self: start;
+}
+@media (min-width: 60rem) {
+  .who__grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--s-6);
+  }
+  .who__plate {
+    --plate-w: min(24rem, 100%);
+    grid-column: 1 / span 5;
+    grid-row: 1;
+    justify-self: center;
+  }
+  .who__text {
+    grid-column: 7 / span 6;
+    grid-row: 1;
+    margin-block-start: clamp(5rem, 14vw, 12rem);
+  }
+}
+
+/* ---------------------------------------------------------------- 7 · how to book */
+.how__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: var(--s-6);
+}
+.how__title {
+  font-weight: var(--fw-statement);
+}
+.how__steps {
+  list-style: none;
+}
+.how__step {
+  --numeral-size: var(--fs-index-numeral);
+  display: grid;
+  grid-template-columns: calc(var(--numeral-size) * 1.3) minmax(0, 1fr);
+  gap: var(--s-4);
+  align-items: start;
+  padding-block: var(--s-5);
+  border-block-end: var(--hair) solid var(--line);
+}
+.how__step:first-child {
+  border-block-start: var(--hair) solid var(--line);
+}
+.how__step > .numeral {
+  justify-self: start;
+}
+.how__step-title {
+  font-family: var(--font-serif);
+  font-weight: var(--fw-heading);
+  font-size: var(--fs-subtitle);
+  line-height: var(--lh-tight);
+  padding-block-start: 0.15em;
+}
+.how__step-text {
+  margin-block-start: var(--s-2);
+  color: var(--fg-2);
+  max-inline-size: 36ch;
+}
+.how__note {
+  margin-block-start: var(--s-6);
+}
+@media (min-width: 60rem) {
+  .how__grid {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    column-gap: var(--s-8);
+  }
+  .how__title {
+    padding-block-start: var(--s-4);
+  }
+}
+
+/* ---------------------------------------------------------------- 8 · closing (ember) */
+.closing__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: var(--s-5);
+}
+@media (min-width: 60rem) {
+  .closing__grid {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    column-gap: var(--s-8);
+    align-items: end;
+  }
+}
+.colophon__contact:focus {
+  outline: none;
+}

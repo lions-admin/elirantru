@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="he" dir="rtl" data-ink="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>אלירן סמראי · שף פרטי</title>
+    <meta name="description" content="אלירן סמראי, שף פרטי. בישול על אש פתוחה ועל חצובה, דגים ופירות ים, ארוחות פרטיות, אירועים אישיים וסדנאות בטבע." />
+    <meta name="theme-color" content="#121110" />
+    <meta name="color-scheme" content="dark light" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="he_IL" />
+    <meta property="og:site_name" content="אלירן סמראי" />
+    <meta property="og:title" content="אלירן סמראי · שף פרטי" />
+    <meta property="og:description" content="בישול על אש פתוחה ועל חצובה, דגים ופירות ים, ארוחות פרטיות, אירועים אישיים וסדנאות בטבע." />
+    <meta property="og:image" content="/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="אלירן סמראי מחזיק דג מעל חצובה ואש בטבע" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="אלירן סמראי · שף פרטי" />
+    <meta name="twitter:description" content="בישול על אש פתוחה ועל חצובה, דגים ופירות ים, ארוחות פרטיות, אירועים אישיים וסדנאות בטבע." />
+    <meta name="twitter:image" content="/og.jpg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/icon-32.png" />
+    <link rel="apple-touch-icon" href="/icon-180.png" />
+    <!-- first, before paint: with JS the film opens the page; without it the film is not rendered and the
+         page is the paper page alone -->
+    <script>document.documentElement.classList.add('js')</script>
+  </head>
+  <body>
+    <!-- The one skip link: off screen until a keyboard focus, then a paper chip at the top right (header.css).
+         It lands on the top of the paper page (#main). -->
+    <a class="skip skip-link" id="skip" href="#main">דלג לתוכן</a>
+
+    <!-- THE FILM (src/main.ts): a scroll-driven film of full-bleed photographs. Its chrome (logotype, «לתאם ערב»,
+         sound, hint, progress) is fixed while it plays and leaves when the paper page arrives. -->
+    <div class="film" id="top" role="region" aria-label="הסרט: ערב של אש, מהגחלת ועד השולחן">
+      <div class="chrome" id="chrome">
+        <a class="film-logo" id="logo" href="#top" aria-label="אלירן סמראי, לתחילת הסרט"><span class="film-logo__name" aria-hidden="true"><span class="logo-w">אלירן</span><span class="logo-w">סמראי</span></span><span class="film-logo__corner" aria-hidden="true"><span class="film-logo__mark"></span><span>אלירן סמראי</span></span></a>
+        <div class="chrome-slot" data-slot="sound"></div>
+        <a class="cta btn btn--primary btn--sm" id="cta" href="#contact">לתאם ערב</a>
+      </div>
+      <div class="track" id="track">
+        <div class="stage" id="stage">
+          <div class="text-layer" id="text-layer"></div>
+        </div>
+      </div>
+      <div class="cta-bar" id="cta-bar"><a class="btn btn--primary btn--sm" id="cta-bar-btn" href="#contact">לתאם ערב</a></div>
+      <div class="hint" id="hint" aria-hidden="true"><span class="hint-row"><span class="hint-label">גללו</span><b class="hint-mark"><i></i></b></span><span class="hint-more">אפשר גם בחצים ובמקש הרווח</span></div>
+      <div class="progress" id="progress" aria-hidden="true"><i></i></div>
+      <div class="grain" id="grain" aria-hidden="true"></div>
+    </div>
+
+    <!-- THE PAPER PAGE (single source: src/print/page.html, injected at build time; see vite.config.ts) -->
+    <!-- paper-page film -->
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,165 @@
+/*
+ * Grounds · four classes that only re-declare role variables (template 5, restyle 4.2).
+ * Components read the roles, never the palette, so the same markup works on every ground.
+ *
+ *   .ground-paper     default. Text charcoal; primary = ember block + charcoal outline; focus charcoal
+ *   .ground-charcoal  real photographs of the table and guests; the footer. Focus ember
+ *   .ground-oak       the index of services (what can be booked). Focus paper
+ *   .ground-ember     the booking call. ONE per page. Text charcoal only; primary = charcoal block, paper text
+ *
+ * Surface: paper gets the grain tile under a 58% paper veil; the three ink grounds get the mottle tile
+ * in a pseudo-element behind their content. Rough top/bottom edges belong to .band (surface.css).
+ */
+
+.ground-paper,
+:root {
+  --ground: var(--paper);
+  --fg: var(--charcoal);
+  --fg-2: var(--ink-2);
+  --fg-quiet: var(--graphite);
+  --line: var(--hair-on-light);
+  --line-strong: var(--strong-on-light);
+  --key: var(--charcoal); /* outlines, misregistered numeral copy, rules drawn in the dark ink */
+  --action: var(--ember);
+  --action-hover: var(--ember-hover);
+  --action-text: var(--charcoal);
+  --action-outline: var(--charcoal);
+  --focus: var(--charcoal);
+  --numeral: var(--ember);
+  --corner: var(--charcoal);
+  --plate-outline: var(--outline-on-light);
+  --plate-backing: var(--paper-2);
+  --seal: var(--pom);
+  --error: var(--pom);
+  --st-ok: var(--oak);
+  --st-warn: var(--ember); /* graphic mark only (3.04:1), the pill's text stays --fg */
+  --st-err: var(--pom);
+  --st-idle: var(--graphite);
+  --field-bg: var(--paper-raised);
+  --field-fg: var(--charcoal);
+  --field-border: var(--field-line);
+  --field-border-hover: var(--charcoal);
+  --mottle-opacity: 0;
+}
+
+.ground-charcoal {
+  --ground: var(--charcoal);
+  --fg: var(--paper);
+  --fg-2: var(--paper-ink-2);
+  --fg-quiet: var(--paper-ink-2);
+  --line: var(--hair-on-dark);
+  --line-strong: var(--strong-on-dark);
+  --key: var(--paper);
+  --action: var(--ember);
+  --action-hover: var(--ember-hover);
+  --action-text: var(--charcoal);
+  --action-outline: var(--paper);
+  --focus: var(--ember);
+  --numeral: var(--ember);
+  --corner: var(--ember);
+  --plate-outline: var(--outline-on-dark);
+  --plate-backing: var(--charcoal-2);
+  --seal: var(--pom-on-ink);
+  --error: var(--pom-on-ink);
+  --st-ok: var(--paper);
+  --st-warn: var(--ember);
+  --st-err: var(--pom-on-ink);
+  --st-idle: var(--paper-ink-2);
+  --field-bg: var(--paper-raised);
+  --field-fg: var(--charcoal);
+  --field-border: var(--paper-ink-2);
+  --field-border-hover: var(--paper);
+  --mottle-opacity: var(--mottle-charcoal);
+}
+
+.ground-oak {
+  --ground: var(--oak);
+  --fg: var(--paper);
+  --fg-2: var(--paper-ink-2);
+  --fg-quiet: var(--paper-ink-2);
+  --line: var(--hair-on-dark);
+  --line-strong: var(--strong-on-dark);
+  --key: var(--paper);
+  --action: var(--ember);
+  --action-hover: var(--ember-hover);
+  --action-text: var(--charcoal);
+  --action-outline: var(--paper);
+  --focus: var(--paper);
+  --numeral: var(--ember); /* 3.73:1, large numerals only */
+  --corner: var(--ember);
+  --plate-outline: var(--outline-on-dark);
+  --plate-backing: var(--charcoal-2);
+  --seal: var(--pom-on-ink);
+  --error: var(--pom-on-ink);
+  --st-ok: var(--paper);
+  --st-warn: var(--ember);
+  --st-err: var(--pom-on-ink);
+  --st-idle: var(--paper-ink-2);
+  --field-bg: var(--paper-raised);
+  --field-fg: var(--charcoal);
+  --field-border: var(--paper-ink-2);
+  --field-border-hover: var(--paper);
+  --mottle-opacity: var(--mottle-oak);
+}
+
+.ground-ember {
+  --ground: var(--ember);
+  --fg: var(--charcoal);
+  --fg-2: var(--charcoal); /* dark text only on ember */
+  --fg-quiet: var(--charcoal);
+  --line: var(--hair-on-light);
+  --line-strong: var(--strong-on-light);
+  --key: var(--charcoal);
+  --action: var(--charcoal);
+  --action-hover: var(--charcoal-2);
+  --action-text: var(--paper);
+  --action-outline: var(--paper);
+  --focus: var(--charcoal);
+  --numeral: var(--charcoal);
+  --corner: var(--charcoal);
+  --plate-outline: var(--outline-on-light);
+  --plate-backing: var(--paper-2);
+  --seal: var(--charcoal);
+  --error: var(--charcoal); /* pom on ember is 2.31:1: errors here are charcoal + the cross mark */
+  --st-ok: var(--charcoal);
+  --st-warn: var(--charcoal);
+  --st-err: var(--charcoal);
+  --st-idle: var(--charcoal);
+  --field-bg: var(--paper-raised);
+  --field-fg: var(--charcoal);
+  --field-border: var(--charcoal);
+  --field-border-hover: var(--charcoal);
+  --mottle-opacity: var(--mottle-ember);
+}
+
+/* painting */
+.ground-paper,
+.ground-charcoal,
+.ground-oak,
+.ground-ember {
+  color: var(--fg);
+  background-color: var(--ground);
+}
+.ground-paper {
+  background-image: linear-gradient(var(--grain-veil), var(--grain-veil)), var(--tex-grain);
+  background-size: auto, var(--grain-size) var(--grain-size);
+  background-repeat: repeat;
+}
+.ground-charcoal,
+.ground-oak,
+.ground-ember {
+  position: relative;
+  isolation: isolate; /* keeps the mottle behind the content. Never put a full print on these grounds */
+}
+.ground-charcoal::before,
+.ground-oak::before,
+.ground-ember::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: var(--tex-mottle);
+  background-size: var(--mottle-size) var(--mottle-size);
+  opacity: var(--mottle-opacity);
+  pointer-events: none;
+}

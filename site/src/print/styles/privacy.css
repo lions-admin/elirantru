@@ -1,0 +1,110 @@
+/* privacy.html: a calm reading page on paper (header bar, a narrow column, the charcoal footer). */
+
+/* The sticky header here is always solid paper: no header.ts on this page (no .is-top), and the header's paper
+   lives in a ::before layer; the element's own background makes it opaque on every engine, so the headings
+   never show through while the page scrolls under it. */
+.page-privacy .site-header {
+  background-color: var(--paper);
+  background-image: linear-gradient(var(--grain-veil), var(--grain-veil)), var(--tex-grain);
+  background-size: auto, var(--grain-size) var(--grain-size);
+  isolation: isolate;
+}
+/* the cookie strip (banner.ts folds the banner once the page scrolls): room under the footer so the last
+   lines can always be scrolled clear of it (inside the charcoal band, so the page still ends in charcoal) */
+.privacy__foot > .container {
+  padding-block-end: var(--consent-strip, 0px);
+}
+.privacy__back {
+  margin-inline-start: auto;
+}
+.privacy {
+  display: grid;
+  gap: var(--s-5);
+}
+.privacy__draft {
+  max-inline-size: none;
+}
+.privacy__title {
+  margin-block-start: var(--s-4);
+}
+.privacy__date {
+  color: var(--fg-2);
+}
+.privacy__part {
+  padding-block-start: var(--s-6);
+  border-block-start: var(--hair) solid var(--line);
+}
+.privacy__part:focus {
+  outline: none;
+}
+.privacy__part h2 {
+  margin-block-end: var(--s-3);
+}
+.privacy__list {
+  padding-inline-start: 1.25em;
+}
+.privacy__list li + li {
+  margin-block-start: var(--s-1);
+}
+.privacy__list a,
+.privacy__part p a {
+  overflow-wrap: anywhere;
+}
+.privacy__table > div {
+  display: grid;
+  gap: var(--s-1);
+  padding-block: var(--s-4);
+  border-block-end: var(--hair) solid var(--line);
+}
+.privacy__table > div:first-child {
+  border-block-start: var(--hair) solid var(--line);
+}
+.privacy__table dt {
+  font-weight: var(--fw-strong);
+}
+.privacy__table dd {
+  margin: 0;
+  color: var(--fg-2);
+}
+@media (min-width: 48rem) {
+  .privacy__table > div {
+    grid-template-columns: 14rem 1fr;
+    gap: var(--s-5);
+  }
+}
+.privacy__cat {
+  display: inline-block;
+  margin-inline-start: var(--s-2);
+  padding-inline: 0.5em;
+  border: var(--hair) solid var(--line-strong);
+  border-radius: var(--radius);
+  color: var(--fg);
+  font-size: var(--fs-micro);
+  white-space: nowrap;
+}
+/* an open point for the owner: plainly not content (dashed frame, the system's neutral flag) */
+.open-point {
+  display: grid;
+  gap: var(--s-2);
+  justify-items: start;
+  margin-block-start: var(--s-4);
+  padding: var(--s-4);
+  border: var(--hair) dashed var(--fg-2);
+  border-radius: var(--radius);
+  color: var(--fg-2);
+  font-size: var(--fs-small);
+}
+.open-point p {
+  margin: 0;
+}
+.privacy__action {
+  margin-block-start: var(--s-4);
+}
+.privacy__foot {
+  margin-block-start: var(--s-8);
+}
+.privacy__foot .colophon__legal {
+  margin-block-start: 0;
+  border-block-start: 0;
+  padding-block-start: 0;
+}
