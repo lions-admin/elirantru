@@ -6,12 +6,21 @@
  *   1 hero        text at the start, E1 at the end standing on a short oak band (tall screens: E1 wide above)
  *   2 statement   a big statement at the start, the paragraph lower at the end
  *   3 sequence    8/4 head (three lines + a note at the foot), then the ladder (components/sequence.css)
- *   4 index       oak · 8/4 head, two plain columns (the second lower), the primary at the inline end
+ *   4 index       oak · 8/4 head, two plain columns on one top rule, the primary at the inline end
  *   5 table       paper head (statement + E3), then charcoal · a large plate, a portrait hung high at the end, a third lower
  *   6 who         text at the end starting lower, the plate at the start
  *   7 how         4/8: a title beside three numbered steps
  *   8 closing     ember · 7/5: the statement at the start, the line and buttons at the foot of the end
  */
+
+/* The paper page is its own stacking context, as it is in index.html (src/styles/main.css gives it z-index 1 over
+   the film's stage). Without it (print.html) E3, which sits at z-index -1 to tuck under the ink bands' rough edges,
+   is painted under the paper's own ground and never seen. The prints still multiply against the paper: its ground
+   is inside the context. */
+.paper {
+  position: relative;
+  z-index: 0;
+}
 
 /* ---------------------------------------------------------------- 1 · hero */
 /* E1 (template 6.2). Two layouts, chosen by the shape of the screen, not only its width:
@@ -235,7 +244,22 @@
     align-self: end;
   }
 }
-/* services are not a sequence: no numerals, an unordered list */
+/* The band's mottle is lighter than the oak ground's default (--mottle-oak .22): at .22 a paper speck under the
+   secondary lines (paper-ink-2, 7.49:1 on flat oak) drops them to 4.0:1. At .12 the worst speck still leaves
+   5.3:1 and the grain still reads. Only here: the hero's oak foot band keeps the default. */
+.ground-oak.index-band {
+  --mottle-opacity: 0.12;
+}
+/* services are not a sequence: no numerals, an unordered list. Both columns start on one top rule (the
+   component lowers the second column; here the two rules share a line). */
+@media (min-width: 60rem) {
+  .index--plain {
+    align-items: start;
+  }
+  .index--plain .index__col + .index__col {
+    margin-block-start: 0;
+  }
+}
 .index--plain .index__row {
   grid-template-columns: minmax(0, 1fr);
 }
@@ -318,7 +342,14 @@
   }
 }
 
-/* the photographs on charcoal */
+/* the photographs on charcoal. The band's foot and the "who" section's top are tighter than a section's padding:
+   0.6 of it on each side of the torn edge (was 1 + 1, which read as an empty screen between them). */
+.table-band {
+  padding-block-end: calc(var(--section-pad-tight) + var(--edge-h));
+}
+.table-band + .who {
+  padding-block-start: var(--section-pad-tight);
+}
 .table-band__grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
