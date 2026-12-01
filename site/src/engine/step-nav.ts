@@ -588,10 +588,24 @@ export class StepNav {
 
   /** The skip link: straight to the paper page's top (no film plays on the way). */
   toPaper() {
+    this.jumpTo(this.paperTop());
+  }
+
+  /** Stop any move of ours (a beat, the opening, a queued step) and stay where the page is. */
+  halt() {
     this.stop();
     this.extUntil = performance.now() + 600;
-    this.setY(this.paperTop());
-    if (this.o.touch) this.applyZone('paper');
+  }
+
+  /**
+   * An in-page link (src/engine/anchors.ts), the skip link: to scroll position y at once. Whatever is moving the
+   * page stops first (a beat tween, the opening; Lenis's own easing is cut by its immediate scrollTo), so nothing
+   * writes over the jump on the next frame, and the zone follows the landing (native scrolling in the paper page).
+   */
+  jumpTo(y: number) {
+    this.halt();
+    this.setY(Math.max(0, Math.min(y, this.maxY())));
+    if (this.o.touch) this.applyZone(window.scrollY >= this.paperTop() - TOP_SLACK ? 'paper' : 'film');
   }
 
   private applyZone(z: 'film' | 'paper', force = false) {

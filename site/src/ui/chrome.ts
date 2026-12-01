@@ -75,6 +75,27 @@ export class Chrome {
     document.documentElement.classList.toggle('cta-inframe', this.inFrame.size > 0);
   }
 
+  /**
+   * The hand-over to the paper page (html.film-out): every control of the film leaves (opacity 0, visibility
+   * hidden, no pointer events; main.css), the sound toggle with them (its button sits in this chrome's slot or the
+   * mobile bar; the class is all it needs). Over a gradual scroll they cross-fade; `cut` (a jump: the skip link, an
+   * in-page link, a #hash on arrival) removes them in the same frame, so none lingers over the paper header.
+   */
+  out(on: boolean, cut = false) {
+    const root = document.documentElement;
+    if (on === this.isOut) return;
+    this.isOut = on;
+    if (cut && on) {
+      root.classList.add('film-cut');
+      clearTimeout(this.cutTimer);
+      this.cutTimer = window.setTimeout(() => root.classList.remove('film-cut'), 120);
+    }
+    root.classList.toggle('film-out', on);
+    if (on && this.root.contains(document.activeElement)) (document.activeElement as HTMLElement).blur();
+  }
+  private isOut = false;
+  private cutTimer = 0;
+
   get ctaVisible() {
     return this.ctaOn;
   }

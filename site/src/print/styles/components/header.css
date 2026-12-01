@@ -1,8 +1,9 @@
 /*
  * Header (template 6.1) · see README for the markup.
- * Sticky. Opaque paper + grain + one hairline by default (also without JS and at every breakpoint);
- * ui/header.ts adds .is-top while the page sits at its very top, which makes it transparent over the
- * first band. Below 75rem the navigation collapses behind the menu button (JS); without JS the
+ * Sticky. Paper + grain + one hairline by default (also without JS and at every breakpoint): frosted
+ * translucent paper where backdrop-filter is supported, opaque paper otherwise and while the menu is open;
+ * ui/header.ts adds .is-top while the header sits at its own place (nothing scrolls under it there), which
+ * makes it transparent over the first band. Below 75rem the navigation collapses behind the menu button (JS); without JS the
  * navigation is rendered open as a wrapped row under the bar. The skip link is the first focusable.
  * The header action is a SECONDARY button: the hero / ember band own the one filled primary per screen.
  */
@@ -38,7 +39,11 @@
   border-block-end: var(--hair) solid var(--line);
   transition: border-color var(--dur-header) var(--ease);
 }
-/* the opaque paper lives in a layer so it can fade (a background image cannot transition) */
+/* the paper lives in a layer so it can fade (a background image cannot transition). Where the browser can blur
+   what is behind it, the paper is translucent (90%) and frosted (8px): the page under it shows as a soft warm
+   blur, never as detail. Contrast holds over anything that scrolls under it: charcoal on 90% paper over pure black
+   is 11.6:1 (the worst case; over the photographs and the oak and charcoal bands it is more); the open menu and
+   browsers without backdrop-filter get opaque paper (14.5:1). */
 .site-header::before {
   content: '';
   position: absolute;
@@ -48,6 +53,13 @@
   background-image: linear-gradient(var(--grain-veil), var(--grain-veil)), var(--tex-grain);
   background-size: auto, var(--grain-size) var(--grain-size);
   transition: opacity var(--dur-header) var(--ease);
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .site-header:not(.is-open)::before {
+    background-color: color-mix(in srgb, var(--paper) 90%, transparent);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
 }
 .site-header.is-top:not(.is-open) {
   border-block-end-color: var(--scrim-none);

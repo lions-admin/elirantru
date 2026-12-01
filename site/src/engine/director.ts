@@ -16,6 +16,9 @@ import type { Renderer } from '../render/types';
 import type { Chrome } from '../ui/chrome';
 import type { Ember } from '../ui/ember';
 
+/** Reduced motion: share of the film's normal scroll length (px per vh unit). */
+const REDUCED_TRACK = 0.5;
+
 /** How long the text of the shot just left may stay while it plays its exit (ms). */
 const LEAVE_MS = 520;
 
@@ -162,8 +165,12 @@ export class Director {
     const r = this.o.stage.getBoundingClientRect();
     this.vw = Math.max(1, Math.round(r.width));
     this.vh = Math.max(1, Math.round(r.height));
-    this.U = this.vh / 100;
+    // reduced motion: the film's pinned track is half as long (no long scroll-jacked stretch; every shot is still
+    // there, cut by a short fade instead of moved through)
+    this.U = (this.vh / 100) * (env.reduced ? REDUCED_TRACK : 1);
     this.o.track.style.height = `${this.total * this.U + this.vh}px`;
+    // measured: the CSS placeholder length (main.css, before the first measure) no longer applies
+    this.o.track.style.minHeight = '0px';
     loader.need = { w: this.vw, h: this.vh };
   }
 

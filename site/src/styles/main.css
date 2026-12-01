@@ -311,7 +311,28 @@ html.bp-m .tx .tx-sub {
   font-weight: var(--fw-display);
   line-height: 1;
   opacity: var(--k);
-  filter: drop-shadow(0 0 0.18em var(--ink-halo));
+  isolation: isolate;
+}
+/* The corner logo stands on a small frosted plate in the opposite ink (charcoal under paper ink, paper under
+   charcoal ink, as the sound toggle's): over blossom, chequered cloth or bright sky the name and the tripod keep
+   ≥ 4.5:1 (at 80% the plate alone gives 7.7:1 for paper ink over pure white and 9.1:1 for charcoal ink over pure
+   black; the blur only evens what shows through). Sizes in em of the corner type, so the blur is ~8 CSS px on screen
+   whatever the logotype's scale. Without backdrop-filter the plate is opaque. */
+.film-logo__corner::before {
+  content: '';
+  position: absolute;
+  inset: -0.34em -0.5em;
+  z-index: -1;
+  border-radius: var(--radius);
+  background-color: var(--ink-inv);
+  transition: background-color 0.5s ease;
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .film-logo__corner::before {
+    background-color: color-mix(in srgb, var(--ink-inv) 80%, transparent);
+    -webkit-backdrop-filter: blur(0.38em);
+    backdrop-filter: blur(0.38em);
+  }
 }
 .film-logo__mark {
   flex: none;
@@ -624,11 +645,14 @@ html.bp-m.consent-open .progress {
   height: min(36vh, 300px, calc(100vh - var(--consent-h, 0px) - 140px));
 }
 
-/* The paper page has arrived (main.ts: from the film's last shot, 12·3, on): the film's chrome leaves and the
-   paper page's own header takes over. Nothing of the film is fixed over the paper page, and none of its controls
-   can take the focus there (visibility, which also beats the logotype's inline state from s03-name.ts). */
+/* The paper page has arrived (main.ts / Chrome.out: the seam's circle has uncovered the paper header's logo, or the
+   page is in place): the film's chrome leaves and the paper page's own header takes over. Nothing of the film is
+   fixed over the paper page, and none of its controls can take the focus there (visibility, which also beats the
+   logotype's inline state from s03-name.ts; .cta and .snd are named: their own `visibility: visible` would
+   otherwise outlive the chrome's). */
 html.film-out .chrome,
 html.film-out .film-logo,
+html.film-out .cta,
 html.film-out .cta-bar,
 html.film-out .snd,
 html.film-out .hint,
@@ -641,6 +665,15 @@ html.film-out .grain {
 }
 html.film-out .cta-bar {
   clip-path: inset(100% 0 0 0) !important;
+}
+/* a jump into the paper page (skip link, an in-page link, a #hash on arrival): gone in the same frame, no
+   cross-fade over the paper header */
+html.film-cut.film-out :is(.chrome, .film-logo, .cta, .cta-bar, .snd, .hint, .progress, .grain) {
+  transition: none !important;
+}
+/* a section an in-page link moved the focus to (src/engine/anchors.ts): it is not a control, no ring */
+[data-anchor-target]:focus {
+  outline: none;
 }
 
 /* Touch: the film moves beat by beat (src/engine/step-nav.ts). No native panning, rubber band or

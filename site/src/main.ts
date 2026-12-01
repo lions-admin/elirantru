@@ -13,6 +13,7 @@ import { bus } from './engine/bus';
 import { initLoader } from './engine/assets';
 import { Director } from './engine/director';
 import { StepNav } from './engine/step-nav';
+import { mountAnchors } from './engine/anchors';
 import { env, webglAvailable } from './engine/env';
 import { DOMRenderer } from './render/dom';
 import { GLRenderer } from './render/gl';
@@ -85,9 +86,12 @@ function boot() {
   const ember = new Ember(stage);
   stage.insertBefore(ember.el, textLayer);
 
+  // reduced motion: no scroll-jacking at all. No smooth scrolling (the browser's own scroll), no beat-by-beat
+  // takeover on touch (native scrolling through the film), and the film's pinned track is shorter (director.ts).
   const lenis = env.reduced
     ? null
     : new Lenis({ lerp: 0.085, wheelMultiplier: 0.85, touchMultiplier: 1.1, smoothWheel: true });
+  const stepTouch = env.touch && !env.reduced;
   if (lenis) lenis.on('scroll', ScrollTrigger.update);
 
   const director = new Director({ scenes: SCENES, stage, track, textLayer, renderer, chrome, ember, lenis });
@@ -96,7 +100,7 @@ function boot() {
 
   /* ---- touch: one swipe = one beat through the film, native scrolling in the paper page; everywhere: the
      opening plays on time ---- */
-  const nav = new StepNav({ director, lenis, touch: env.touch });
+  const nav = new StepNav({ director, lenis, touch: stepTouch });
   nav.mount();
 
   /* ---- the paper page, prepared while the film nears its end (not before: nothing of it may weigh on the
@@ -124,7 +128,40 @@ function boot() {
   };
   const near = director.scenes.length - 3; // scene 10: the table
   bus.on('scene:enter', (e) => e.index >= near && preparePaper());
-  if (location.hash.length > 1 && location.hash !== '#top') preparePaper();
+
+  /* ---- the hand-over: the film's chrome (logotype, «לתאם ערב», sound, hint, progress) leaves once the paper
+     page's header has taken its place: the circle of the seam has uncovered the header's logo (where the film's
+     corner logo stands), or the page is in place (also after any jump: at once, no cross-fade, so nothing of the
+     film lingers over the paper header) ---- */
+  const lastShot = director.frames[director.frames.length - 1];
+  const paperLogo = paper.querySelector<HTMLElement>('[data-header] .logo');
+  const CIRCLE = /circle\(([\d.]+)px at 50% ([\d.]+)px\)/;
+  const handedOver = () => {
+    if (window.scrollY >= nav.paperTop() - 1) return true;
+    const seam = paper.dataset.seam;
+    if (seam === 'page' || seam === 'cut-in') return true;
+    if (seam !== 'open' || !paperLogo) return false;
+    const m = CIRCLE.exec(paper.style.clipPath);
+    if (!m) return false;
+    // during the hold the page's box starts at the top of the screen: the circle's frame is the viewport's
+    const r = +m[1];
+    const cx = paper.clientWidth / 2;
+    const cy = +m[2];
+    const b = paperLogo.getBoundingClientRect();
+    const far = Math.hypot(Math.max(Math.abs(b.left - cx), Math.abs(b.right - cx)), Math.max(Math.abs(b.top - cy), Math.abs(b.bottom - cy)));
+    return far <= r;
+  };
+
+  /* ---- in-page links: every #hash scrolls there, from anywhere, in any order (src/engine/anchors.ts) ---- */
+  const anchors = mountAnchors({
+    lenis,
+    nav,
+    paper,
+    reduced: env.reduced,
+    touch: env.touch,
+    prepare: preparePaper,
+    onJump: () => chrome.out(handedOver(), true),
+  });
 
   if (gl) {
     gl.onLost = () => {
@@ -144,13 +181,13 @@ function boot() {
   setBp();
   bus.on('resize', setBp);
 
-  /* ---- skip link «דלג לתוכן»: to the top of the paper page, focus on its main ---- */
+  /* ---- skip link «דלג לתוכן»: to the top of the paper page, focus on its main (the film's controls are gone the
+     same frame: chrome.out, via the anchors' onJump) ---- */
   const main = document.getElementById(CONFIG.skip.target);
   chrome.skip.addEventListener('click', (e) => {
     if (!main) return;
     e.preventDefault();
-    preparePaper();
-    nav.toPaper();
+    anchors.go(`#${CONFIG.skip.target}`, { smooth: false, focus: false });
     requestAnimationFrame(() => requestAnimationFrame(() => main.focus({ preventScroll: true })));
   });
   // the CTAs open the chat (launcher.ts, capture phase); without it they jump to #contact in the colophon
@@ -159,7 +196,7 @@ function boot() {
   // the film's logotype: back to the start of the film (the paper header's logo leads to the paper page's top)
   chrome.logo.addEventListener('click', (e) => {
     e.preventDefault();
-    if (env.touch) nav.home();
+    if (stepTouch) nav.home();
     else if (lenis) lenis.scrollTo(0, { duration: 2.2 });
     else window.scrollTo({ top: 0 });
   });
@@ -171,9 +208,6 @@ function boot() {
   const setBar = (ratio: number) => barFill?.style.setProperty('transform', `scaleY(${Math.min(1, Math.max(0, ratio)).toFixed(4)})`);
   setBar(director.p / director.total);
   bus.on('progress', (e) => setBar(e.ratio));
-  /* the hand-over: from the film's last shot (12·3, the ember opens the paper) on, the film's chrome leaves and
-     the paper page's header takes over */
-  const lastShot = director.frames[director.frames.length - 1];
   mountHint({ director, nav, hint: chrome.hint, touch: env.touch, reduced: env.reduced, lastShotStart: lastShot.start });
 
   mountGrain(document.getElementById('grain')!, env.reduced);
@@ -193,7 +227,7 @@ function boot() {
     director.tick(performance.now());
     ember.apply();
     seam.tick();
-    root.classList.toggle('film-out', director.p >= lastShot.start + 0.5);
+    chrome.out(handedOver());
   });
   /* past the opening (scene 00) once: the consent banner, if it is still waiting, folds into its strip; the bottom
      text of every shot is placed above that strip, and again without it once the visitor has chosen */
@@ -205,7 +239,19 @@ function boot() {
   addEventListener('consent:layout', () => director.relayout());
 
   document.fonts?.ready.then(() => ScrollTrigger.refresh());
-  // the first screen is never a still: the ember, then «קודם, האש.» by itself
+  /* a #hash in the address on arrival (a shared link to a section): straight there, no film on the way (the
+     browser's own jump was undone by the scroll to the top above); else the first screen is never a still: the
+     ember, then «קודם, האש.» by itself */
+  const arrival = location.hash.length > 1 && location.hash !== '#top' ? location.hash : '';
+  if (arrival && anchors.go(arrival, { smooth: false })) {
+    // once fonts and pictures above the target have settled, land on it again unless the visitor has moved
+    const landed = window.scrollY;
+    const again = () => {
+      if (Math.abs(window.scrollY - landed) < 2) anchors.go(arrival, { smooth: false, focus: false });
+    };
+    document.fonts?.ready.then(() => requestAnimationFrame(again));
+    window.addEventListener('load', () => requestAnimationFrame(again), { once: true });
+  }
   window.setTimeout(() => nav.playOpening(), env.reduced ? 0 : 250);
 
   window.eliran = {
