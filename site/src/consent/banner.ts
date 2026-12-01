@@ -11,7 +11,8 @@
  * the banner folds into a strip: one short line and the same three equal buttons, still waiting for a choice
  * (html.consent-compact). The strip's height is published as --consent-strip on <html> and announced with a
  * `consent:layout` event on window, so the film lifts its bottom text above it (scenes/m-safe.ts); it goes back
- * to 0 (and the event fires again) once the visitor has chosen.
+ * to 0 (and the event fires again) once the visitor has chosen. Pages without the film (privacy.html, print.html)
+ * fold the same way once the visitor scrolls (COMPACT_AFTER px), and unfold back at the top of the page.
  */
 import './consent.css';
 import { consent, registerOpener, type Category } from './consent';
@@ -26,6 +27,9 @@ let ro: ResizeObserver | null = null;
 let mo: MutationObserver | null = null;
 let syncAll = () => {};
 let strip = 0;
+/** No film on this page: the banner folds on scroll instead of on html.film-past-open. */
+let filmless = false;
+const COMPACT_AFTER = 80;
 
 const h = (html: string) => {
   const t = document.createElement('template');
@@ -55,12 +59,16 @@ function setStrip(px: number) {
 /** Past the film's opening (main.ts: html.film-past-open), the banner is the strip. */
 function syncCompact() {
   if (!banner) return;
-  const on = root.classList.contains('film-past-open');
+  const on = filmless ? scrollY > COMPACT_AFTER : root.classList.contains('film-past-open');
   if (on === banner.classList.contains('consent--compact')) return;
   banner.classList.toggle('consent--compact', on);
   root.classList.toggle('consent-compact', on);
 }
 let raf = 0;
+const onScroll = () => {
+  syncCompact();
+  schedule();
+};
 const schedule = () => {
   raf ||= requestAnimationFrame(() => {
     raf = 0;
@@ -114,6 +122,8 @@ export function showBanner() {
     schedule();
   });
   mo.observe(root, { attributes: true, attributeFilter: ['class'] });
+  filmless = !document.querySelector('.film');
+  if (filmless) addEventListener('scroll', onScroll, { passive: true });
   syncCompact();
   setOpen(true);
 }
@@ -131,6 +141,7 @@ function removeBanner() {
   ro?.disconnect();
   mo?.disconnect();
   removeEventListener('resize', schedule);
+  removeEventListener('scroll', onScroll);
   visualViewport?.removeEventListener('resize', schedule);
   banner.remove();
   banner = null;

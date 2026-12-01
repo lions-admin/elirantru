@@ -8,10 +8,14 @@
  * The header action is a SECONDARY button: the hero / ember band own the one filled primary per screen.
  */
 .skip-link {
-  position: absolute;
-  inset-block-start: var(--s-2);
-  inset-inline-start: var(--s-2);
-  z-index: 100;
+  /* The skip link «דלג לתוכן»: off screen until a KEYBOARD focus (:focus-visible), then a paper chip at the
+     top right (the inline start in RTL), fixed to the viewport so it shows wherever the page is scrolled, and
+     above the sticky header, its open menu (100) and the cookie banner (90). Also the film's skip link
+     (index.html #skip; src/styles/main.css only sets its size there). */
+  position: fixed;
+  inset-block-start: calc(var(--s-2) + env(safe-area-inset-top, 0px));
+  inset-inline-start: calc(var(--s-2) + env(safe-area-inset-right, 0px));
+  z-index: 110;
   display: inline-flex;
   align-items: center;
   min-block-size: var(--target);
@@ -20,15 +24,22 @@
   color: var(--charcoal);
   border: var(--rule) solid var(--charcoal);
   border-radius: var(--radius);
+  font-family: var(--font-sans);
   font-weight: var(--fw-strong);
   text-decoration: none;
-  translate: 0 calc(-100% - var(--s-4));
+  text-shadow: none;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  translate: 0 calc(-100% - var(--s-4) - env(safe-area-inset-top, 0px));
 }
-.skip-link:focus,
 .skip-link:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
   translate: 0 0;
   outline: var(--focus-w) solid var(--charcoal);
   outline-offset: var(--focus-offset);
+  box-shadow: 0 0 0 calc(var(--focus-offset) + var(--focus-w) + 2px) var(--paper);
 }
 
 .site-header {

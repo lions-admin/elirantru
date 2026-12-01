@@ -2,13 +2,13 @@
  * The mobile text-safe frame: what scene text must stay clear of on a phone at rest.
  *
  *   top     the logotype in the corner (fixed, safe-area top + 16px, ~24px tall)
- *   bottom  the «לתאם ערב» bar (58px + safe-area bottom), the sound toggle that sits in the
- *           bar's band (right end) and, until scene 11, the skip link just above the bar's
- *           left end (44px tall, 8px above the bar); before the bar (scenes 00–03) the skip link and the
- *           sound toggle are two paper chips in one row at the foot of the screen (12px up, 36px tall)
+ *   bottom  the «לתאם ערב» bar (58px + safe-area bottom) and the sound toggle that sits in the
+ *           bar's band (right end); before the bar (scenes 00–03) the sound toggle is a paper chip at the foot
+ *           of the screen (12px up, 36px tall). The skip link «דלג לתוכן» no longer has a place here: it is off
+ *           screen until a keyboard focus, then at the top corner (styles/main.css)
  *
  * While the consent strip waits for a choice (src/consent/banner.ts: --consent-strip on <html>), it stands at the
- * foot of the screen (above the bar once the bar is shown), the skip link (and, before the bar, the sound toggle) above it:
+ * foot of the screen (above the bar once the bar is shown), the sound toggle above it before the bar:
  * the whole bottom band is the strip's height higher, and so is every bottom limit here (consentLift).
  *
  * Values are CSS px from the top of the stage. Scene modules place their mobile text with these
@@ -43,13 +43,13 @@ export const mTop = () => safeInsets().top + 60;
 
 /**
  * Lowest bottom edge of a scene text block.
- *  - 'full'   the block may reach the left third: clear of the skip link above the bar
+ *  - 'full'   the block may reach the left third: clear of the bar (the same as 'right' now that no skip chip
+ *             stands above the bar's left end; kept as its own kind for the callers)
  *  - 'right'  the block stays in the right half: clear of the bar only
- *  - 'nobar'  before the bar is shown (scenes 00–03): clear of the skip link / sound toggle row
+ *  - 'nobar'  before the bar is shown (scenes 00–03): clear of the sound toggle row
  */
 export function mBottom(vh: number, kind: 'full' | 'right' | 'nobar' = 'full'): number {
   const sab = safeInsets().bottom + consentLift();
   if (kind === 'nobar') return vh - sab - 72;
-  if (kind === 'right') return vh - sab - 58 - 18;
-  return vh - sab - 58 - 8 - 44 - 22;
+  return vh - sab - 58 - 18;
 }

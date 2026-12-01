@@ -21,9 +21,9 @@ const scene00: SceneDef = {
   cue: { bed: 'silence', level: -30 },
   module: s00,
   frames: [
-    { id: '00.1', len: 40, cut: 'none', d: { layout: 'black' }, cue: { accent: 'click' } },
+    { id: '00.1', len: 30, cut: 'none', d: { layout: 'black' }, cue: { accent: 'click' } },
     { id: '00.2', len: 30, cut: 'hard', d: { layout: 'black', text: { text: 'קודם,', kind: 'line' } } },
-    { id: '00.3', len: 50, cut: 'hard', d: { layout: 'black', text: { text: 'קודם, האש.', kind: 'line' } } },
+    { id: '00.3', len: 42, cut: 'hard', d: { layout: 'black', text: { text: 'קודם, האש.', kind: 'line' } } },
   ],
 };
 
@@ -36,14 +36,14 @@ const scene01: SceneDef = {
   frames: [
     {
       id: '01.1',
-      len: 40,
+      len: 34,
       cut: 'hard',
       d: { layout: 'porthole', img: 'G01-3x2', lens: { r: [0, 0.14], zoom: 0.8 }, vignette: 0.4 },
       m: { layout: 'porthole', img: 'G01-2x3', lens: { r: [0, 0.24], zoom: 1.1 }, vignette: 0.4 },
     },
     {
       id: '01.2',
-      len: 40,
+      len: 34,
       cut: 'radial',
       cutMs: 360,
       d: { layout: 'porthole', img: '527836', lens: { r: [0.14, 0.3] }, vignette: 0.4 },
@@ -51,7 +51,7 @@ const scene01: SceneDef = {
     },
     {
       id: '01.3',
-      len: 70,
+      len: 56,
       cut: 'open',
       cutMs: 1200,
       d: { layout: 'full', img: '527836', push: [1, 1.08], vignette: 0.3 },
@@ -62,17 +62,19 @@ const scene01: SceneDef = {
 
 /* ---------- 02 · מונטאז׳: תשעה פעלים ---------- */
 const word = (text: string, at: TextDef['at']): TextDef => ({ text, kind: 'word', blend: true, at, role: 'item' });
-// desktop: a soft patch under the words that cross smoke, flames, a white cloth or a dark dress, where no ink and no
-// place alone holds 3:1 (scripts/legibility.cjs); the others keep their own ink, difference included
-const D_SCRIM: TextDef['scrim'] = { op: 0.45, pad: 0.7 };
-const scrimmed = (text: string): Partial<ShotDef> => ({ text: { ...word(text, D_AT), scrim: D_SCRIM } });
+// desktop: a soft patch under every word (smoke, flames, a white cloth, bright foliage, a dark dress): with it each
+// word holds 4.5:1 at its weakest tenth, not only 3:1 (scripts/legibility.cjs). Over the patch the adaptive placer
+// drops difference blending for the plain ink that reads best (engine/text.ts placeText).
+const D_SCRIM: TextDef['scrim'] = { op: 0.55, pad: 0.7 };
 const D_AT: TextDef['at'] = ['r', 'l', 'c', 'br', 'bl', 'tr', 'tl'];
 // mobile: every word in the same place, low on the start side (one rhythm across the nine cuts;
 // the top would sit on the heads in 02·2 and 02·9). The crops keep that band clear of faces.
 const M_AT: TextDef['at'] = ['b'];
 // mobile: one soft charcoal gradient from the bottom under the nine words (the same in every shot, so it reads as
 // one band across the hard cuts); the words read on it in every picture (scripts/legibility.cjs)
-const M_SCRIM: ShotDef['scrim'] = { side: 'b', extent: 0.42, op: 0.78 };
+const M_SCRIM: ShotDef['scrim'] = { side: 'b', extent: 0.42, op: 0.82 };
+// …and a soft patch right under the word, for the bright tops of the band (a white shirt, a sunlit apron)
+const M_BOX: TextDef['scrim'] = { op: 0.42, pad: 0.6 };
 const mont = (
   n: number,
   len: number,
@@ -84,8 +86,8 @@ const mont = (
   id: `02.${n}`,
   len,
   cut: 'hard',
-  d: { layout: 'full', letterbox: 2.39, push: [1, 1.03], text: word(text, D_AT), ...d },
-  m: { layout: 'full', push: [1, 1.05], text: word(text, M_AT), scrim: M_SCRIM, ...m },
+  d: { layout: 'full', letterbox: 2.39, push: [1, 1.03], text: { ...word(text, D_AT), scrim: D_SCRIM }, ...d },
+  m: { layout: 'full', push: [1, 1.05], text: { ...word(text, M_AT), scrim: M_BOX }, scrim: M_SCRIM, ...m },
   cue: { accent: ['chain', 'drum', 'knife'][(n - 1) % 3] },
   ...extra,
 });
@@ -108,22 +110,22 @@ const scene02: SceneDef = {
     // mobile: crouched at the fire inside the tripod
     mont(1, 17, 'להדליק.', { img: '527834', text: { ...word('להדליק.', ['r']), blend: false, size: 0.85, scrim: D_SCRIM } }, { img: '528331' }),
     // mobile: ash-crusted vegetables on the stones, flames under the hanging roast
-    mont(2, 16, 'לחכות.', { img: '527841', ...scrimmed('לחכות.') }, { img: '527841-2x3' }),
+    mont(2, 16, 'לחכות.', { img: '527841' }, { img: '527841-2x3' }),
     // mobile: sausage, meats and onions on the chains
     mont(3, 16, 'לתלות.', { img: '528388' }, { img: '527836-2x3' }),
     // mobile: the knife along the fillet, the board and the copper pan
     mont(4, 15, 'לפרוס.', { img: '527960' }, { img: '527960-2x3' }),
     // the peak: radial zoom + the site's single pomegranate flash
     // mobile: the spoon and the pomegranate dressing over the plates, face high in the frame
-    mont(5, 14, 'לזלף.', { img: '528047', ...scrimmed('לזלף.') }, { img: '528044' }, { cut: 'radial', cutMs: 340, flash: POM, cue: { accent: 'peak' } }),
+    mont(5, 14, 'לזלף.', { img: '528047' }, { img: '528044' }, { cut: 'radial', cutMs: 340, flash: POM, cue: { accent: 'peak' } }),
     // mobile: he carries the plates toward the camera
     mont(6, 14, 'להגיש.', { img: '527999' }, { img: '528311-2x3' }),
     // mobile: a guest laughs over his plate
     mont(7, 13, 'לטעום.', { img: '528327' }, { img: '528475' }),
     // mobile: the glasses meet over the table
-    mont(8, 13, 'להרים כוס.', { img: '528023', ...scrimmed('להרים כוס.') }, { img: '528023-2x3' }),
+    mont(8, 13, 'להרים כוס.', { img: '528023' }, { img: '528023-2x3' }),
     // mobile: he dances (the guest he dances with is out of this crop)
-    mont(9, 12, 'לרקוד.', { img: '528572', ...scrimmed('לרקוד.') }, { img: '528569-2x3' }),
+    mont(9, 12, 'לרקוד.', { img: '528572' }, { img: '528569-2x3' }),
     { id: '02.10', len: 10, cut: 'hard', d: { layout: 'black' }, cue: { accent: 'none' } },
   ],
 };
@@ -137,7 +139,7 @@ const scene03: SceneDef = {
   frames: [
     {
       id: '03.1',
-      len: 90,
+      len: 74,
       cut: 'fade',
       cutMs: 1600,
       d: { layout: 'ext', img: '527930', plate: 'X01', push: [1, 1.012], ink: 'dark', text: { text: 'אלירן סמראי', kind: 'display' } },

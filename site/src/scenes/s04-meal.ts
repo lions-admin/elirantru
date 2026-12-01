@@ -43,6 +43,9 @@ const D: TextSpec = {
   fs: (vw, vh) => fitSize(vw, vh, 0.33, vh * 0.095),
   br: 1,
   scrim: { side: 't', extent: 0.48, op: 0.6 },
+  // the swapping lines cross bright foliage (04·1), aprons and shirts (04·2, 04·3): a soft patch right under the
+  // block keeps every line at 4.5:1 (scripts/legibility.cjs)
+  box: { op: 0.5, pad: 0.45 },
 };
 const M: TextSpec = {
   // top right, under the logotype row (m-safe), three short lines in a narrow column right of
@@ -54,7 +57,7 @@ const M: TextSpec = {
   br: [1, 2],
   scrim: { side: 't', extent: 0.36, op: 0.6 },
   // the swapping lines cross bright bokeh (04·2) and his white shirt (04·3): a soft patch right under them
-  box: { op: 0.4, pad: 0.45 },
+  box: { op: 0.5, pad: 0.45 },
 };
 
 export default (): SceneModule => {
