@@ -41,9 +41,12 @@ html.ec-open {
   /* viewport (set by chat.ts from the visual viewport) */
   --ec-top: 0px;
   --ec-vh: 100dvh;
+  /* the whole viewport, above everything on the page: the sticky paper header (50), its open menu (100), the
+     consent banner (90) and the film's chrome */
   position: fixed;
   inset: 0;
-  z-index: 200;
+  block-size: 100dvh;
+  z-index: 1000;
   direction: rtl;
   font-family: var(--ec-sans);
   font-size: 1rem;
@@ -69,16 +72,20 @@ html.ec-open {
   animation: ec-fade 160ms ease both;
 }
 .ec {
+  /* a full-height sheet at the left edge (physical: the launchers sit at the left end of the header), over the
+     header too, so no strip of the dimmed bar shows above it */
   position: absolute;
-  top: calc(84px + env(safe-area-inset-top, 0px));
-  left: 28px; /* physical: the launcher sits at the left end of the header */
+  top: 0;
+  bottom: 0;
+  left: 0;
   display: flex;
   flex-direction: column;
-  inline-size: 26rem;
-  max-inline-size: calc(100vw - 2rem);
-  block-size: min(40rem, calc(100dvh - 108px));
+  inline-size: 28rem;
+  max-inline-size: 100vw;
+  block-size: 100dvh;
   overflow: hidden;
-  border: 1px solid var(--ec-strong);
+  border: 0;
+  border-inline-start: 1px solid var(--ec-strong);
   border-block-start: 3px solid var(--ec-char);
   border-radius: 0;
   background: var(--ec-raised);
@@ -98,7 +105,7 @@ html.ec-open {
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  padding: 16px 20px 12px;
+  padding: calc(16px + env(safe-area-inset-top, 0px)) 20px 12px;
   background: var(--ec-raised);
 }
 .ec-titles {
@@ -524,7 +531,7 @@ html.ec-open {
   display: flex;
   align-items: flex-end;
   gap: 12px;
-  padding: 12px 20px 14px;
+  padding: 12px 20px calc(14px + env(safe-area-inset-bottom, 0px));
   border-block-start: 1px solid var(--ec-strong);
   background: var(--ec-raised);
 }
@@ -541,13 +548,25 @@ html.ec-open {
   color: var(--ec-char);
   font: 400 max(1rem, 16px) / 1.4 var(--ec-sans);
   resize: none;
+  /* RTL by default (the textarea is dir="rtl"): the empty field and its placeholder sit at the right; what the
+     visitor types still finds its own direction per paragraph (plaintext), so Latin text reads LTR */
+  direction: rtl;
+  text-align: start;
   unicode-bidi: plaintext;
+  overflow-x: hidden;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
   appearance: none;
   transition: border-color 160ms ease;
 }
 .ec-input::placeholder {
   color: var(--ec-graphite);
   opacity: 1;
+  direction: rtl;
+  text-align: right;
+  text-overflow: clip;
+  white-space: normal;
+  overflow: visible;
 }
 .ec-input:hover,
 .ec-input:focus {
@@ -571,10 +590,10 @@ html.ec-open {
 @media (max-width: 40rem) {
   .ec-root .ec {
     top: var(--ec-top);
+    bottom: auto;
     inset-inline: 0;
     inline-size: auto;
-    max-inline-size: 35rem;
-    margin-inline: auto;
+    max-inline-size: none;
     block-size: var(--ec-vh);
     border-inline-width: 0;
   }

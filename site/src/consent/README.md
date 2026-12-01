@@ -12,6 +12,10 @@ same three equal buttons (on phones at the foot of the screen, above the «לת�
 `html.consent-compact` and `--consent-strip` (its height) are on `<html>`, and a `consent:layout` event fires on
 `window` whenever that height changes (also back to 0 after the choice): the film places its bottom text above
 the strip (`src/scenes/m-safe.ts` `consentLift()`), and `scripts/consent-walk.cjs` checks that no line is under it.
+Pages without the film (`privacy.html`, `print.html`) fold the banner into the same strip once the visitor scrolls
+(`COMPACT_AFTER` in banner.ts) and unfold it at the top of the page; privacy.html pads its footer by
+`--consent-strip` so its last lines can be scrolled clear. Wherever no WebGL canvas is under it (past the film,
+pages without it) the banner is fully opaque paper.
 
 ## Model
 
